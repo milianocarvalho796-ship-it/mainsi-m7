@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import * as ImagePicker from 'expo-image-picker';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import { ThemedText as Text } from '../components/ThemedText';
 import VideoAvatar from '../components/VideoAvatar';
 import m7Theme from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
+import { getFriendlyErrorMessage } from '../utils/errorMessages';
 
 const reels = [
   {
@@ -12,10 +16,11 @@ const reels = [
     title: 'THE LAST TRAIN',
     caption: 'Somewhere between the city and the signal.',
     likes: '12.8K',
-    accent: m7Theme.colors.electricGreen,
-    backdrop: '#08140F',
+    accent: m7Theme.colors.accentRed,
+    backdrop: '#10070A',
     artwork: 'NIGHT\nRUNNER',
     index: '01 / 03',
+    trackName: 'M7 Audio — Cyberpunk Ambient',
   },
   {
     id: 'reel-02',
@@ -23,10 +28,11 @@ const reels = [
     title: 'GHOST IN THE GRID',
     caption: 'A new frequency just entered the district.',
     likes: '8.4K',
-    accent: m7Theme.colors.cyberYellow,
-    backdrop: '#171307',
+    accent: m7Theme.colors.highlight,
+    backdrop: '#171317',
     artwork: 'SIGNAL\nLOST',
     index: '02 / 03',
+    trackName: 'M7 Audio — Cyberpunk Ambient',
   },
   {
     id: 'reel-03',
@@ -34,14 +40,45 @@ const reels = [
     title: 'PURPLE HOUR',
     caption: 'For the ones still awake when the world goes quiet.',
     likes: '21.1K',
-    accent: m7Theme.colors.deepNeonPurple,
-    backdrop: '#14091D',
+    accent: m7Theme.colors.crimson,
+    backdrop: '#17090C',
     artwork: 'AFTER\nLIGHT',
     index: '03 / 03',
+    trackName: 'M7 Audio — Cyberpunk Ambient',
   },
 ];
 
-function ReelCard({ reel, height, liked, onLike, theme }) {
+function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
+  const player = useVideoPlayer(reel.videoUri || null, videoPlayer => {
+    videoPlayer.loop = true;
+    videoPlayer.muted = false;
+  });
+
+  useEffect(() => {
+    if (!reel.videoUri) {
+      try {
+        player.pause();
+      } catch (error) {
+        console.error('Unable to pause reel player:', error);
+      }
+    }
+  }, [player, reel.videoUri]);
+
+  function togglePlayback() {
+    try {
+      if (player.playing) {
+        player.pause();
+      } else {
+        player.play();
+      }
+    } catch (error) {
+      Alert.alert(
+        'Vídeo indisponível',
+        getFriendlyErrorMessage(error, 'Não foi possível reproduzir este vídeo neste dispositivo.'),
+      );
+    }
+  }
+
   return (
     <View style={[styles.reel, { height }]}>
       <View style={[styles.artwork, { backgroundColor: reel.backdrop }]}>
@@ -49,20 +86,45 @@ function ReelCard({ reel, height, liked, onLike, theme }) {
         <View style={[styles.haloInner, { borderColor: `${reel.accent}55` }]} />
         <View style={[styles.verticalBeam, { backgroundColor: `${reel.accent}33` }]} />
         <View style={[styles.horizontalBeam, { backgroundColor: `${reel.accent}66` }]} />
+        {reel.videoUri ? (
+          <VideoView
+            contentFit="cover"
+            nativeControls={false}
+            player={player}
+            style={styles.videoContent}
+          />
+        ) : null}
         <View style={styles.artworkHeader}>
           <Text style={[styles.artworkIndex, { color: reel.accent }]}>{reel.index}</Text>
           <Text style={styles.artworkLabel}>M7 ORIGINALS</Text>
         </View>
         <Text style={[styles.artworkTitle, { color: reel.accent }]}>{reel.artwork}</Text>
-        <View style={[styles.playButton, { borderColor: reel.accent }]}>
-          <Text style={[styles.playGlyph, { color: reel.accent }]}>▶</Text>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={reel.videoUri ? 'Play or pause reel video' : 'Video preview unavailable'}
+          disabled={!reel.videoUri}
+          onPress={togglePlayback}
+          style={[styles.playButton, { borderColor: reel.accent }, !reel.videoUri && styles.disabledPlay]}
+        >
+          <Text style={[styles.playGlyph, { color: reel.accent }]}>{player.playing ? 'Ⅱ' : '▶'}</Text>
+        </Pressable>
         <View style={styles.bottomScrim} />
       </View>
 
       <View style={styles.reelTopBar}>
         <Text style={styles.reelsHeading}>M7 REELS</Text>
-        <Text style={styles.scrollHint}>SCROLL TO EXPLORE ↓</Text>
+        {reel.id === 'reel-01' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add a short video from this device"
+            onPress={reel.onAddVideo}
+            style={styles.addReelButton}
+          >
+            <Text style={styles.addReelText}>＋ ADD VIDEO</Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.scrollHint}>SCROLL TO EXPLORE ↓</Text>
+        )}
       </View>
 
       <View style={styles.reelInfo}>
@@ -82,7 +144,19 @@ function ReelCard({ reel, height, liked, onLike, theme }) {
         </View>
         <Text style={styles.reelTitle}>{reel.title}</Text>
         <Text style={styles.reelCaption}>{reel.caption}</Text>
-        <Text style={styles.soundLine}>♫  M7 AUDIO · CYBERPUNK AMBIENT</Text>
+        <View style={styles.soundRow}>
+          <Text numberOfLines={1} style={styles.soundLine}>♫  {reel.trackName}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Copy track name ${reel.trackName}`}
+            onPress={onCopyTrack}
+            style={[styles.copyTrackButton, { borderColor: `${reel.accent}88` }]}
+          >
+            <Text style={[styles.copyTrackText, { color: reel.accent }]}>
+              {copied ? 'COPIED' : 'COPY TRACK'}
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.actionRail}>
@@ -113,6 +187,8 @@ export default function ReelsScreen() {
   const { theme } = useM7Theme('reels');
   const [pageHeight, setPageHeight] = useState(0);
   const [likedReels, setLikedReels] = useState({});
+  const [copiedReel, setCopiedReel] = useState(null);
+  const [userReels, setUserReels] = useState([]);
 
   function handleLayout(event) {
     const height = event.nativeEvent.layout.height;
@@ -122,6 +198,63 @@ export default function ReelsScreen() {
   function toggleLike(id) {
     setLikedReels(current => ({ ...current, [id]: !current[id] }));
   }
+
+  async function copyTrackName(reel) {
+    try {
+      await Clipboard.setStringAsync(reel.trackName);
+      setCopiedReel(reel.id);
+    } catch (error) {
+      Alert.alert(
+        'Não foi possível copiar',
+        getFriendlyErrorMessage(error, 'Não foi possível copiar o nome da faixa.'),
+      );
+    }
+  }
+
+  async function addVideo() {
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('Media permission needed', 'Allow library access to choose a reel video.');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['videos'],
+        videoMaxDuration: 60,
+        allowsEditing: false,
+      });
+      if (result.canceled || !result.assets?.[0]) {
+        return;
+      }
+      const asset = result.assets[0];
+      setUserReels(current => [{
+        id: `user-reel-${Date.now()}`,
+        creator: '@voce.mence',
+        title: 'YOUR M7 CLIP',
+        caption: 'Local video preview.',
+        likes: '0',
+        accent: m7Theme.colors.accentRed,
+        backdrop: '#10070A',
+        artwork: 'YOUR\nREEL',
+        index: 'M7 / YOU',
+        videoUri: asset.uri,
+        trackName: asset.fileName || 'Local video',
+        onAddVideo: addVideo,
+      }, ...current]);
+    } catch (error) {
+      Alert.alert(
+        'Vídeo indisponível',
+        getFriendlyErrorMessage(error, 'Não foi possível selecionar o vídeo. Verifique as permissões da galeria.'),
+      );
+    }
+  }
+
+  const visibleReels = [
+    { ...reels[0], onAddVideo: addVideo },
+    ...userReels,
+    ...reels.slice(1),
+  ];
 
   return (
     <View
@@ -135,7 +268,7 @@ export default function ReelsScreen() {
           showsVerticalScrollIndicator={false}
           style={styles.scrollView}
         >
-          {reels.map(reel => (
+          {visibleReels.map(reel => (
             <ReelCard
               key={reel.id}
               reel={reel}
@@ -143,6 +276,8 @@ export default function ReelsScreen() {
               theme={theme}
               liked={Boolean(likedReels[reel.id])}
               onLike={() => toggleLike(reel.id)}
+              copied={copiedReel === reel.id}
+              onCopyTrack={() => copyTrackName(reel)}
             />
           ))}
         </ScrollView>
@@ -167,6 +302,9 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  videoContent: {
+    ...StyleSheet.absoluteFillObject,
   },
   halo: {
     position: 'absolute',
@@ -235,9 +373,12 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     borderWidth: 1,
-    backgroundColor: '#07070B99',
+    backgroundColor: '#05040699',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  disabledPlay: {
+    opacity: 0.6,
   },
   playGlyph: {
     fontSize: 15,
@@ -245,7 +386,7 @@ const styles = StyleSheet.create({
   },
   bottomScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#07070B22',
+    backgroundColor: '#05040622',
   },
   reelTopBar: {
     position: 'absolute',
@@ -268,6 +409,22 @@ const styles = StyleSheet.create({
     fontSize: 8,
     letterSpacing: 1.1,
   },
+  addReelButton: {
+    minHeight: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#FF294466',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    backgroundColor: '#050406AA',
+  },
+  addReelText: {
+    color: m7Theme.colors.accentRed,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.6,
+  },
   reelInfo: {
     position: 'absolute',
     left: 20,
@@ -283,7 +440,7 @@ const styles = StyleSheet.create({
   creatorTag: {
     borderWidth: 1,
     borderRadius: 5,
-    backgroundColor: '#07070BCC',
+    backgroundColor: '#050406CC',
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
@@ -317,6 +474,26 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     marginTop: 10,
   },
+  soundRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 7,
+    marginTop: 10,
+  },
+  copyTrackButton: {
+    minHeight: 27,
+    borderWidth: 1,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 7,
+  },
+  copyTrackText: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 6,
+    letterSpacing: 0.4,
+  },
   actionRail: {
     position: 'absolute',
     right: 16,
@@ -336,18 +513,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#FFFFFF66',
-    backgroundColor: '#07070B88',
+    backgroundColor: '#05040688',
   },
   likeButtonActive: {
-    borderColor: m7Theme.colors.cyberYellow,
-    backgroundColor: '#FFE60022',
+    borderColor: m7Theme.colors.highlight,
+    backgroundColor: '#F3C9D022',
   },
   likeGlyph: {
     color: m7Theme.colors.text,
     fontSize: 22,
   },
   likeGlyphActive: {
-    color: m7Theme.colors.cyberYellow,
+    color: m7Theme.colors.highlight,
   },
   railIcon: {
     width: 40,
@@ -357,7 +534,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#FFFFFF66',
-    backgroundColor: '#07070B88',
+    backgroundColor: '#05040688',
   },
   railGlyph: {
     color: m7Theme.colors.text,

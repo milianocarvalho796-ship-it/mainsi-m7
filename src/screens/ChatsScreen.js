@@ -5,8 +5,9 @@ import GhostMode, { GhostModeToggle } from '../components/GhostMode';
 import VideoAvatar from '../components/VideoAvatar';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import EncryptionOverlay from '../components/encryptionOverlay';
-import m7Theme from '../theme/m7Theme';
+import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
+import { sanitizeInput } from '../utils/validators';
 
 const conversations = [
   {
@@ -79,8 +80,8 @@ function ConversationRow({ conversation, onPress, theme }) {
           accessibilityLabel={`${conversation.name} looping avatar`}
           accentColor={
             conversation.online && !theme.preferences.ghostMode
-              ? theme.colors.electricGreen
-              : theme.colors.deepNeonPurple
+              ? theme.colors.accentRed
+              : theme.colors.crimson
           }
           initials={conversation.initials}
           isActive={conversation.online && !theme.preferences.ghostMode}
@@ -120,7 +121,7 @@ function ConversationRow({ conversation, onPress, theme }) {
 export default function ChatsScreen({ navigation }) {
   const { theme, preferences } = useM7Theme('chats');
   const [query, setQuery] = useState('');
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = sanitizeInput(query).toLowerCase();
   const filteredConversations = conversations.filter(conversation =>
     `${conversation.name} ${conversation.handle} ${conversation.preview}`
       .toLowerCase()
@@ -132,7 +133,7 @@ export default function ChatsScreen({ navigation }) {
       style={[styles.screen, { backgroundColor: theme.colors.background }]}
       edges={['top']}
     >
-      <View style={styles.header}>
+      <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
         <View>
           <Text style={styles.eyebrow}>Mence. / @voce.mence</Text>
           <Text style={styles.title}>Chats</Text>
@@ -164,7 +165,8 @@ export default function ChatsScreen({ navigation }) {
             <Text style={styles.searchGlyph}>⌕</Text>
             <TextInput
               accessibilityLabel="Search chats"
-              onChangeText={setQuery}
+              maxLength={80}
+              onChangeText={value => setQuery(sanitizeInput(value).slice(0, 80))}
               placeholder="Search contacts or messages"
               placeholderTextColor={m7Theme.colors.mutedText}
               returnKeyType="search"
@@ -175,7 +177,7 @@ export default function ChatsScreen({ navigation }) {
 
           <View style={styles.listHeading}>
             <Text style={styles.listTitle}>MESSAGES</Text>
-            <Text style={[styles.onlineCount, { color: theme.colors.electricGreen }]}>
+            <Text style={[styles.onlineCount, { color: theme.colors.accentRed }]}>
               {preferences.ghostMode
                 ? 'GHOST MODE'
                 : `${conversations.filter(conversation => conversation.online).length} ONLINE`}
@@ -224,7 +226,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   eyebrow: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 9,
     letterSpacing: 1.5,
@@ -240,17 +242,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderColor: '#22452F',
+    borderColor: '#4A1A22',
     borderRadius: 16,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
   secureGlyph: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontSize: 13,
   },
   secureText: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 8,
     letterSpacing: 1,
@@ -258,11 +260,11 @@ const styles = StyleSheet.create({
   securityBanner: {
     marginHorizontal: 20,
     borderWidth: 1,
-    borderColor: '#173421',
+    borderColor: '#3A1018',
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 8,
-    backgroundColor: '#0B130E',
+    backgroundColor: '#17090C',
     gap: 7,
   },
   securityBadgeRow: {
@@ -280,10 +282,10 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: m7Theme.colors.electricGreen,
+    backgroundColor: m7Theme.colors.accentRed,
   },
   securityMessage: {
-    color: '#A8D8B8',
+    color: '#D5B7BC',
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 9,
     letterSpacing: 0.7,
@@ -330,7 +332,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
   },
   onlineCount: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 9,
     letterSpacing: 0.8,
@@ -397,7 +399,7 @@ const styles = StyleSheet.create({
     height: 19,
     borderRadius: 10,
     paddingHorizontal: 5,
-    backgroundColor: m7Theme.colors.electricGreen,
+    backgroundColor: m7Theme.colors.accentRed,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -413,11 +415,11 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   lockGlyph: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontSize: 10,
   },
   encryptedText: {
-    color: '#78A889',
+    color: '#B84D5E',
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 8,
     letterSpacing: 0.7,
@@ -443,7 +445,7 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: m7Theme.colors.electricGreen,
+    backgroundColor: m7Theme.colors.accentRed,
   },
   queueFooterText: {
     color: m7Theme.colors.mutedText,

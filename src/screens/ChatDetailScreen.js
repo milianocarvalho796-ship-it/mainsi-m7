@@ -14,9 +14,15 @@ import GhostMode, { GhostModeToggle } from '../components/GhostMode';
 import ThemeControls from '../components/ThemeControls';
 import VideoAvatar from '../components/VideoAvatar';
 import EncryptionOverlay from '../components/encryptionOverlay';
-import offlineQueue from '../storage/offlineQueue';
-import m7Theme from '../theme/m7Theme';
+import offlineQueue from '../services/storage/offlineQueue';
+import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
+import { getFriendlyErrorMessage } from '../utils/errorMessages';
+import {
+  isValidConversationId,
+  sanitizeInput,
+  validateTextInput,
+} from '../utils/validators';
 
 function formatTime(date) {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -71,7 +77,13 @@ function MessageBubble({ message, theme, onLongPress }) {
 
 export default function ChatDetailScreen({ navigation, route }) {
   const { theme, preferences } = useM7Theme('chatDetail');
-  const conversation = route.params.conversation;
+  const conversation = route?.params?.conversation || {
+    id: 'm7-circle',
+    name: 'M7 Circle',
+    initials: 'M7',
+    online: false,
+    messages: [],
+  };
   const [messages, setMessages] = useState(conversation.messages || []);
   const [draft, setDraft] = useState('');
   const [queueError, setQueueError] = useState('');
@@ -99,9 +111,12 @@ export default function ChatDetailScreen({ navigation, route }) {
             ...conversationMessages.filter(message => !knownIds.has(message.id)),
           ];
         });
-      } catch {
+      } catch (error) {
         if (active) {
-          setQueueError('Could not load locally queued messages from this device.');
+          setQueueError(getFriendlyErrorMessage(
+            error,
+            'Não foi possível carregar as mensagens guardadas neste dispositivo.',
+          ));
         }
       }
     }
@@ -113,8 +128,21 @@ export default function ChatDetailScreen({ navigation, route }) {
   }, [conversation.id]);
 
   async function sendMessage() {
-    const text = draft.trim();
-    if (!text || sending) {
+    const { value: text, error: validationError } = validateTextInput(draft, {
+      label: 'A mensagem',
+      required: true,
+      maxLength: 4000,
+      multiline: true,
+    });
+    if (validationError) {
+      setQueueError(validationError);
+      return;
+    }
+    if (!isValidConversationId(conversation.id)) {
+      setQueueError('Esta conversa não tem um identificador válido.');
+      return;
+    }
+    if (sending) {
       return;
     }
 
@@ -136,8 +164,11 @@ export default function ChatDetailScreen({ navigation, route }) {
       await offlineQueue.enqueue(message);
       setMessages(currentMessages => [...currentMessages, message]);
       setDraft('');
-    } catch {
-      setQueueError('Message was not saved. Check device storage and try sending again.');
+    } catch (error) {
+      setQueueError(getFriendlyErrorMessage(
+        error,
+        'A mensagem não foi guardada. Verifique o espaço disponível e tente novamente.',
+      ));
     } finally {
       setSending(false);
     }
@@ -181,7 +212,7 @@ export default function ChatDetailScreen({ navigation, route }) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}
       >
-        <View style={styles.header}>
+        <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Back to chats"
@@ -194,8 +225,8 @@ export default function ChatDetailScreen({ navigation, route }) {
             accessibilityLabel={`${conversation.name} looping avatar`}
             accentColor={
               conversation.online && !preferences.ghostMode
-                ? theme.colors.electricGreen
-                : theme.colors.deepNeonPurple
+                ? theme.colors.accentRed
+                : theme.colors.crimson
             }
             initials={conversation.initials}
             isActive={conversation.online && !preferences.ghostMode}
@@ -281,7 +312,11 @@ export default function ChatDetailScreen({ navigation, route }) {
                 accessibilityLabel="Write a secure message"
                 editable={!sending}
                 multiline
-                onChangeText={setDraft}
+                maxLength={4000}
+                onChangeText={value => {
+                  setDraft(sanitizeInput(value, { multiline: true }));
+                  setQueueError('');
+                }}
                 onSubmitEditing={sendMessage}
                 placeholder="Write a message..."
                 placeholderTextColor={m7Theme.colors.mutedText}
@@ -337,7 +372,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backGlyph: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontSize: 34,
     lineHeight: 36,
   },
@@ -352,7 +387,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   handle: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 8,
     letterSpacing: 0.8,
@@ -363,7 +398,7 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#21462E',
+    borderColor: '#4A1A22',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -378,24 +413,24 @@ const styles = StyleSheet.create({
     marginRight: 7,
   },
   themeToggleActive: {
-    borderColor: m7Theme.colors.electricGreen,
-    backgroundColor: '#00FF6618',
+    borderColor: m7Theme.colors.accentRed,
+    backgroundColor: '#FF294418',
   },
   themeToggleText: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 12,
   },
   lockGlyph: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontSize: 17,
   },
   encryptionNotice: {
     paddingHorizontal: 10,
     paddingVertical: 8,
-    backgroundColor: '#0C130F',
+    backgroundColor: '#12090C',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#1C3223',
+    borderBottomColor: '#1C1C23',
     gap: 5,
   },
   encryptionBadgeRow: {
@@ -404,7 +439,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   encryptionText: {
-    color: '#9CC5A9',
+    color: '#F3C9D0',
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 8,
     letterSpacing: 0.5,
@@ -453,7 +488,7 @@ const styles = StyleSheet.create({
     borderColor: '#302D39',
   },
   outgoingBubble: {
-    backgroundColor: m7Theme.colors.cyberYellow,
+    backgroundColor: m7Theme.colors.highlight,
     borderBottomRightRadius: 4,
   },
   messageText: {
@@ -472,13 +507,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   queuedLabel: {
-    color: '#6E5B00',
+    color: '#6E5B0B',
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 8,
     letterSpacing: 0.3,
   },
   retainedLabel: {
-    color: m7Theme.colors.deepNeonPurple,
+    color: m7Theme.colors.crimson,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 8,
     letterSpacing: 0.3,
@@ -524,7 +559,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: m7Theme.colors.electricGreen,
+    backgroundColor: m7Theme.colors.accentRed,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -550,7 +585,7 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   localOnlyHint: {
-    color: m7Theme.colors.deepNeonPurple,
+    color: m7Theme.colors.crimson,
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 7,
     letterSpacing: 0.6,

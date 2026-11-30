@@ -1,0 +1,28 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isRoomMember(roomId) {
+      let roomPath = /databases/(default)/documents/rooms/$(roomId);
+      return request.auth != null
+        && firestore.exists(roomPath)
+        && request.auth.uid in firestore.get(roomPath).data.memberUids;
+    }
+
+    match /rooms/{roomId}/{userId}/{fileName} {
+      allow read: if isRoomMember(roomId);
+      allow create: if isRoomMember(roomId)
+        && request.auth.uid == userId
+        && request.resource.size <= 10 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/.*')
+          || request.resource.contentType.matches('audio/.*')
+          || request.resource.contentType == 'text/plain'
+        );
+      allow update, delete: if isRoomMember(roomId) && request.auth.uid == userId;
+    }
+
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

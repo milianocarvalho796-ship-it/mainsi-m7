@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isRoomMember(roomId) {
+      let roomPath = /databases/$(database)/documents/rooms/$(roomId);
+      return signedIn()
+        && exists(roomPath)
+        && get(roomPath).data.memberUids is list
+        && request.auth.uid in get(roomPath).data.memberUids;
+    }
+
+    function validAttachment(attachment) {
+      return attachment == null
+        || (
+          attachment is map
+          && attachment.keys().hasOnly(['type', 'name', 'mimeType', 'url'])
+          && attachment.keys().hasAll(['type', 'name', 'url'])
+          && attachment.type in ['image', 'audio', 'text']
+          && attachment.name is string
+          && attachment.name.size() > 0
+          && attachment.name.size() <= 120
+          && attachment.url is string
+          && attachment.url.matches('https://firebasestorage.googleapis.com/.*')
+          && (!('mimeType' in attachment) || attachment.mimeType == null || attachment.mimeType is string)
+        );
+    }
+
+    match /profiles/{profileUid} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+
+      match /followers/{followerUid} {
+        allow read: if signedIn();
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid', 'authorName', 'text', 'createdAt'])
+        && request.resource.data.keys().hasAll(['ownerUid', 'authorName', 'text', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() > 0
+        && request.resource.data.authorName.size() <= 80
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000;
+      allow delete: if false;
+
+      match /{interactionType}/{actorUid} {
+        allow read: if signedIn()
+          && interactionType in ['likes', 'comments', 'shares'];
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /rooms/{roomId} {
+      allow read: if signedIn()
+        && resource.data.memberUids is list
+        && request.auth.uid in resource.data.memberUids;
+      allow create, update, delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isRoomMember(roomId);
+        allow create: if isRoomMember(roomId)
+          && request.resource.data.keys().hasOnly([
+            'senderId', 'senderName', 'text', 'attachment', 'createdAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'senderId', 'senderName', 'text', 'attachment', 'createdAt'
+          ])
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.senderName is string
+          && request.resource.data.senderName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 4000
+          && validAttachment(request.resource.data.attachment)
+          && (request.resource.data.text.size() > 0 || request.resource.data.attachment != null)
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

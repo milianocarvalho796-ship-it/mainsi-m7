@@ -17,17 +17,17 @@ function GhostModeToggle({ compact = false, wallpaperScope }) {
       style={[
         styles.toggle,
         {
-          borderColor: enabled ? theme.colors.deepNeonPurple : theme.colors.panelBorder,
-          backgroundColor: enabled ? `${theme.colors.deepNeonPurple}1A` : theme.colors.surface,
+          borderColor: enabled ? theme.colors.crimson : theme.colors.panelBorder,
+          backgroundColor: enabled ? `${theme.colors.crimson}1A` : theme.colors.surface,
         },
         compact && styles.compactToggle,
         !isReady && styles.disabled,
       ]}
     >
-      <Text style={[styles.toggleGlyph, { color: enabled ? theme.colors.deepNeonPurple : theme.colors.mutedText }]}>
+      <Text style={[styles.toggleGlyph, { color: enabled ? theme.colors.crimson : theme.colors.mutedText }]}>
         ◌
       </Text>
-      <Text style={[styles.toggleText, { color: enabled ? theme.colors.deepNeonPurple : theme.colors.text }]}>
+      <Text style={[styles.toggleText, { color: enabled ? theme.colors.crimson : theme.colors.text }]}>
         {compact ? (enabled ? 'GHOST ON' : 'GHOST') : (enabled ? 'GHOST MODE ON' : 'GHOST MODE OFF')}
       </Text>
     </Pressable>
@@ -41,8 +41,8 @@ function GhostMode({ children, style, wallpaperScope }) {
     <View style={[styles.guard, style]}>
       {preferences.ghostMode ? (
         <View style={[styles.cover, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
-          <View style={[styles.coverGlyph, { borderColor: theme.colors.deepNeonPurple }]}>
-            <Text style={[styles.ghostGlyph, { color: theme.colors.deepNeonPurple }]}>◌</Text>
+          <View style={[styles.coverGlyph, { borderColor: theme.colors.crimson }]}>
+            <Text style={[styles.ghostGlyph, { color: theme.colors.crimson }]}>◌</Text>
           </View>
           <Text style={styles.coverEyebrow}>M7 · GHOST MODE</Text>
           <Text style={styles.coverTitle}>Screen disguised</Text>
@@ -56,7 +56,7 @@ function GhostMode({ children, style, wallpaperScope }) {
             onPress={() => updatePreference('ghostMode', false)}
             style={[
               styles.revealButton,
-              { backgroundColor: theme.colors.deepNeonPurple },
+              { backgroundColor: theme.colors.crimson },
               !isReady && styles.disabled,
             ]}
           >

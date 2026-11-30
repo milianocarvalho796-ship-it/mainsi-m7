@@ -13,26 +13,28 @@ import { ThemedText as Text } from '../components/ThemedText';
 import MediaSaver from '../components/MediaSaver';
 import ThemeControls from '../components/ThemeControls';
 import VideoAvatar from '../components/VideoAvatar';
-import offlineQueue from '../storage/offlineQueue';
+import offlineQueue from '../services/storage/offlineQueue';
 import {
   clearProfileMedia,
   loadProfileMedia,
   saveProfileMedia,
-} from '../storage/profileMediaStorage';
-import m7Theme from '../theme/m7Theme';
+} from '../services/storage/profileMediaStorage';
+import { getProfileProgression } from '../services/profileProgression';
+import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
+import { getFriendlyErrorMessage } from '../utils/errorMessages';
 
 const stats = [
-  { label: 'APP MODES', value: '04', accent: m7Theme.colors.electricGreen },
-  { label: 'CHAT THREADS', value: '04', accent: m7Theme.colors.cyberYellow },
-  { label: 'FEED SIGNALS', value: '03', accent: m7Theme.colors.deepNeonPurple },
-  { label: 'REEL CHANNELS', value: '03', accent: m7Theme.colors.electricGreen },
+  { label: 'APP MODES', value: '04', accent: m7Theme.colors.accentRed },
+  { label: 'CHAT THREADS', value: '04', accent: m7Theme.colors.highlight },
+  { label: 'FEED SIGNALS', value: '03', accent: m7Theme.colors.crimson },
+  { label: 'REEL CHANNELS', value: '03', accent: m7Theme.colors.accentRed },
 ];
 
 const shortcuts = [
-  { label: 'CHATS', hint: 'Private messages', route: 'Chats', glyph: '◈', color: m7Theme.colors.electricGreen },
-  { label: 'FEED', hint: 'Signal stream', route: 'Feed', glyph: '⌁', color: m7Theme.colors.cyberYellow },
-  { label: 'REELS', hint: 'Vertical media', route: 'Reels', glyph: '▷', color: m7Theme.colors.deepNeonPurple },
+  { label: 'CHATS', hint: 'Private messages', route: 'Chats', glyph: '◈', color: m7Theme.colors.accentRed },
+  { label: 'FEED', hint: 'Signal stream', route: 'Feed', glyph: '⌁', color: m7Theme.colors.highlight },
+  { label: 'REELS', hint: 'Vertical media', route: 'Reels', glyph: '▷', color: m7Theme.colors.crimson },
 ];
 
 const badges = [
@@ -42,7 +44,7 @@ const badges = [
     title: 'ELITE RANK',
     detail: 'A signature mark for the M7 night crew.',
     glyph: '✦',
-    color: m7Theme.colors.cyberYellow,
+    color: m7Theme.colors.highlight,
   },
   {
     id: 'signal-keeper',
@@ -50,7 +52,7 @@ const badges = [
     title: 'COMMUNITY',
     detail: 'Keeps the city connected, one signal at a time.',
     glyph: '⌁',
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
   },
   {
     id: 'neon-architect',
@@ -58,7 +60,7 @@ const badges = [
     title: 'CREATOR',
     detail: 'Builds new paths through the neon district.',
     glyph: '◈',
-    color: m7Theme.colors.deepNeonPurple,
+    color: m7Theme.colors.crimson,
   },
   {
     id: 'first-wave',
@@ -66,7 +68,7 @@ const badges = [
     title: 'FOUNDING MEMBER',
     detail: 'One of the first profiles on the M7 network.',
     glyph: '⚡',
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
   },
 ];
 
@@ -98,11 +100,11 @@ function QuickAction({ icon, label, onPress, active, theme }) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.quickAction,
-        { backgroundColor: theme.colors.background, borderColor: active ? theme.colors.cyberYellow : theme.colors.panelBorder },
+        { backgroundColor: theme.colors.background, borderColor: active ? theme.colors.highlight : theme.colors.panelBorder },
         pressed && styles.shortcutPressed,
       ]}
     >
-      <Text style={[styles.quickActionIcon, { color: active ? theme.colors.cyberYellow : theme.colors.electricGreen }]}>
+      <Text style={[styles.quickActionIcon, { color: active ? theme.colors.highlight : theme.colors.accentRed }]}>
         {icon}
       </Text>
       <Text style={styles.quickActionLabel}>{label}</Text>
@@ -112,6 +114,8 @@ function QuickAction({ icon, label, onPress, active, theme }) {
 
 export default function HubScreen({ navigation }) {
   const { theme } = useM7Theme('profile');
+  const progression = getProfileProgression();
+  const currentRank = progression.ranks.find(rank => rank.current);
   const avatarRef = useRef(null);
   const recorder = useAudioRecorder(RecordingPresets.LOW_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
@@ -125,6 +129,7 @@ export default function HubScreen({ navigation }) {
     status: 'checking',
     count: null,
     checkedAt: null,
+    error: '',
   });
 
   useEffect(() => {
@@ -139,8 +144,10 @@ export default function HubScreen({ navigation }) {
         }
       } catch (error) {
         if (active) {
-          const detail = error instanceof Error ? ` ${error.message}` : '';
-          setProfileMediaError(`Profile media could not be loaded.${detail}`);
+          setProfileMediaError(getFriendlyErrorMessage(
+            error,
+            'Não foi possível carregar a mídia do perfil neste dispositivo.',
+          ));
         }
       }
     }
@@ -162,8 +169,10 @@ export default function HubScreen({ navigation }) {
       }
       setProfileMediaError('');
     } catch (error) {
-      const detail = error instanceof Error ? ` ${error.message}` : '';
-      setProfileMediaError(`Profile media could not be saved.${detail}`);
+      setProfileMediaError(getFriendlyErrorMessage(
+        error,
+        'Não foi possível guardar a mídia do perfil neste dispositivo.',
+      ));
       throw error;
     }
   }, []);
@@ -181,8 +190,8 @@ export default function HubScreen({ navigation }) {
       const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) {
         Alert.alert(
-          'Microphone permission needed',
-          'Allow microphone access in system settings to record a local voice clip.',
+          'Permissão do microfone necessária',
+          'Permita o acesso ao microfone nas definições do dispositivo para gravar um áudio local.',
         );
         return;
       }
@@ -192,9 +201,12 @@ export default function HubScreen({ navigation }) {
       await recorder.prepareToRecordAsync();
       recorder.record();
     } catch (error) {
-      const detail = error instanceof Error ? ` ${error.message}` : '';
-      setVoiceError(`Voice recording could not be started or saved.${detail}`);
-      Alert.alert('Microphone unavailable', `The local voice clip could not be recorded.${detail}`);
+      const message = getFriendlyErrorMessage(
+        error,
+        'Não foi possível gravar o áudio. Verifique a permissão do microfone e tente novamente.',
+      );
+      setVoiceError(message);
+      Alert.alert('Microfone indisponível', message);
     }
   }
 
@@ -215,9 +227,10 @@ export default function HubScreen({ navigation }) {
                 hour: 'numeric',
                 minute: '2-digit',
               }),
+              error: '',
             });
           }
-        } catch {
+        } catch (error) {
           if (active) {
             setQueueMonitor({
               status: 'error',
@@ -226,6 +239,10 @@ export default function HubScreen({ navigation }) {
                 hour: 'numeric',
                 minute: '2-digit',
               }),
+              error: getFriendlyErrorMessage(
+                error,
+                'Não foi possível ler a fila de mensagens neste dispositivo.',
+              ),
             });
           }
         }
@@ -253,9 +270,9 @@ export default function HubScreen({ navigation }) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
+        <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <View>
-            <Text style={[styles.eyebrow, { color: theme.colors.electricGreen }]}>Mence. / M7 CORE</Text>
+            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>Mence. / M7 CORE</Text>
             <Text style={styles.title}>GB Custom Hub</Text>
           </View>
           <View style={styles.coreBadge}>
@@ -264,7 +281,7 @@ export default function HubScreen({ navigation }) {
           </View>
         </View>
 
-        <View style={[styles.profileCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.deepNeonPurple }]}>
+        <View style={[styles.profileCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.crimson }]}>
           <View style={styles.profileTopLine}>
             <Text style={styles.profileEyebrow}>OPERATIVE IDENTITY</Text>
             <Text style={styles.profileSerial}>M7 · ID 0007</Text>
@@ -273,7 +290,7 @@ export default function HubScreen({ navigation }) {
             <VideoAvatar
               ref={avatarRef}
               accessibilityLabel="M7 operative looping profile avatar"
-              accentColor={theme.colors.electricGreen}
+              accentColor={theme.colors.accentRed}
               editable
               initials="M7"
               media={profileMedia}
@@ -292,7 +309,9 @@ export default function HubScreen({ navigation }) {
                 </View>
               </View>
               <View style={styles.rankBadge}>
-                <Text style={styles.rankText}>NIGHT RUNNER · LEVEL 07</Text>
+                <Text style={styles.rankText}>
+                  {currentRank?.name.toUpperCase() || 'INCOMUM'} · LEVEL {String(progression.level).padStart(2, '0')}
+                </Text>
               </View>
             </View>
           </View>
@@ -368,7 +387,7 @@ export default function HubScreen({ navigation }) {
                 <Text style={styles.badgeRank}>{badge.title}</Text>
                 <View style={styles.badgeNameRow}>
                   <Text style={styles.badgeName}>{badge.name}</Text>
-                  <Text style={[styles.badgeVerified, { color: theme.colors.electricGreen }]}>✓</Text>
+                  <Text style={[styles.badgeVerified, { color: theme.colors.accentRed }]}>✓</Text>
                 </View>
                 <Text style={styles.badgeTapHint}>{selected ? 'SELECTED' : 'VIEW TROPHY'}</Text>
               </Pressable>
@@ -394,7 +413,16 @@ export default function HubScreen({ navigation }) {
               key={shortcut.route}
               accessibilityRole="button"
               accessibilityLabel={`Open ${shortcut.label}`}
-              onPress={() => navigation.navigate(shortcut.route)}
+              onPress={() => {
+                try {
+                  navigation.navigate(shortcut.route);
+                } catch (error) {
+                  Alert.alert(
+                    'Ecrã indisponível',
+                    getFriendlyErrorMessage(error, 'Não foi possível abrir este ecrã.'),
+                  );
+                }
+              }}
               style={({ pressed }) => [
                 styles.shortcut,
                 { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder },
@@ -416,6 +444,25 @@ export default function HubScreen({ navigation }) {
         </View>
 
         <SectionHeading title="PERSONALIZATION" trailing="LIVE PREVIEW" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Abrir personalização total"
+          onPress={() => navigation.navigate('Customization')}
+          style={({ pressed }) => [
+            styles.shortcut,
+            { backgroundColor: theme.colors.surface, borderColor: theme.colors.accentRed },
+            pressed && styles.shortcutPressed,
+          ]}
+        >
+          <View style={[styles.shortcutGlyphBox, { borderColor: `${theme.colors.accentRed}66` }]}>
+            <Text style={[styles.shortcutGlyph, { color: theme.colors.accentRed }]}>✦</Text>
+          </View>
+          <View style={styles.shortcutText}>
+            <Text style={styles.shortcutLabel}>CUSTOMIZATION STUDIO</Text>
+            <Text style={styles.shortcutHint}>11 paletas · 15 headers · 8 navegações</Text>
+          </View>
+          <Text style={styles.shortcutArrow}>›</Text>
+        </Pressable>
         <ThemeControls />
 
         <SectionHeading title="BAIXAR" trailing="LOCAL MEDIA SAVER" />
@@ -441,7 +488,7 @@ export default function HubScreen({ navigation }) {
               <View style={[styles.queueStatusDot, queueMonitor.status === 'ready' && styles.queueStatusReady, queueMonitor.status === 'error' && styles.queueStatusError]} />
               <Text style={styles.queueDetailText}>
                 {queueMonitor.status === 'error'
-                  ? 'Could not read the local message queue.'
+                  ? `Não foi possível ler a fila local. ${queueMonitor.error}`
                   : 'Queue data is stored locally. Sync service is not connected.'}
               </Text>
             </View>
@@ -483,7 +530,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   eyebrow: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 9,
     letterSpacing: 1.5,
@@ -501,17 +548,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 7,
     borderWidth: 1,
-    borderColor: '#26332A',
+    borderColor: '#3A1018',
     borderRadius: 16,
   },
   coreDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: m7Theme.colors.electricGreen,
+    backgroundColor: m7Theme.colors.accentRed,
   },
   coreBadgeText: {
-    color: '#A8C6AF',
+    color: '#A8A6AF',
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 8,
     letterSpacing: 0.8,
@@ -519,9 +566,9 @@ const styles = StyleSheet.create({
   profileCard: {
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#403058',
+    borderColor: '#4A1A22',
     padding: 14,
-    backgroundColor: '#100C17',
+    backgroundColor: '#12090C',
     overflow: 'hidden',
   },
   profileTopLine: {
@@ -530,7 +577,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   profileEyebrow: {
-    color: m7Theme.colors.deepNeonPurple,
+    color: m7Theme.colors.crimson,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 9,
     letterSpacing: 1,
@@ -574,15 +621,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 5,
-    backgroundColor: '#00FF6618',
+    backgroundColor: '#850D2218',
   },
   verifiedCheck: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 9,
   },
   verifiedLabel: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 7,
     letterSpacing: 0.4,
@@ -613,7 +660,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   voiceStatus: {
-    color: m7Theme.colors.cyberYellow,
+    color: m7Theme.colors.highlight,
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 8,
     letterSpacing: 0.5,
@@ -679,7 +726,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   badgeDetailLabel: {
-    color: m7Theme.colors.deepNeonPurple,
+    color: m7Theme.colors.crimson,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 7,
     letterSpacing: 1,
@@ -696,10 +743,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 4,
     borderRadius: 4,
-    backgroundColor: '#21142F',
+    backgroundColor: '#22242F',
   },
   rankText: {
-    color: '#D5B3F5',
+    color: '#D5B3D5',
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 8,
     letterSpacing: 0.6,
@@ -708,7 +755,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#33273F',
+    borderTopColor: '#33373F',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -727,7 +774,7 @@ const styles = StyleSheet.create({
   },
   idBarShort: {
     width: 2,
-    backgroundColor: m7Theme.colors.electricGreen,
+    backgroundColor: m7Theme.colors.accentRed,
   },
   idBarLong: {
     width: 4,
@@ -735,7 +782,7 @@ const styles = StyleSheet.create({
   },
   idBarMedium: {
     width: 2,
-    backgroundColor: m7Theme.colors.deepNeonPurple,
+    backgroundColor: m7Theme.colors.crimson,
   },
   sectionHeading: {
     marginTop: 4,
@@ -859,12 +906,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#102419',
+    backgroundColor: '#17090C',
     borderWidth: 1,
-    borderColor: '#245434',
+    borderColor: '#4A1A22',
   },
   queueIconText: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 20,
   },
@@ -879,14 +926,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   queueStatus: {
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 8,
     letterSpacing: 0.5,
     marginTop: 4,
   },
   queueCount: {
-    color: m7Theme.colors.cyberYellow,
+    color: m7Theme.colors.highlight,
     fontFamily: m7Theme.fonts.display,
     fontSize: 23,
   },
@@ -909,11 +956,11 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: m7Theme.colors.cyberYellow,
+    backgroundColor: m7Theme.colors.highlight,
     marginRight: 7,
   },
   queueStatusReady: {
-    backgroundColor: m7Theme.colors.electricGreen,
+    backgroundColor: m7Theme.colors.accentRed,
   },
   queueStatusError: {
     backgroundColor: '#FF6262',

@@ -1,0 +1,779 @@
+import React, { useEffect, useState } from 'react';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ThemedText as Text } from '../components/ThemedText';
+import VideoAvatar from '../components/VideoAvatar';
+import { loadProfileMedia } from '../services/storage/profileMediaStorage';
+import { getProfileProgression } from '../services/profileProgression';
+import { auth } from '../services/firebaseAuth';
+import { subscribeToProfile } from '../services/profileBadges';
+import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
+import { useM7Theme } from '../theme/M7ThemeProvider';
+import { getFriendlyErrorMessage } from '../utils/errorMessages';
+
+const profilePosts = [
+  { id: 'grid-01', title: 'NIGHT STUDY', color: '#191014' },
+  { id: 'grid-02', title: 'SIGNAL 07', color: '#1B1015' },
+  { id: 'grid-03', title: 'M7 ARCHIVE', color: '#181113' },
+  { id: 'grid-04', title: 'AFTER HOURS', color: '#151013' },
+  { id: 'grid-05', title: 'CITY LIGHTS', color: '#171014' },
+  { id: 'grid-06', title: 'DARK MODE', color: '#111116' },
+];
+
+const highlights = [
+  { id: 'city', title: 'CITY', glyph: '◈' },
+  { id: 'music', title: 'MUSIC', glyph: '♫' },
+  { id: 'archive', title: 'ARCHIVE', glyph: '⌁' },
+];
+
+const legalContent = {
+  terms: {
+    title: 'Termos de uso',
+    body: 'Use o Mence de forma responsável e compartilhe apenas conteúdo que você tem direito de publicar. A conta e o conteúdo dependem das configurações e regras do Firebase associado ao projeto.',
+  },
+  privacy: {
+    title: 'Política de Privacidade',
+    body: 'O e-mail da conta, mensagens e anexos enviados no chat são processados pelo Firebase configurado neste projeto, conforme as regras e a retenção definidas pelo operador. Preferências, fila offline, avatar e mídias salvas ficam no armazenamento local do app. A versão web inicializa Firebase Analytics. O app não implementa criptografia ponta a ponta; indicadores visuais de segurança não alteram isso. Este resumo não substitui uma revisão jurídica nem informa prazos de retenção. Para pedidos sobre os dados, contacte o operador do serviço.',
+  },
+};
+
+const ELITE_FOLLOWER_GOAL = 1000;
+const ELITE_ENGAGEMENT_GOAL = 10000;
+
+function displayMetric(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value.toLocaleString('pt-BR') : '0';
+}
+
+function VerificationBadge({ badge, theme }) {
+  const founder = badge.id === 'ancestralFounder';
+  const color = founder ? theme.colors.accentRed : theme.colors.rareGold;
+  return (
+    <View
+      accessibilityLabel={`${badge.name}, ${founder ? 'permanente' : 'meta ativa'}`}
+      style={[styles.verificationBadge, { borderColor: `${color}99`, backgroundColor: `${color}14` }]}
+    >
+      <Text style={[styles.verificationGlyph, { color }]}>◉</Text>
+      <View style={styles.verificationCopy}>
+        <Text style={[styles.verificationName, { color }]}>{badge.name}</Text>
+        <Text style={[styles.verificationMeta, { color: theme.colors.mutedText }]}>
+          {founder ? 'SHARINGAN · FUNDADOR PERMANENTE' : 'ELITE · META ATIVA'}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+export default function ProfileScreen() {
+  const { theme } = useM7Theme('profile');
+  const progression = getProfileProgression();
+  const currentRank = progression.ranks.find(rank => rank.current);
+  const [profileMedia, setProfileMedia] = useState(null);
+  const [activeHighlight, setActiveHighlight] = useState(null);
+  const [legalPage, setLegalPage] = useState(null);
+  const [mediaError, setMediaError] = useState('');
+  const [badgeProfile, setBadgeProfile] = useState(null);
+  const [badgeLoading, setBadgeLoading] = useState(true);
+  const [badgeError, setBadgeError] = useState('');
+  const followerCount = Number.isSafeInteger(badgeProfile?.followerCount) ? badgeProfile.followerCount : 0;
+  const engagementCount = Number.isSafeInteger(badgeProfile?.engagementCount) ? badgeProfile.engagementCount : 0;
+  const earnedBadges = [
+    badgeProfile?.badges?.ancestralFounder && {
+      ...badgeProfile.badges.ancestralFounder,
+      id: 'ancestralFounder',
+      name: 'Escarlate Ancestral',
+    },
+    badgeProfile?.badges?.luminousElite && {
+      ...badgeProfile.badges.luminousElite,
+      id: 'luminousElite',
+      name: 'Dourado Luminescente',
+    },
+  ].filter(Boolean);
+  const followerProgress = Math.min(followerCount / ELITE_FOLLOWER_GOAL, 1);
+  const engagementProgress = Math.min(engagementCount / ELITE_ENGAGEMENT_GOAL, 1);
+
+  useEffect(() => {
+    let active = true;
+    loadProfileMedia()
+      .then(media => {
+        if (active) {
+          setProfileMedia(media);
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setMediaError(getFriendlyErrorMessage(
+            error,
+            'Não foi possível carregar a mídia do perfil neste dispositivo.',
+          ));
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const uid = auth?.currentUser?.uid;
+    if (!uid) {
+      setBadgeLoading(false);
+      return undefined;
+    }
+    return subscribeToProfile(
+      uid,
+      profile => {
+        setBadgeProfile(profile);
+        setBadgeLoading(false);
+        setBadgeError('');
+      },
+      error => {
+        setBadgeLoading(false);
+        setBadgeError(getFriendlyErrorMessage(error, 'Não foi possível carregar a verificação do perfil.'));
+      },
+    );
+  }, []);
+
+  return (
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
+          <View>
+            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE. / PROFILE</Text>
+            <Text style={styles.title}>Perfil</Text>
+          </View>
+          <Text style={[styles.m7Mark, { color: theme.colors.accentRed }]}>M7</Text>
+        </View>
+
+        <View style={[styles.profileCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <View style={styles.identityRow}>
+            <VideoAvatar
+              accessibilityLabel="M7 profile avatar"
+              initials="M7"
+              media={profileMedia}
+              neonIntensity={theme.effects.neonIntensity}
+              wallpaperScope="profile"
+              size={76}
+            />
+            <View style={styles.identity}>
+              <View style={styles.nameRow}>
+                <Text style={styles.name}>M7 OPERATIVE</Text>
+              </View>
+              <Text style={styles.handle}>@voce.mence</Text>
+              {earnedBadges.length > 0 ? (
+                <View style={styles.verificationList}>
+                  {earnedBadges.map(badge => <VerificationBadge key={badge.id} badge={badge} theme={theme} />)}
+                </View>
+              ) : null}
+              <Text style={[styles.rank, { color: currentRank?.color || theme.colors.highlight }]}>
+                ✦ {currentRank?.name.toUpperCase() || 'INCOMUM'} · LEVEL {String(progression.level).padStart(2, '0')}
+              </Text>
+            </View>
+          </View>
+          <Text style={styles.bio}>A city of signals. A profile of your own.</Text>
+          <View style={styles.stats}>
+            <ProfileStat value={displayMetric(followerCount)} label="SEGUIDORES" theme={theme} />
+            <ProfileStat value={displayMetric(engagementCount)} label="INTERAÇÕES" theme={theme} />
+            <ProfileStat value={String(earnedBadges.length).padStart(2, '0')} label="SELOS" theme={theme} />
+          </View>
+          <View style={[styles.eliteProgress, { borderColor: `${theme.colors.rareGold}55` }]}>
+            <View style={styles.eliteHeading}>
+              <Text style={[styles.eliteTitle, { color: theme.colors.rareGold }]}>DOURADO LUMINESCENTE</Text>
+              <Text style={[styles.eliteHint, { color: theme.colors.mutedText }]}>
+                {badgeLoading ? 'SINCRONIZANDO' : earnedBadges.some(badge => badge.id === 'luminousElite') ? 'ATIVO' : 'META ELITE'}
+              </Text>
+            </View>
+            <View style={styles.eliteMetric}>
+              <Text style={[styles.eliteMetricLabel, { color: theme.colors.mutedText }]}>SEGUIDORES</Text>
+              <Text style={styles.eliteMetricValue}>{displayMetric(followerCount)} / {displayMetric(ELITE_FOLLOWER_GOAL)}</Text>
+            </View>
+            <View style={[styles.eliteTrack, { backgroundColor: `${theme.colors.crimson}66` }]}>
+              <View style={[styles.eliteFill, { width: `${followerProgress * 100}%`, backgroundColor: theme.colors.rareGold }]} />
+            </View>
+            <View style={styles.eliteMetric}>
+              <Text style={[styles.eliteMetricLabel, { color: theme.colors.mutedText }]}>INTERAÇÕES</Text>
+              <Text style={styles.eliteMetricValue}>{displayMetric(engagementCount)} / {displayMetric(ELITE_ENGAGEMENT_GOAL)}</Text>
+            </View>
+            <View style={[styles.eliteTrack, { backgroundColor: `${theme.colors.crimson}66` }]}>
+              <View style={[styles.eliteFill, { width: `${engagementProgress * 100}%`, backgroundColor: theme.colors.rareGold }]} />
+            </View>
+          </View>
+        </View>
+        {mediaError ? <Text accessibilityRole="alert" style={styles.error}>{mediaError}</Text> : null}
+        {badgeError ? <Text accessibilityRole="alert" style={styles.error}>{badgeError}</Text> : null}
+
+        <View style={[styles.progressionCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <View style={styles.progressionHeading}>
+            <Text style={styles.sectionTitle}>NÍVEIS & CONQUISTAS</Text>
+            <Text style={[styles.progressionLevel, { color: theme.colors.accentRed }]}>
+              NÍVEL {String(progression.level).padStart(2, '0')}
+            </Text>
+          </View>
+          <Text style={styles.progressionNote}>
+            Progressão demonstrativa local; os níveis ainda não são sincronizados com a conta.
+          </Text>
+          <View style={styles.rankList}>
+            {progression.ranks.map(rank => (
+              <View key={rank.id} style={[styles.rankRow, { borderColor: rank.current ? rank.color : theme.colors.panelBorder }]}>
+                <Text style={[styles.rankName, { color: rank.unlocked ? rank.color : theme.colors.mutedText }]}>
+                  {rank.name}
+                </Text>
+                <Text style={[styles.rankStatus, { color: rank.unlocked ? theme.colors.accentRed : theme.colors.mutedText }]}>
+                  {rank.current ? 'ATUAL' : rank.unlocked ? 'LIBERADO' : `BLOQUEADO · NÍVEL ${rank.requiredLevel}`}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <Text style={styles.borderLabel}>BORDAS DE PERFIL</Text>
+          <View style={styles.borderList}>
+            {progression.borders.map(border => (
+              <View
+                key={border.id}
+                accessibilityLabel={`${border.name}, ${border.unlocked ? 'liberada' : `bloqueada até o nível ${border.requiredLevel}`}`}
+                style={[
+                  styles.borderOption,
+                  { borderColor: border.unlocked ? border.color : theme.colors.panelBorder },
+                  !border.unlocked && styles.lockedBorder,
+                ]}
+              >
+                <View style={[styles.borderSwatch, { borderColor: border.color }]} />
+                <Text style={[styles.borderName, { color: border.unlocked ? theme.colors.text : theme.colors.mutedText }]}>
+                  {border.name}
+                </Text>
+                <Text style={[styles.borderStatus, { color: border.unlocked ? theme.colors.accentRed : theme.colors.mutedText }]}>
+                  {border.unlocked ? '✓' : 'LOCK'}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.sectionHeading}>
+          <Text style={styles.sectionTitle}>DESTAQUES</Text>
+          <Text style={styles.sectionHint}>M7 COLLECTION</Text>
+        </View>
+        <View style={styles.highlightRow}>
+          {highlights.map(highlight => (
+            <Pressable
+              key={highlight.id}
+              accessibilityRole="button"
+              accessibilityLabel={`View ${highlight.title} highlight`}
+              onPress={() => setActiveHighlight(highlight)}
+              style={styles.highlightItem}
+            >
+              <View style={[styles.highlightRing, { borderColor: theme.colors.crimson }]}>
+                <View style={[styles.highlightInner, { backgroundColor: theme.colors.surface }]}>
+                  <Text style={[styles.highlightGlyph, { color: theme.colors.accentRed }]}>{highlight.glyph}</Text>
+                </View>
+              </View>
+              <Text style={styles.highlightTitle}>{highlight.title}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <View style={styles.sectionHeading}>
+          <Text style={styles.sectionTitle}>PUBLICAÇÕES</Text>
+          <Text style={styles.sectionHint}>GRID / 06</Text>
+        </View>
+        <View style={styles.postGrid}>
+          {profilePosts.map((post, index) => (
+            <Pressable
+              key={post.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Post: ${post.title}`}
+              onPress={() => setActiveHighlight({ title: post.title, glyph: '◈' })}
+              style={[styles.gridTile, { backgroundColor: post.color, borderColor: theme.colors.panelBorder }]}
+            >
+              <View style={[styles.gridOrb, { borderColor: `${theme.colors.accentRed}55`, backgroundColor: `${theme.colors.crimson}18` }]} />
+              <Text style={[styles.gridIndex, { color: theme.colors.accentRed }]}>
+                {String(index + 1).padStart(2, '0')}
+              </Text>
+              <Text style={styles.gridTitle}>{post.title}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <View style={[styles.linksCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <Pressable accessibilityRole="link" onPress={() => setLegalPage('terms')} style={styles.linkRow}>
+            <Text style={styles.linkText}>Termos de uso</Text>
+            <Text style={styles.linkArrow}>›</Text>
+          </Pressable>
+          <View style={[styles.linkDivider, { backgroundColor: theme.colors.panelBorder }]} />
+          <Pressable accessibilityRole="link" onPress={() => setLegalPage('privacy')} style={styles.linkRow}>
+            <Text style={styles.linkText}>Política de Privacidade</Text>
+            <Text style={styles.linkArrow}>›</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+
+      <Modal
+        animationType="fade"
+        onRequestClose={() => {
+          setActiveHighlight(null);
+          setLegalPage(null);
+        }}
+        transparent
+        visible={Boolean(activeHighlight || legalPage)}
+      >
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={() => {
+            setActiveHighlight(null);
+            setLegalPage(null);
+          }}
+        >
+          <View style={[styles.modalCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <Text style={[styles.modalEyebrow, { color: theme.colors.accentRed }]}>
+              {legalPage ? 'MENCE. / POLICY' : 'M7 / HIGHLIGHT'}
+            </Text>
+            <Text style={styles.modalTitle}>
+              {legalPage ? legalContent[legalPage].title : activeHighlight?.title}
+            </Text>
+            {legalPage ? (
+              <ScrollView style={styles.policyScroll}>
+                <Text style={styles.modalBody}>{legalContent[legalPage].body}</Text>
+              </ScrollView>
+            ) : (
+              <Text style={styles.modalBody}>
+                Coleção visual do perfil. Adicione histórias e publicações para preencher este destaque.
+              </Text>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setActiveHighlight(null);
+                setLegalPage(null);
+              }}
+              style={[styles.modalClose, { backgroundColor: theme.colors.accentRed }]}
+            >
+              <Text style={[styles.modalCloseText, { color: theme.colors.background }]}>FECHAR</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+function ProfileStat({ value, label, theme }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={[styles.statValue, { color: theme.colors.text }]}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: m7Theme.colors.background,
+  },
+  content: {
+    paddingHorizontal: 17,
+    paddingTop: 13,
+    paddingBottom: 32,
+    gap: 16,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  eyebrow: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 8,
+    letterSpacing: 1.3,
+  },
+  title: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.display,
+    fontSize: 23,
+    marginTop: 3,
+  },
+  m7Mark: {
+    fontFamily: m7Theme.fonts.display,
+    fontSize: 17,
+    letterSpacing: 1.2,
+  },
+  profileCard: {
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 14,
+  },
+  progressionCard: {
+    borderWidth: 1,
+    borderRadius: 13,
+    padding: 12,
+    gap: 10,
+  },
+  progressionHeading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  progressionLevel: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 8,
+    letterSpacing: 0.6,
+  },
+  progressionNote: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.body,
+    fontSize: 8,
+    lineHeight: 12,
+  },
+  rankList: {
+    gap: 6,
+  },
+  rankRow: {
+    minHeight: 34,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  rankName: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 9,
+  },
+  rankStatus: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.4,
+  },
+  borderLabel: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 8,
+    letterSpacing: 0.8,
+    marginTop: 2,
+  },
+  borderList: {
+    gap: 6,
+  },
+  borderOption: {
+    minHeight: 36,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  lockedBorder: {
+    opacity: 0.6,
+  },
+  borderSwatch: {
+    width: 18,
+    height: 18,
+    borderWidth: 2,
+    borderRadius: 7,
+  },
+  borderName: {
+    flex: 1,
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 8,
+  },
+  borderStatus: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 9,
+  },
+  identityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  identity: {
+    flex: 1,
+    gap: 5,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  name: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.display,
+    fontSize: 13,
+  },
+  verificationList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 5,
+    marginTop: 1,
+  },
+  verificationBadge: {
+    minHeight: 28,
+    maxWidth: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    borderRadius: 7,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+  },
+  verificationGlyph: {
+    fontSize: 12,
+  },
+  verificationCopy: {
+    flexShrink: 1,
+  },
+  verificationName: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+  },
+  verificationMeta: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 5,
+    marginTop: 1,
+  },
+  eliteProgress: {
+    marginTop: 13,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 5,
+  },
+  eliteHeading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 2,
+  },
+  eliteTitle: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.6,
+  },
+  eliteHint: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 6,
+  },
+  eliteMetric: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  eliteMetricLabel: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 6,
+  },
+  eliteMetricValue: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 7,
+  },
+  eliteTrack: {
+    height: 4,
+    overflow: 'hidden',
+    borderRadius: 2,
+  },
+  eliteFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  handle: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.body,
+    fontSize: 10,
+  },
+  rank: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.6,
+  },
+  bio: {
+    color: '#C8C5CE',
+    fontFamily: m7Theme.fonts.body,
+    fontSize: 10,
+    marginTop: 13,
+  },
+  stats: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 15,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#34313C',
+  },
+  stat: {
+    alignItems: 'center',
+    gap: 3,
+  },
+  statValue: {
+    fontFamily: m7Theme.fonts.display,
+    fontSize: 13,
+  },
+  statLabel: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.7,
+  },
+  sectionHeading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  sectionTitle: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 9,
+    letterSpacing: 1,
+  },
+  sectionHint: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 7,
+    letterSpacing: 0.6,
+  },
+  highlightRow: {
+    flexDirection: 'row',
+    gap: 17,
+  },
+  highlightItem: {
+    width: 58,
+    alignItems: 'center',
+    gap: 5,
+  },
+  highlightRing: {
+    width: 51,
+    height: 51,
+    borderWidth: 1,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 3,
+  },
+  highlightInner: {
+    flex: 1,
+    width: '100%',
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  highlightGlyph: {
+    fontSize: 19,
+  },
+  highlightTitle: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.5,
+  },
+  postGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  gridTile: {
+    width: '32%',
+    aspectRatio: 1,
+    borderWidth: 1,
+    borderRadius: 11,
+    overflow: 'hidden',
+    justifyContent: 'space-between',
+    padding: 8,
+  },
+  gridOrb: {
+    position: 'absolute',
+    width: '84%',
+    aspectRatio: 1,
+    borderWidth: 1,
+    borderRadius: 999,
+    right: -15,
+    top: -12,
+  },
+  gridIndex: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+  },
+  gridTitle: {
+    color: '#E8E6EC',
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.4,
+  },
+  linksCard: {
+    borderWidth: 1,
+    borderRadius: 13,
+    paddingHorizontal: 13,
+  },
+  linkRow: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  linkText: {
+    color: '#D8D6DE',
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 10,
+  },
+  linkArrow: {
+    color: m7Theme.colors.mutedText,
+    fontSize: 22,
+  },
+  linkDivider: {
+    height: StyleSheet.hairlineWidth,
+  },
+  error: {
+    color: '#FF8B8B',
+    fontFamily: m7Theme.fonts.body,
+    fontSize: 8,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: '#000000BB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 390,
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 16,
+    gap: 10,
+  },
+  modalEyebrow: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 1,
+  },
+  modalTitle: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.display,
+    fontSize: 17,
+  },
+  modalBody: {
+    color: '#B9B6C0',
+    fontFamily: m7Theme.fonts.body,
+    fontSize: 10,
+    lineHeight: 16,
+  },
+  policyScroll: {
+    maxHeight: 300,
+  },
+  modalClose: {
+    alignSelf: 'flex-end',
+    minWidth: 75,
+    minHeight: 34,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 5,
+  },
+  modalCloseText: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 8,
+    letterSpacing: 0.6,
+  },
+});

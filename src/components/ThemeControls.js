@@ -38,7 +38,9 @@ function OptionRow({ label, options, selected, onSelect, disabled, colorKey, the
       >
         {options.map(option => {
           const isSelected = selected === option.id;
-          const accent = option[colorKey] || theme.colors.electricGreen;
+          const accent = option.id === 'paletteAccent'
+            ? theme.colors.accentRed
+            : option[colorKey] || theme.colors.accentRed;
           return (
             <Pressable
               key={option.id}
@@ -49,7 +51,7 @@ function OptionRow({ label, options, selected, onSelect, disabled, colorKey, the
               onPress={() => onSelect(option.id)}
               style={[
                 styles.option,
-                { borderColor: isSelected ? accent : '#383540' },
+                { borderColor: isSelected ? accent : '#493138' },
                 isSelected && { backgroundColor: `${accent}18` },
                 disabled && styles.disabledOption,
               ]}
@@ -77,8 +79,8 @@ function PreferenceSwitch({ label, description, value, onValueChange, disabled, 
         accessibilityLabel={label}
         disabled={disabled}
         onValueChange={onValueChange}
-        trackColor={{ false: '#36333E', true: `${theme.colors.electricGreen}77` }}
-        thumbColor={value ? theme.colors.electricGreen : '#9995A3'}
+        trackColor={{ false: '#3A252B', true: `${theme.colors.accentRed}77` }}
+        thumbColor={value ? theme.colors.accentRed : '#9995A3'}
         value={value}
       />
     </View>
@@ -96,17 +98,29 @@ export default function ThemeControls({ wallpaperScope } = {}) {
   } = useM7Theme(wallpaperScope);
   const [hexDraft, setHexDraft] = useState(theme.colors.chatBubble);
   const [rgbDraft, setRgbDraft] = useState(() => hexToRgb(theme.colors.chatBubble));
+  const [validationError, setValidationError] = useState('');
 
   useEffect(() => {
     setHexDraft(theme.colors.chatBubble);
     setRgbDraft(hexToRgb(theme.colors.chatBubble));
+    setValidationError('');
   }, [theme.colors.chatBubble]);
 
   function updateHex(value) {
-    const normalizedInput = value.trim().startsWith('#') ? value.trim() : `#${value.trim()}`;
-    setHexDraft(value);
-    if (/^#[0-9a-fA-F]{6}$/.test(normalizedInput)) {
-      updatePreference('customBubbleColor', normalizeHexColor(normalizedInput));
+    const upperValue = value.trim().toUpperCase();
+    const sanitizedInput = upperValue.startsWith('#')
+      ? `#${upperValue.slice(1).replace(/[^0-9A-F]/g, '').slice(0, 6)}`
+      : `#${upperValue.replace(/[^0-9A-F]/g, '').slice(0, 6)}`;
+    setHexDraft(sanitizedInput);
+    if (sanitizedInput !== (upperValue.startsWith('#') ? upperValue : `#${upperValue}`)) {
+      setValidationError('Use apenas um código HEX de 6 dígitos, como #FF2944.');
+      return;
+    }
+    if (/^#[0-9A-F]{6}$/.test(sanitizedInput)) {
+      updatePreference('customBubbleColor', normalizeHexColor(sanitizedInput));
+      setValidationError('');
+    } else {
+      setValidationError('');
     }
   }
 
@@ -116,10 +130,15 @@ export default function ThemeControls({ wallpaperScope } = {}) {
     setRgbDraft(nextRgb);
 
     const channels = [nextRgb.red, nextRgb.green, nextRgb.blue];
+    if (value !== sanitizedValue || (sanitizedValue && Number(sanitizedValue) > 255)) {
+      setValidationError('Cada canal RGB deve ser um número entre 0 e 255.');
+      return;
+    }
     if (
       channels.every(item => /^\d{1,3}$/.test(item) && Number(item) <= 255)
     ) {
       updatePreference('customBubbleColor', rgbToHex(nextRgb));
+      setValidationError('');
     }
   }
 
@@ -138,7 +157,7 @@ export default function ThemeControls({ wallpaperScope } = {}) {
     <View style={[styles.panel, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <View style={styles.heading}>
         <ThemedText style={styles.headingTitle}>GB CUSTOM HUB</ThemedText>
-        <ThemedText style={[styles.statusLabel, { color: theme.colors.electricGreen }]}>{statusLabel}</ThemedText>
+        <ThemedText style={[styles.statusLabel, { color: theme.colors.accentRed }]}>{statusLabel}</ThemedText>
       </View>
 
       <OptionRow
@@ -166,7 +185,7 @@ export default function ThemeControls({ wallpaperScope } = {}) {
               editable={isReady}
               maxLength={7}
               onChangeText={updateHex}
-              placeholder="#00FF66"
+              placeholder="#FF2944"
               placeholderTextColor={theme.colors.mutedText}
               selectTextOnFocus
               style={[styles.colorInput, { color: theme.colors.text, borderColor: theme.colors.panelBorder }]}
@@ -193,7 +212,9 @@ export default function ThemeControls({ wallpaperScope } = {}) {
             </View>
           ))}
         </View>
-        <ThemedText style={styles.helperText}>Valid values update the chat preview immediately.</ThemedText>
+        <ThemedText style={validationError ? styles.validationError : styles.helperText} accessibilityRole={validationError ? 'alert' : undefined}>
+          {validationError || 'Valid values update the chat preview immediately.'}
+        </ThemedText>
       </View>
 
       <OptionRow
@@ -245,7 +266,7 @@ export default function ThemeControls({ wallpaperScope } = {}) {
           disabled={!isReady}
           theme={theme}
         />
-        <ThemedText style={[styles.fontSample, { color: theme.colors.electricGreen }]}>
+        <ThemedText style={[styles.fontSample, { color: theme.colors.accentRed }]}>
           M7 / SIGNAL 07 · LIVE PREVIEW
         </ThemedText>
       </View>
@@ -329,7 +350,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 6,
     borderWidth: 1,
-    backgroundColor: '#0A0A0F',
+    backgroundColor: '#12090C',
   },
   disabledOption: {
     opacity: 0.55,
@@ -384,7 +405,7 @@ const styles = StyleSheet.create({
     minHeight: 34,
     borderWidth: 1,
     borderRadius: 6,
-    backgroundColor: '#09090E',
+    backgroundColor: '#10080A',
     paddingHorizontal: 8,
     paddingVertical: 5,
     fontFamily: 'JetBrainsMono_400Regular',
@@ -394,6 +415,12 @@ const styles = StyleSheet.create({
     color: '#8B8B96',
     fontFamily: 'SpaceGrotesk_400Regular',
     fontSize: 8,
+  },
+  validationError: {
+    color: '#FF8B8B',
+    fontFamily: 'SpaceGrotesk_400Regular',
+    fontSize: 8,
+    lineHeight: 12,
   },
   lab: {
     borderTopColor: '#393540',

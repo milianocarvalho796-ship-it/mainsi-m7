@@ -13,17 +13,17 @@ export default function EncryptionOverlay({ compact = false, wallpaperScope }) {
       style={[
         styles.badge,
         {
-          borderColor: `${theme.colors.electricGreen}55`,
-          backgroundColor: `${theme.colors.electricGreen}0D`,
+          borderColor: `${theme.colors.accentRed}55`,
+          backgroundColor: `${theme.colors.accentRed}0D`,
         },
         compact && styles.compactBadge,
       ]}
     >
-      <View style={[styles.lockBox, { backgroundColor: `${theme.colors.electricGreen}1A` }]}>
-        <Text style={[styles.lockGlyph, { color: theme.colors.electricGreen }]}>⌑</Text>
+      <View style={[styles.lockBox, { backgroundColor: `${theme.colors.accentRed}1A` }]}>
+        <Text style={[styles.lockGlyph, { color: theme.colors.accentRed }]}>⌑</Text>
       </View>
       <View style={styles.copy}>
-        <Text style={[styles.title, { color: theme.colors.electricGreen }]}>
+        <Text style={[styles.title, { color: theme.colors.accentRed }]}>
           MIL-GRADE E2EE · SIMULATED
         </Text>
         <Text numberOfLines={compact ? 1 : 2} style={styles.disclaimer}>

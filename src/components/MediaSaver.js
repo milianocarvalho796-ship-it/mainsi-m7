@@ -14,9 +14,11 @@ import {
   removeSavedMedia,
   saveDirectMediaLink,
   saveLocalMedia,
-} from '../storage/mediaSaverStorage';
+} from '../services/storage/mediaSaverStorage';
 import m7Theme from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
+import { getFriendlyErrorMessage } from '../utils/errorMessages';
+import { sanitizeInput } from '../utils/validators';
 
 const categories = [
   { id: 'audio', label: 'ÁUDIO' },
@@ -35,7 +37,7 @@ function MediaSaverItem({ item, onOpen, onRemove, theme }) {
     <View style={[styles.savedItem, { borderColor: theme.colors.panelBorder }]}>
       <View style={styles.itemCopy}>
         <Text numberOfLines={1} style={styles.itemTitle}>{item.title}</Text>
-        <Text style={[styles.itemMeta, { color: theme.colors.electricGreen }]}>
+        <Text style={[styles.itemMeta, { color: theme.colors.accentRed }]}>
           {categoryNames[item.type]}{item.missing ? ' · FILE MISSING' : ' · ON THIS DEVICE'}
         </Text>
       </View>
@@ -46,7 +48,7 @@ function MediaSaverItem({ item, onOpen, onRemove, theme }) {
         onPress={() => onOpen(item)}
         style={[styles.itemAction, item.missing && styles.disabled]}
       >
-        <Text style={[styles.itemActionText, { color: theme.colors.cyberYellow }]}>OPEN</Text>
+        <Text style={[styles.itemActionText, { color: theme.colors.highlight }]}>OPEN</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -75,8 +77,7 @@ export default function MediaSaver() {
       setItems(await loadSavedMedia());
       setError('');
     } catch (loadError) {
-      const detail = loadError instanceof Error ? ` ${loadError.message}` : '';
-      setError(`Could not read the local media library.${detail}`);
+      setError(getFriendlyErrorMessage(loadError, 'Não foi possível carregar a biblioteca de mídia deste dispositivo.'));
     }
   }, []);
 
@@ -99,8 +100,7 @@ export default function MediaSaver() {
       setItems(current => [item, ...current]);
       setTitle('');
     } catch (saveError) {
-      const detail = saveError instanceof Error ? ` ${saveError.message}` : '';
-      setError(`Media could not be saved.${detail}`);
+      setError(getFriendlyErrorMessage(saveError, 'Não foi possível guardar a mídia selecionada.'));
     } finally {
       setBusy(false);
     }
@@ -119,8 +119,7 @@ export default function MediaSaver() {
       setLink('');
       setTitle('');
     } catch (saveError) {
-      const detail = saveError instanceof Error ? ` ${saveError.message}` : '';
-      setError(`Media link could not be saved.${detail}`);
+      setError(getFriendlyErrorMessage(saveError, 'Não foi possível descarregar a mídia. Confirme a ligação e tente novamente.'));
     } finally {
       setBusy(false);
     }
@@ -136,8 +135,7 @@ export default function MediaSaver() {
         setError('This device cannot preview the selected file type.');
       }
     } catch (openError) {
-      const detail = openError instanceof Error ? ` ${openError.message}` : '';
-      setError(`The saved file could not be opened.${detail}`);
+      setError(getFriendlyErrorMessage(openError, 'Não foi possível abrir o ficheiro guardado.'));
     }
   }
 
@@ -147,8 +145,7 @@ export default function MediaSaver() {
       await removeSavedMedia(item.id);
       setItems(current => current.filter(savedItem => savedItem.id !== item.id));
     } catch (removeError) {
-      const detail = removeError instanceof Error ? ` ${removeError.message}` : '';
-      setError(`The saved file could not be removed.${detail}`);
+      setError(getFriendlyErrorMessage(removeError, 'Não foi possível remover o ficheiro guardado.'));
     }
   }
 
@@ -169,7 +166,7 @@ export default function MediaSaver() {
         }}
         style={({ pressed }) => [
           styles.openButton,
-          { backgroundColor: theme.colors.electricGreen },
+          { backgroundColor: theme.colors.accentRed },
           pressed && styles.pressed,
         ]}
       >
@@ -187,7 +184,7 @@ export default function MediaSaver() {
         <View style={[styles.modal, { backgroundColor: theme.colors.background }]}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={[styles.modalEyebrow, { color: theme.colors.electricGreen }]}>M7 LOCAL LIBRARY</Text>
+              <Text style={[styles.modalEyebrow, { color: theme.colors.accentRed }]}>M7 LOCAL LIBRARY</Text>
               <Text style={styles.modalTitle}>Baixar</Text>
             </View>
             <Pressable
@@ -217,11 +214,11 @@ export default function MediaSaver() {
                     onPress={() => setCategory(option.id)}
                     style={[
                       styles.categoryButton,
-                      { borderColor: selected ? theme.colors.electricGreen : theme.colors.panelBorder },
-                      selected && { backgroundColor: `${theme.colors.electricGreen}18` },
+                      { borderColor: selected ? theme.colors.accentRed : theme.colors.panelBorder },
+                      selected && { backgroundColor: `${theme.colors.accentRed}18` },
                     ]}
                   >
-                    <Text style={[styles.categoryText, selected && { color: theme.colors.electricGreen }]}>
+                    <Text style={[styles.categoryText, selected && { color: theme.colors.accentRed }]}>
                       {option.label}
                     </Text>
                   </Pressable>
@@ -233,7 +230,7 @@ export default function MediaSaver() {
             <TextInput
               accessibilityLabel="Saved media title"
               maxLength={70}
-              onChangeText={setTitle}
+              onChangeText={value => setTitle(sanitizeInput(value).slice(0, 70))}
               placeholder="Name this media"
               placeholderTextColor={theme.colors.mutedText}
               style={[styles.input, { borderColor: theme.colors.panelBorder, color: theme.colors.text }]}
@@ -246,16 +243,16 @@ export default function MediaSaver() {
               onPress={handlePickFile}
               style={[
                 styles.pickButton,
-                { borderColor: theme.colors.deepNeonPurple, backgroundColor: theme.colors.surface },
+                { borderColor: theme.colors.crimson, backgroundColor: theme.colors.surface },
                 busy && styles.disabled,
               ]}
             >
-              <Text style={[styles.pickGlyph, { color: theme.colors.deepNeonPurple }]}>＋</Text>
+              <Text style={[styles.pickGlyph, { color: theme.colors.crimson }]}>＋</Text>
               <View style={styles.pickCopy}>
                 <Text style={styles.pickTitle}>CHOOSE FROM DEVICE</Text>
                 <Text style={styles.pickDescription}>Copy an audio, video, or image file into Mence.</Text>
               </View>
-              {busy ? <ActivityIndicator color={theme.colors.electricGreen} /> : null}
+              {busy ? <ActivityIndicator color={theme.colors.accentRed} /> : null}
             </Pressable>
 
             <Text style={styles.fieldLabel}>OR PASTE A DIRECT HTTPS MEDIA LINK</Text>
@@ -264,7 +261,8 @@ export default function MediaSaver() {
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
-              onChangeText={setLink}
+              maxLength={2048}
+              onChangeText={value => setLink(sanitizeInput(value).slice(0, 2048))}
               placeholder="https://example.com/track.mp3"
               placeholderTextColor={theme.colors.mutedText}
               style={[styles.input, { borderColor: theme.colors.panelBorder, color: theme.colors.text }]}
@@ -276,7 +274,7 @@ export default function MediaSaver() {
               onPress={handleSaveLink}
               style={[
                 styles.saveButton,
-                { backgroundColor: theme.colors.electricGreen },
+                { backgroundColor: theme.colors.accentRed },
                 (busy || !link.trim()) && styles.disabled,
               ]}
             >
@@ -292,7 +290,7 @@ export default function MediaSaver() {
 
             <View style={styles.libraryHeading}>
               <Text style={styles.fieldLabel}>SAVED ON THIS DEVICE</Text>
-              <Text style={[styles.libraryCount, { color: theme.colors.cyberYellow }]}>
+              <Text style={[styles.libraryCount, { color: theme.colors.highlight }]}>
                 {String(items.length).padStart(2, '0')}
               </Text>
             </View>

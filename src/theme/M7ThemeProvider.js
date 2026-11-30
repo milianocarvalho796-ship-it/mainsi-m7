@@ -6,18 +6,22 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { loadThemePreferences, saveThemePreferences } from '../storage/themeStorage';
+import { loadThemePreferences, saveThemePreferences } from '../services/storage/themeStorage';
 import {
   createM7Theme,
   defaultThemePreferences,
   normalizeThemePreferences,
 } from './m7Theme';
+import { getFriendlyErrorMessage } from '../utils/errorMessages';
 
 const M7ThemeContext = createContext(null);
 
 function describeStorageError(error, action) {
-  const detail = error instanceof Error ? ` ${error.message}` : '';
-  return `Theme settings could not be ${action}.${detail}`;
+  const actionLabel = action === 'loaded' ? 'carregadas' : 'guardadas';
+  return getFriendlyErrorMessage(
+    error,
+    `As definições de personalização não puderam ser ${actionLabel}.`,
+  );
 }
 
 function M7ThemeProvider({ children }) {
@@ -55,63 +59,73 @@ function M7ThemeProvider({ children }) {
     };
   }, []);
 
-  const updatePreference = useCallback(async (key, value) => {
+  const updatePreferences = useCallback(async changes => {
     if (!isReady) {
-      throw new Error('Theme settings are still loading');
+      setStorageError('As definições ainda estão a carregar. Tente novamente dentro de instantes.');
+      return false;
     }
 
-    const preferenceChanges = { ...preferenceRef.current, [key]: value };
-    if (key === 'bubbleColor') {
-      preferenceChanges.customBubbleColor = null;
-    } else if (key === 'neonIntensity' && value === 'elegant') {
-      preferenceChanges.wallpaper = 'oled';
-      preferenceChanges.screenWallpapers = { ...defaultThemePreferences.screenWallpapers };
-    } else if (
-      key === 'wallpaper' &&
-      value !== 'oled' &&
-      preferenceRef.current.neonIntensity === 'elegant'
-    ) {
-      preferenceChanges.neonIntensity = 'balanced';
-    } else if (
-      key === 'screenWallpapers' &&
-      preferenceRef.current.neonIntensity === 'elegant' &&
-      Object.values(value).some(wallpaper => wallpaper !== 'global')
-    ) {
-      preferenceChanges.neonIntensity = 'balanced';
-    }
-
-    const updatedPreferences = normalizeThemePreferences(preferenceChanges);
-    preferenceRef.current = updatedPreferences;
-    setPreferences(updatedPreferences);
-
-    const sequence = ++saveSequence.current;
-    setSaveStatus('saving');
-    setStorageError('');
-
+    let sequence;
     try {
-      await saveThemePreferences(updatedPreferences);
-      if (sequence === saveSequence.current) {
-        setSaveStatus('saved');
+      if (!changes || typeof changes !== 'object' || Array.isArray(changes)) {
+        throw new TypeError('As alterações de personalização devem ser um objeto.');
       }
+      const preferenceChanges = { ...preferenceRef.current, ...changes };
+      if (Object.prototype.hasOwnProperty.call(changes, 'bubbleColor')) {
+        preferenceChanges.customBubbleColor = null;
+      }
+      if (changes.neonIntensity === 'elegant') {
+        preferenceChanges.wallpaper = 'oled';
+        preferenceChanges.screenWallpapers = { ...defaultThemePreferences.screenWallpapers };
+      } else if (
+        changes.wallpaper &&
+        changes.wallpaper !== 'oled' &&
+        preferenceRef.current.neonIntensity === 'elegant'
+      ) {
+        preferenceChanges.neonIntensity = 'balanced';
+      } else if (
+        changes.screenWallpapers &&
+        preferenceRef.current.neonIntensity === 'elegant' &&
+        Object.values(changes.screenWallpapers).some(wallpaper => wallpaper !== 'global')
+      ) {
+        preferenceChanges.neonIntensity = 'balanced';
+      }
+
+      const updatedPreferences = normalizeThemePreferences(preferenceChanges);
+      preferenceRef.current = updatedPreferences;
+      setPreferences(updatedPreferences);
+
+      sequence = ++saveSequence.current;
+      setSaveStatus('saving');
+      setStorageError('');
+      await saveThemePreferences(updatedPreferences);
+      if (sequence === saveSequence.current) setSaveStatus('saved');
       return true;
     } catch (error) {
-      if (sequence === saveSequence.current) {
+      if (sequence === undefined || sequence === saveSequence.current) {
         setSaveStatus('error');
-        setStorageError(describeStorageError(error, 'saved'));
+        setStorageError(sequence === undefined
+          ? getFriendlyErrorMessage(error, 'Estas opções de personalização não são válidas.')
+          : describeStorageError(error, 'saved'));
       }
       return false;
     }
   }, [isReady]);
+  const updatePreference = useCallback(
+    (key, value) => updatePreferences({ [key]: value }),
+    [updatePreferences],
+  );
 
   const theme = useMemo(() => createM7Theme(preferences), [preferences]);
   const contextValue = useMemo(() => ({
     theme,
     preferences,
     updatePreference,
+    updatePreferences,
     isReady,
     saveStatus,
     storageError,
-  }), [theme, preferences, updatePreference, isReady, saveStatus, storageError]);
+  }), [theme, preferences, updatePreference, updatePreferences, isReady, saveStatus, storageError]);
 
   return (
     <M7ThemeContext.Provider value={contextValue}>

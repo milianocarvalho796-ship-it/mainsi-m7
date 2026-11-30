@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   defaultThemePreferences,
   normalizeThemePreferences,
-} from '../theme/m7Theme';
+} from '../../theme/m7Theme';
 
 const THEME_STORAGE_KEY = '@mainsi/m7/theme-preferences';
 

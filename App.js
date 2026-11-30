@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Orbitron_400Regular } from '@expo-google-fonts/orbitron/400Regular';
@@ -10,12 +10,33 @@ import { JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono/700Bold
 import { SpaceGrotesk_400Regular } from '@expo-google-fonts/space-grotesk/400Regular';
 import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
-import { Text, View } from 'react-native';
+import { onAuthStateChanged } from 'firebase/auth';
+import { ActivityIndicator, Text, View } from 'react-native';
+import ErrorBoundary from './src/components/ErrorBoundary';
+import LoginScreen from './src/screens/LoginScreen';
 import BottomTabNavigator from './src/navigation/BottomTabNavigator';
+import { getFriendlyErrorMessage } from './src/utils/errorMessages';
 import { M7ThemeProvider, useM7Theme } from './src/theme/M7ThemeProvider';
+
+let auth;
+let authInitializationError = '';
+
+try {
+  const firebaseAuth = require('./src/services/firebaseAuth');
+  auth = firebaseAuth.auth;
+  authInitializationError = firebaseAuth.authInitializationError;
+} catch (error) {
+  authInitializationError = getFriendlyErrorMessage(
+    error,
+    'Não foi possível iniciar a autenticação Firebase.',
+  );
+}
 
 function AppNavigation() {
   const { theme } = useM7Theme();
+  const [authUser, setAuthUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState('');
   const [fontsLoaded, fontError] = useFonts({
     Orbitron_400Regular,
     Orbitron_500Medium,
@@ -27,16 +48,59 @@ function AppNavigation() {
     SpaceGrotesk_500Medium,
     SpaceGrotesk_700Bold,
   });
+
+  useEffect(() => {
+    let unsubscribe;
+
+    if (!auth) {
+      setAuthError(authInitializationError || 'Autenticação indisponível. Verifique a configuração e reinicie o app.');
+      setAuthReady(true);
+      return undefined;
+    }
+
+    try {
+      unsubscribe = onAuthStateChanged(
+        auth,
+        user => {
+          setAuthUser(user);
+          setAuthReady(true);
+          setAuthError('');
+        },
+        error => {
+          setAuthError(getFriendlyErrorMessage(
+            error,
+            'Não foi possível verificar a sessão. Tente novamente.',
+          ));
+          setAuthReady(true);
+        },
+      );
+    } catch (error) {
+      setAuthError(getFriendlyErrorMessage(
+        error,
+        'Não foi possível verificar a sessão. Tente novamente.',
+      ));
+      setAuthReady(true);
+    }
+
+    return () => {
+      try {
+        unsubscribe?.();
+      } catch (error) {
+        console.error('Unable to stop authentication listener:', error);
+      }
+    };
+  }, []);
+
   const navigationTheme = useMemo(() => ({
     ...DarkTheme,
     colors: {
       ...DarkTheme.colors,
-      primary: theme.colors.electricGreen,
+      primary: theme.colors.accentRed,
       background: theme.colors.background,
       card: theme.colors.background,
       text: theme.colors.text,
-      border: theme.colors.deepNeonPurple,
-      notification: theme.colors.cyberYellow,
+      border: theme.colors.crimson,
+      notification: theme.colors.highlight,
     },
   }), [theme]);
 
@@ -46,19 +110,42 @@ function AppNavigation() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <NavigationContainer
-        documentTitle={{
-          formatter: options => (options?.title ? `${options.title} | Mence.` : 'Mence.'),
-        }}
-        theme={navigationTheme}
-      >
-        <BottomTabNavigator />
-      </NavigationContainer>
+      {!authReady ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator color={theme.colors.accentRed} />
+        </View>
+      ) : authUser ? (
+        <NavigationContainer
+          documentTitle={{
+            formatter: options => (options?.title ? `${options.title} | Mence.` : 'Mence.'),
+          }}
+          theme={navigationTheme}
+        >
+          <BottomTabNavigator />
+        </NavigationContainer>
+      ) : (
+        <>
+          {authError ? (
+            <Text
+              accessibilityRole="alert"
+              style={{
+                color: theme.colors.highlight,
+                backgroundColor: theme.colors.background,
+                padding: 8,
+                textAlign: 'center',
+              }}
+            >
+              Falha ao verificar a sessão: {authError}
+            </Text>
+          ) : null}
+          <LoginScreen onAuthSuccess={setAuthUser} />
+        </>
+      )}
       {fontError ? (
         <Text
           accessibilityRole="alert"
           style={{
-            color: theme.colors.cyberYellow,
+            color: theme.colors.highlight,
             backgroundColor: theme.colors.background,
             padding: 8,
             textAlign: 'center',
@@ -73,8 +160,10 @@ function AppNavigation() {
 
 export default function App() {
   return (
-    <M7ThemeProvider>
-      <AppNavigation />
-    </M7ThemeProvider>
+    <ErrorBoundary>
+      <M7ThemeProvider>
+        <AppNavigation />
+      </M7ThemeProvider>
+    </ErrorBoundary>
   );
 }

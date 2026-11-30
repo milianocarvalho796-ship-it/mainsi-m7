@@ -1,0 +1,146 @@
+import React from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  DevSettings,
+} from 'react-native';
+
+const BACKGROUND = '#050406';
+const RED = '#FF2944';
+const HIGHLIGHT = '#F3C9D0';
+
+class ErrorBoundary extends React.Component {
+  state = {
+    error: null,
+    retryKey: 0,
+  };
+
+  static getDerivedStateFromError(error) {
+    return { error: error || new Error('Unknown render error') };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('Mence render error:', error, info.componentStack);
+  }
+
+  retry = () => {
+    if (__DEV__) {
+      try {
+        DevSettings.reload('Mence error boundary retry');
+      } catch (error) {
+        console.error('Development reload failed:', error);
+      }
+    }
+    this.setState(current => ({
+      error: null,
+      retryKey: current.retryKey + 1,
+    }));
+  };
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={styles.screen}>
+          <View style={styles.mark}>
+            <Text style={styles.markText}>M7</Text>
+          </View>
+          <Text accessibilityRole="alert" style={styles.title}>
+            Algo não correu como esperado
+          </Text>
+          <Text style={styles.description}>
+            O Mence encontrou um problema ao abrir esta página. Pode tentar
+            recarregar a aplicação; os seus dados guardados permanecem no dispositivo.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={this.retry}
+            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+          >
+            <Text style={styles.buttonText}>RECARREGAR APP</Text>
+          </Pressable>
+          <Text style={styles.hint}>
+            Se o problema persistir, feche e abra a aplicação novamente.
+          </Text>
+        </View>
+      );
+    }
+
+    return (
+      <View key={this.state.retryKey} style={styles.root}>
+        {this.props.children}
+      </View>
+    );
+  }
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  screen: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 28,
+    backgroundColor: BACKGROUND,
+  },
+  mark: {
+    width: 64,
+    height: 64,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: `${RED}88`,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+  },
+  markText: {
+    color: RED,
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: 2,
+  },
+  title: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  description: {
+    color: '#A8A5AE',
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: 'center',
+    maxWidth: 360,
+  },
+  button: {
+    minHeight: 48,
+    minWidth: 190,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: RED,
+    borderRadius: 12,
+    paddingHorizontal: 20,
+    marginTop: 24,
+  },
+  buttonPressed: {
+    opacity: 0.75,
+  },
+  buttonText: {
+    color: BACKGROUND,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+  },
+  hint: {
+    color: HIGHLIGHT,
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: 16,
+  },
+});
+
+export default ErrorBoundary;

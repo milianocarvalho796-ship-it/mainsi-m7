@@ -19,6 +19,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import m7Theme from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
+import { getFriendlyErrorMessage } from '../utils/errorMessages';
 import ThemedText from './ThemedText';
 
 const MAX_LOOP_DURATION_MS = 10000;
@@ -26,7 +27,7 @@ const MAX_LOOP_DURATION_MS = 10000;
 const VideoAvatar = forwardRef(function VideoAvatar({
   initials = 'M7',
   size = 56,
-  accentColor = m7Theme.colors.electricGreen,
+  accentColor = m7Theme.colors.accentRed,
   isActive = false,
   neonIntensity,
   accessibilityLabel,
@@ -72,12 +73,19 @@ const VideoAvatar = forwardRef(function VideoAvatar({
   }, [animation]);
 
   useEffect(() => {
-    if (currentMedia?.type === 'video') {
-      player.muted = true;
-      player.loop = true;
-      player.play();
-    } else {
-      player.pause();
+    try {
+      if (currentMedia?.type === 'video') {
+        player.muted = true;
+        player.loop = true;
+        player.play();
+      } else {
+        player.pause();
+      }
+    } catch (error) {
+      Alert.alert(
+        'Vídeo de perfil indisponível',
+        getFriendlyErrorMessage(error, 'Não foi possível reproduzir este vídeo neste dispositivo.'),
+      );
     }
   }, [currentMedia?.type, currentMedia?.uri, player]);
 
@@ -163,8 +171,10 @@ const VideoAvatar = forwardRef(function VideoAvatar({
         mimeType: asset.mimeType ?? null,
       });
     } catch (error) {
-      const detail = error instanceof Error ? ` ${error.message}` : '';
-      Alert.alert('Avatar update failed', `The selected media could not be applied.${detail}`);
+      Alert.alert(
+        'Não foi possível atualizar o avatar',
+        getFriendlyErrorMessage(error, 'A mídia selecionada não pôde ser aplicada. Verifique as permissões e tente novamente.'),
+      );
     } finally {
       setPickerBusy(false);
     }
@@ -176,8 +186,10 @@ const VideoAvatar = forwardRef(function VideoAvatar({
     try {
       await applyMedia(null);
     } catch (error) {
-      const detail = error instanceof Error ? ` ${error.message}` : '';
-      Alert.alert('Avatar update failed', `The profile media could not be removed.${detail}`);
+      Alert.alert(
+        'Não foi possível atualizar o avatar',
+        getFriendlyErrorMessage(error, 'A mídia do perfil não pôde ser removida. Tente novamente.'),
+      );
     } finally {
       setPickerBusy(false);
     }
@@ -270,7 +282,7 @@ const VideoAvatar = forwardRef(function VideoAvatar({
             </>
           )}
           <View pointerEvents="none" style={[styles.innerRing, { borderColor: `${accentColor}55` }]} />
-          {isActive && <View style={[styles.activeDot, { backgroundColor: m7Theme.colors.electricGreen }]} />}
+          {isActive && <View style={[styles.activeDot, { backgroundColor: theme.colors.accentRed }]} />}
         </View>
       </View>
       {editable && (
@@ -399,7 +411,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    backgroundColor: m7Theme.colors.deepNeonPurple,
+    backgroundColor: m7Theme.colors.crimson,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -451,7 +463,7 @@ const styles = StyleSheet.create({
   },
   pickerIcon: {
     width: 34,
-    color: m7Theme.colors.electricGreen,
+    color: m7Theme.colors.accentRed,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 18,
   },
