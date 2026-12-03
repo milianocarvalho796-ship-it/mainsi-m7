@@ -13,14 +13,27 @@ try {
     storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
     messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
     appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
-    measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID,
   };
-  const missingConfig = Object.entries(firebaseConfig)
-    .filter(([, value]) => typeof value !== 'string' || value.length === 0)
-    .map(([key]) => key);
+  const requiredConfigKeys = [
+    'apiKey',
+    'authDomain',
+    'projectId',
+    'storageBucket',
+    'messagingSenderId',
+    'appId',
+  ];
+  const missingConfig = requiredConfigKeys.filter(key => {
+    const value = firebaseConfig[key];
+    return typeof value !== 'string' || value.trim().length === 0;
+  });
 
   if (missingConfig.length > 0) {
     throw new Error(`Missing Firebase configuration: ${missingConfig.join(', ')}`);
+  }
+
+  const measurementId = process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID;
+  if (typeof measurementId === 'string' && measurementId.trim().length > 0) {
+    firebaseConfig.measurementId = measurementId;
   }
 
   app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);

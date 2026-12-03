@@ -20,7 +20,17 @@ class ErrorBoundary extends React.Component {
   };
 
   static getDerivedStateFromError(error) {
-    return { error: error || new Error('Unknown render error') };
+    if (error instanceof Error) {
+      return { error };
+    }
+
+    const message = typeof error === 'string'
+      ? error
+      : error && typeof error.message === 'string'
+        ? error.message
+        : 'Unknown render error';
+
+    return { error: new Error(message) };
   }
 
   componentDidCatch(error, info) {
