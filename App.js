@@ -1,3 +1,4 @@
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import React, { useEffect, useMemo, useState } from 'react';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
@@ -193,7 +194,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <M7ThemeProvider>
-        <AppNavigation />
+        <SafeAreaProvider><AppNavigation /></SafeAreaProvider>
       </M7ThemeProvider>
     </ErrorBoundary>
   );

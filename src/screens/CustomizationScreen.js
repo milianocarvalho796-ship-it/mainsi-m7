@@ -1,3 +1,4 @@
+import m7Theme from '../theme/m7Theme';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
