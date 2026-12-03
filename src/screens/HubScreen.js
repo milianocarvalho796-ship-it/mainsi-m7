@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -83,7 +83,7 @@ function SectionHeading({ title, trailing }) {
 
 function StatCard({ label, value, accent, theme }) {
   return (
-    <View style={[styles.statCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <View style={[styles.statCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <View style={[styles.statAccent, { backgroundColor: accent }]} />
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
@@ -100,7 +100,7 @@ function QuickAction({ icon, label, onPress, active, theme }) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.quickAction,
-        { backgroundColor: theme.colors.background, borderColor: active ? theme.colors.highlight : theme.colors.panelBorder },
+        { backgroundColor: theme.tokens.colors.bg, borderColor: active ? theme.colors.highlight : theme.colors.panelBorder },
         pressed && styles.shortcutPressed,
       ]}
     >
@@ -263,7 +263,7 @@ export default function HubScreen({ navigation }) {
 
   return (
     <SafeAreaView
-      style={[styles.screen, { backgroundColor: theme.colors.background }]}
+      style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}
       edges={['top']}
     >
       <ScrollView
@@ -281,7 +281,7 @@ export default function HubScreen({ navigation }) {
           </View>
         </View>
 
-        <View style={[styles.profileCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.crimson }]}>
+        <View style={[styles.profileCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.crimson }]}>
           <View style={styles.profileTopLine}>
             <Text style={styles.profileEyebrow}>OPERATIVE IDENTITY</Text>
             <Text style={styles.profileSerial}>M7 · ID 0007</Text>
@@ -379,8 +379,15 @@ export default function HubScreen({ navigation }) {
                 onPress={() => setActiveBadge(badge.id)}
                 style={[
                   styles.badgeCard,
-                  { backgroundColor: theme.colors.surface, borderColor: selected ? badge.color : theme.colors.panelBorder },
-                  selected && { shadowColor: badge.color, shadowOpacity: 0.25 * theme.effects.neonIntensity, shadowRadius: theme.effects.glowRadius },
+                  { backgroundColor: theme.tokens.colors.surface, borderColor: selected ? badge.color : theme.colors.panelBorder },
+                  selected && Platform.select({
+                    android: { elevation: theme.effects.glowRadius * 0.25 * theme.effects.neonIntensity },
+                    default: {
+                      shadowColor: badge.color,
+                      shadowOpacity: 0.25 * theme.effects.neonIntensity,
+                      shadowRadius: theme.effects.glowRadius,
+                    },
+                  }),
                 ]}
               >
                 <Text style={[styles.badgeGlyph, { color: badge.color }]}>{badge.glyph}</Text>
@@ -394,7 +401,7 @@ export default function HubScreen({ navigation }) {
             );
           })}
         </ScrollView>
-        <View style={[styles.badgeDetail, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.badgeDetail, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <Text style={styles.badgeDetailLabel}>FEATURED TROPHY</Text>
           <Text style={styles.badgeDetailText}>
             {badges.find(badge => badge.id === activeBadge)?.detail}
@@ -425,7 +432,7 @@ export default function HubScreen({ navigation }) {
               }}
               style={({ pressed }) => [
                 styles.shortcut,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder },
+                { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder },
                 pressed && styles.shortcutPressed,
               ]}
             >
@@ -450,7 +457,7 @@ export default function HubScreen({ navigation }) {
           onPress={() => navigation.navigate('Customization')}
           style={({ pressed }) => [
             styles.shortcut,
-            { backgroundColor: theme.colors.surface, borderColor: theme.colors.accentRed },
+            { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.accentRed },
             pressed && styles.shortcutPressed,
           ]}
         >
@@ -469,7 +476,7 @@ export default function HubScreen({ navigation }) {
         <MediaSaver />
 
         <SectionHeading title="OFFLINE QUEUE" trailing="DEVICE STORAGE" />
-        <View style={[styles.queueCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.queueCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <View style={styles.queueTopRow}>
             <View style={styles.queueIcon}>
               <Text style={styles.queueIconText}>⇄</Text>
@@ -515,13 +522,13 @@ export default function HubScreen({ navigation }) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   content: {
-    paddingHorizontal: 18,
-    paddingTop: 12,
-    paddingBottom: 28,
-    gap: 14,
+    paddingHorizontal: m7Theme.tokens.spacing[4],
+    paddingTop: m7Theme.tokens.spacing[3],
+    paddingBottom: m7Theme.tokens.spacing[4],
+    gap: m7Theme.tokens.spacing[3],
   },
   header: {
     flexDirection: 'row',
@@ -564,11 +571,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   profileCard: {
-    borderRadius: 14,
+    borderRadius: m7Theme.tokens.radii.card,
     borderWidth: 1,
     borderColor: '#4A1A22',
-    padding: 14,
-    backgroundColor: '#12090C',
+    padding: m7Theme.tokens.spacing[3],
+    backgroundColor: m7Theme.tokens.colors.surface,
     overflow: 'hidden',
   },
   profileTopLine: {
@@ -636,14 +643,14 @@ const styles = StyleSheet.create({
   },
   quickActions: {
     flexDirection: 'row',
-    gap: 8,
-    marginTop: 14,
+    gap: m7Theme.tokens.spacing[3],
+    marginTop: m7Theme.tokens.spacing[3],
   },
   quickAction: {
     flex: 1,
     minHeight: 50,
     borderWidth: 1,
-    borderRadius: 9,
+    borderRadius: m7Theme.tokens.radii.card,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
@@ -674,15 +681,15 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
   badgeList: {
-    gap: 9,
+    gap: m7Theme.tokens.spacing[3],
     paddingRight: 4,
   },
   badgeCard: {
     width: 154,
     minHeight: 126,
-    padding: 11,
+    padding: m7Theme.tokens.spacing[3],
     borderWidth: 1,
-    borderRadius: 11,
+    borderRadius: m7Theme.tokens.radii.card,
     justifyContent: 'space-between',
   },
   badgeGlyph: {
@@ -721,9 +728,8 @@ const styles = StyleSheet.create({
   },
   badgeDetail: {
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 11,
-    paddingVertical: 9,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
   },
   badgeDetailLabel: {
     color: m7Theme.colors.crimson,
@@ -805,17 +811,16 @@ const styles = StyleSheet.create({
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 9,
+    gap: m7Theme.tokens.spacing[3],
   },
   statCard: {
-    width: '48%',
+    width: '47%',
     minHeight: 84,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
+    padding: m7Theme.tokens.spacing[3],
     borderWidth: 1,
     borderColor: '#292631',
-    borderRadius: 10,
-    backgroundColor: '#101016',
+    borderRadius: m7Theme.tokens.radii.card,
+    backgroundColor: m7Theme.tokens.colors.surface,
     overflow: 'hidden',
   },
   statAccent: {
@@ -838,18 +843,18 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   shortcutList: {
-    gap: 8,
+    gap: m7Theme.tokens.spacing[3],
   },
   shortcut: {
     minHeight: 60,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
+    paddingVertical: m7Theme.tokens.spacing[3],
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#292631',
-    borderRadius: 10,
-    backgroundColor: '#101016',
+    borderRadius: m7Theme.tokens.radii.card,
+    backgroundColor: m7Theme.tokens.colors.surface,
   },
   shortcutPressed: {
     opacity: 0.7,
@@ -891,10 +896,9 @@ const styles = StyleSheet.create({
   queueCard: {
     borderWidth: 1,
     borderColor: '#292631',
-    borderRadius: 11,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    backgroundColor: '#101016',
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    backgroundColor: m7Theme.tokens.colors.surface,
   },
   queueTopRow: {
     flexDirection: 'row',

@@ -2,7 +2,13 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from 'firebase/auth';
+import {
+  doc,
+  runTransaction,
+  serverTimestamp,
+} from 'firebase/firestore';
 import { auth } from './firebaseAuth';
+import { db } from './firebaseData';
 import {
   normalizeEmail,
   validateEmail,
@@ -28,14 +34,41 @@ function validateCredentials(email, password, creatingAccount) {
   return normalizedEmail;
 }
 
+async function ensureProfile(user) {
+  if (!db) {
+    throw validationError('O perfil não pôde ser criado. Verifique a configuração do app e tente novamente.');
+  }
+  const profileRef = doc(db, 'profiles', user.uid);
+  const displayName = (user.displayName || user.email?.split('@')[0] || 'M7 OPERATIVE')
+    .trim()
+    .slice(0, 80);
+
+  await runTransaction(db, async transaction => {
+    const profileSnapshot = await transaction.get(profileRef);
+    if (!profileSnapshot.exists()) {
+      transaction.set(profileRef, {
+        displayName,
+        createdAt: serverTimestamp(),
+        followerCount: 0,
+        engagementCount: 0,
+        badges: [],
+      });
+    }
+  });
+}
+
 async function signIn(email, password) {
   const normalizedEmail = validateCredentials(email, password, false);
-  return signInWithEmailAndPassword(auth, normalizedEmail, password);
+  const credential = await signInWithEmailAndPassword(auth, normalizedEmail, password);
+  await ensureProfile(credential.user);
+  return credential;
 }
 
 async function createAccount(email, password) {
   const normalizedEmail = validateCredentials(email, password, true);
-  return createUserWithEmailAndPassword(auth, normalizedEmail, password);
+  const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
+  await ensureProfile(credential.user);
+  return credential;
 }
 
 export { createAccount, signIn };

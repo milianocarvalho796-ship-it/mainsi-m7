@@ -29,5 +29,5 @@ function ThemedTextInput({ style, ...props }) {
   return <TextInput {...props} style={[style, { fontFamily }]} />;
 }
 
-export { ThemedTextInput };
+export { ThemedText, ThemedTextInput };
 export default ThemedText;

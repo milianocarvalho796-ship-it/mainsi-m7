@@ -55,12 +55,12 @@ export default function BottomTabNavigator() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.accentRed,
-        tabBarInactiveTintColor: theme.colors.mutedText,
+        tabBarActiveTintColor: theme.tokens.colors.textPrimary,
+        tabBarInactiveTintColor: theme.tokens.colors.textSecondary,
         tabBarStyle: [
           styles.tabBar,
           {
-            backgroundColor: theme.colors.background,
+            backgroundColor: theme.tokens.colors.surface,
             borderTopColor: theme.colors.crimson,
           },
         ],
@@ -74,7 +74,11 @@ export default function BottomTabNavigator() {
       <Tab.Screen name="Feed" component={FeedScreen} />
       <Tab.Screen name="Reels" component={ReelsScreen} />
       <Tab.Screen name="HubM7" component={HubStackNavigator} options={{ tabBarLabel: 'Hub M7' }} />
-      <Tab.Screen name="Downloads" component={DownloadScreen} />
+      <Tab.Screen
+        name="Downloads"
+        component={DownloadScreen}
+        options={{ tabBarButton: () => null }}
+      />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

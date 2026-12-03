@@ -133,7 +133,7 @@ export default function ProfileScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]} edges={['top']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <View>
@@ -143,7 +143,7 @@ export default function ProfileScreen() {
           <Text style={[styles.m7Mark, { color: theme.colors.accentRed }]}>M7</Text>
         </View>
 
-        <View style={[styles.profileCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.profileCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <View style={styles.identityRow}>
             <VideoAvatar
               accessibilityLabel="M7 profile avatar"
@@ -200,7 +200,7 @@ export default function ProfileScreen() {
         {mediaError ? <Text accessibilityRole="alert" style={styles.error}>{mediaError}</Text> : null}
         {badgeError ? <Text accessibilityRole="alert" style={styles.error}>{badgeError}</Text> : null}
 
-        <View style={[styles.progressionCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.progressionCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <View style={styles.progressionHeading}>
             <Text style={styles.sectionTitle}>NÍVEIS & CONQUISTAS</Text>
             <Text style={[styles.progressionLevel, { color: theme.colors.accentRed }]}>
@@ -280,7 +280,7 @@ export default function ProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Post: ${post.title}`}
               onPress={() => setActiveHighlight({ title: post.title, glyph: '◈' })}
-              style={[styles.gridTile, { backgroundColor: post.color, borderColor: theme.colors.panelBorder }]}
+              style={[styles.gridTile, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}
             >
               <View style={[styles.gridOrb, { borderColor: `${theme.colors.accentRed}55`, backgroundColor: `${theme.colors.crimson}18` }]} />
               <Text style={[styles.gridIndex, { color: theme.colors.accentRed }]}>
@@ -291,7 +291,7 @@ export default function ProfileScreen() {
           ))}
         </View>
 
-        <View style={[styles.linksCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.linksCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <Pressable accessibilityRole="link" onPress={() => setLegalPage('terms')} style={styles.linkRow}>
             <Text style={styles.linkText}>Termos de uso</Text>
             <Text style={styles.linkArrow}>›</Text>
@@ -320,7 +320,7 @@ export default function ProfileScreen() {
             setLegalPage(null);
           }}
         >
-          <View style={[styles.modalCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <View style={[styles.modalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <Text style={[styles.modalEyebrow, { color: theme.colors.accentRed }]}>
               {legalPage ? 'MENCE. / POLICY' : 'M7 / HIGHLIGHT'}
             </Text>
@@ -365,13 +365,13 @@ function ProfileStat({ value, label, theme }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   content: {
-    paddingHorizontal: 17,
-    paddingTop: 13,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
+    paddingTop: m7Theme.tokens.spacing[3],
     paddingBottom: 32,
-    gap: 16,
+    gap: m7Theme.tokens.spacing[3],
   },
   header: {
     flexDirection: 'row',
@@ -396,14 +396,14 @@ const styles = StyleSheet.create({
   },
   profileCard: {
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
   },
   progressionCard: {
     borderWidth: 1,
-    borderRadius: 13,
-    padding: 12,
-    gap: 10,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
   },
   progressionHeading: {
     flexDirection: 'row',
@@ -532,8 +532,8 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   eliteProgress: {
-    marginTop: 13,
-    paddingTop: 10,
+    marginTop: m7Theme.tokens.spacing[3],
+    paddingTop: m7Theme.tokens.spacing[3],
     borderTopWidth: StyleSheet.hairlineWidth,
     gap: 5,
   },
@@ -591,13 +591,13 @@ const styles = StyleSheet.create({
     color: '#C8C5CE',
     fontFamily: m7Theme.fonts.body,
     fontSize: 10,
-    marginTop: 13,
+    marginTop: m7Theme.tokens.spacing[3],
   },
   stats: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginTop: 15,
-    paddingTop: 12,
+    marginTop: m7Theme.tokens.spacing[3],
+    paddingTop: m7Theme.tokens.spacing[3],
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: '#34313C',
   },
@@ -676,10 +676,10 @@ const styles = StyleSheet.create({
     width: '32%',
     aspectRatio: 1,
     borderWidth: 1,
-    borderRadius: 11,
+    borderRadius: m7Theme.tokens.radii.card,
     overflow: 'hidden',
     justifyContent: 'space-between',
-    padding: 8,
+    padding: m7Theme.tokens.spacing[3],
   },
   gridOrb: {
     position: 'absolute',
@@ -702,8 +702,8 @@ const styles = StyleSheet.create({
   },
   linksCard: {
     borderWidth: 1,
-    borderRadius: 13,
-    paddingHorizontal: 13,
+    borderRadius: m7Theme.tokens.radii.card,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
   },
   linkRow: {
     minHeight: 44,
@@ -739,9 +739,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 390,
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 16,
-    gap: 10,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
   },
   modalEyebrow: {
     fontFamily: m7Theme.fonts.bodyBold,

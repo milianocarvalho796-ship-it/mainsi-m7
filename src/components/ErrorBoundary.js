@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -14,6 +15,7 @@ const HIGHLIGHT = '#F3C9D0';
 class ErrorBoundary extends React.Component {
   state = {
     error: null,
+    errorInfo: null,
     retryKey: 0,
   };
 
@@ -23,6 +25,7 @@ class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     console.error('Mence render error:', error, info.componentStack);
+    this.setState({ errorInfo: info });
   }
 
   retry = () => {
@@ -35,6 +38,7 @@ class ErrorBoundary extends React.Component {
     }
     this.setState(current => ({
       error: null,
+      errorInfo: null,
       retryKey: current.retryKey + 1,
     }));
   };
@@ -60,6 +64,20 @@ class ErrorBoundary extends React.Component {
           >
             <Text style={styles.buttonText}>RECARREGAR APP</Text>
           </Pressable>
+          <Text style={styles.errorMessage}>{this.state.error.message}</Text>
+          <ScrollView
+            style={styles.diagnostics}
+            contentContainerStyle={styles.diagnosticsContent}
+          >
+            <Text selectable style={styles.stackTrace}>
+              {typeof this.state.error.stack === 'string'
+                ? this.state.error.stack
+                : 'Stack trace unavailable.'}
+              {this.state.errorInfo?.componentStack
+                ? `\n\nReact component stack:${this.state.errorInfo.componentStack}`
+                : ''}
+            </Text>
+          </ScrollView>
           <Text style={styles.hint}>
             Se o problema persistir, feche e abra a aplicação novamente.
           </Text>
@@ -134,6 +152,29 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.8,
+  },
+  errorMessage: {
+    color: '#A8A5AE',
+    fontSize: 9,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  diagnostics: {
+    width: '100%',
+    maxHeight: 220,
+    marginTop: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#34313C',
+    borderRadius: 12,
+  },
+  diagnosticsContent: {
+    padding: 12,
+  },
+  stackTrace: {
+    color: '#D8D6DE',
+    fontSize: 10,
+    lineHeight: 15,
+    fontFamily: 'monospace',
   },
   hint: {
     color: HIGHLIGHT,

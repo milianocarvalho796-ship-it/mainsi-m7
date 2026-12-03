@@ -17,6 +17,7 @@ import LoginScreen from './src/screens/LoginScreen';
 import BottomTabNavigator from './src/navigation/BottomTabNavigator';
 import { getFriendlyErrorMessage } from './src/utils/errorMessages';
 import { M7ThemeProvider, useM7Theme } from './src/theme/M7ThemeProvider';
+import { firebaseConfigError } from './src/services/firebase';
 
 let auth;
 let authInitializationError = '';
@@ -103,6 +104,36 @@ function AppNavigation() {
       notification: theme.colors.highlight,
     },
   }), [theme]);
+
+  if (firebaseConfigError || (!auth && authInitializationError)) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: 28,
+          backgroundColor: theme.colors.background,
+        }}
+      >
+        <Text
+          accessibilityRole="alert"
+          style={{
+            color: theme.colors.highlight,
+            fontSize: 20,
+            fontWeight: '700',
+            textAlign: 'center',
+            marginBottom: 12,
+          }}
+        >
+          Serviço temporariamente indisponível
+        </Text>
+        <Text style={{ color: theme.colors.text, textAlign: 'center' }}>
+          Não foi possível ligar à aplicação. Verifique a configuração e tente novamente mais tarde.
+        </Text>
+      </View>
+    );
+  }
 
   if (!fontsLoaded && !fontError) {
     return null;

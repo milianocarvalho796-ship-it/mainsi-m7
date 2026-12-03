@@ -33,12 +33,17 @@ function MessageBubble({ message, theme, onLongPress }) {
   const outgoingThemeStyle = outgoing
     ? {
         backgroundColor: theme.colors.chatBubble,
-        shadowColor: theme.colors.chatBubble,
-        shadowOpacity: 0.18 * theme.effects.neonIntensity,
-        shadowRadius: theme.effects.glowRadius,
+      ...Platform.select({
+        android: { elevation: theme.effects.glowRadius * 0.18 * theme.effects.neonIntensity },
+        default: {
+          shadowColor: theme.colors.chatBubble,
+          shadowOpacity: 0.18 * theme.effects.neonIntensity,
+          shadowRadius: theme.effects.glowRadius,
+        },
+      }),
       }
     : {
-        backgroundColor: theme.colors.surface,
+      backgroundColor: theme.tokens.colors.surface,
         borderColor: `rgba(157, 0, 255, ${Math.max(0.15, theme.effects.neonIntensity * 0.4)})`,
       };
 
@@ -204,11 +209,11 @@ export default function ChatDetailScreen({ navigation, route }) {
 
   return (
     <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
+      style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]}
       edges={['top']}
     >
       <KeyboardAvoidingView
-        style={[styles.screen, { backgroundColor: theme.colors.background }]}
+        style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}
       >
@@ -272,7 +277,7 @@ export default function ChatDetailScreen({ navigation, route }) {
           <>
             <ScrollView
               ref={scrollViewRef}
-              style={{ backgroundColor: theme.colors.background }}
+              style={{ backgroundColor: theme.tokens.colors.bg }}
               contentContainerStyle={styles.messagesContent}
               keyboardShouldPersistTaps="handled"
               onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
@@ -303,7 +308,7 @@ export default function ChatDetailScreen({ navigation, route }) {
               style={[
                 styles.composer,
                 {
-                  backgroundColor: theme.colors.surface,
+                  backgroundColor: theme.tokens.colors.surface,
                   borderColor: `rgba(0, 255, 102, ${Math.max(0.15, theme.effects.neonIntensity * 0.45)})`,
                 },
               ]}
@@ -352,11 +357,11 @@ export default function ChatDetailScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   header: {
     minHeight: 62,
@@ -426,12 +431,11 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
   encryptionNotice: {
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    backgroundColor: '#12090C',
+    padding: m7Theme.tokens.spacing[3],
+    backgroundColor: m7Theme.tokens.colors.surface,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#1C1C23',
-    gap: 5,
+    gap: m7Theme.tokens.spacing[3],
   },
   encryptionBadgeRow: {
     flexDirection: 'row',
@@ -447,11 +451,11 @@ const styles = StyleSheet.create({
   },
   messagesContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 22,
-    paddingBottom: 20,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
+    paddingTop: m7Theme.tokens.spacing[4],
+    paddingBottom: m7Theme.tokens.spacing[4],
     justifyContent: 'flex-end',
-    gap: 12,
+    gap: m7Theme.tokens.spacing[3],
   },
   privateView: {
     flex: 1,
@@ -476,10 +480,10 @@ const styles = StyleSheet.create({
   },
   messageBubble: {
     maxWidth: '82%',
-    borderRadius: 16,
-    paddingHorizontal: 13,
-    paddingTop: 10,
-    paddingBottom: 7,
+    borderRadius: m7Theme.tokens.radii.card,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
+    paddingTop: m7Theme.tokens.spacing[3],
+    paddingBottom: m7Theme.tokens.spacing[3],
   },
   incomingBubble: {
     backgroundColor: '#17151E',
@@ -534,15 +538,15 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   composer: {
-    marginHorizontal: 14,
-    marginTop: 8,
-    paddingLeft: 14,
-    paddingRight: 6,
+    marginHorizontal: m7Theme.tokens.spacing[3],
+    marginTop: m7Theme.tokens.spacing[3],
+    paddingLeft: m7Theme.tokens.spacing[3],
+    paddingRight: m7Theme.tokens.spacing[3],
     minHeight: 48,
     maxHeight: 120,
     borderWidth: 1,
     borderColor: '#32303A',
-    borderRadius: 24,
+    borderRadius: m7Theme.tokens.radii.card,
     flexDirection: 'row',
     alignItems: 'center',
   },

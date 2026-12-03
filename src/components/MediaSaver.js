@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -150,7 +151,7 @@ export default function MediaSaver() {
   }
 
   return (
-    <View style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <View style={[styles.section, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <View style={styles.sectionCopy}>
         <Text style={styles.sectionTitle}>BAIXAR</Text>
         <Text style={styles.sectionDescription}>
@@ -178,134 +179,143 @@ export default function MediaSaver() {
       <Modal
         animationType="slide"
         onRequestClose={() => setVisible(false)}
-        presentationStyle="pageSheet"
+        presentationStyle={Platform.OS === 'ios' ? 'overFullScreen' : undefined}
+        transparent
         visible={visible}
       >
-        <View style={[styles.modal, { backgroundColor: theme.colors.background }]}>
-          <View style={styles.modalHeader}>
-            <View>
-              <Text style={[styles.modalEyebrow, { color: theme.colors.accentRed }]}>M7 LOCAL LIBRARY</Text>
-              <Text style={styles.modalTitle}>Baixar</Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close Baixar media saver"
-              onPress={() => setVisible(false)}
-              style={[styles.closeButton, { borderColor: theme.colors.panelBorder }]}
-            >
-              <Text style={styles.closeGlyph}>×</Text>
-            </Pressable>
-          </View>
-
-          <ScrollView
-            contentContainerStyle={styles.modalContent}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            <Text style={styles.fieldLabel}>MEDIA TYPE</Text>
-            <View style={styles.categoryRow}>
-              {categories.map(option => {
-                const selected = category === option.id;
-                return (
-                  <Pressable
-                    key={option.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => setCategory(option.id)}
-                    style={[
-                      styles.categoryButton,
-                      { borderColor: selected ? theme.colors.accentRed : theme.colors.panelBorder },
-                      selected && { backgroundColor: `${theme.colors.accentRed}18` },
-                    ]}
-                  >
-                    <Text style={[styles.categoryText, selected && { color: theme.colors.accentRed }]}>
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <Text style={styles.fieldLabel}>TITLE · OPTIONAL</Text>
-            <TextInput
-              accessibilityLabel="Saved media title"
-              maxLength={70}
-              onChangeText={value => setTitle(sanitizeInput(value).slice(0, 70))}
-              placeholder="Name this media"
-              placeholderTextColor={theme.colors.mutedText}
-              style={[styles.input, { borderColor: theme.colors.panelBorder, color: theme.colors.text }]}
-              value={title}
-            />
-
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={handlePickFile}
-              style={[
-                styles.pickButton,
-                { borderColor: theme.colors.crimson, backgroundColor: theme.colors.surface },
-                busy && styles.disabled,
-              ]}
-            >
-              <Text style={[styles.pickGlyph, { color: theme.colors.crimson }]}>＋</Text>
-              <View style={styles.pickCopy}>
-                <Text style={styles.pickTitle}>CHOOSE FROM DEVICE</Text>
-                <Text style={styles.pickDescription}>Copy an audio, video, or image file into Mence.</Text>
+        <View style={styles.modalRoot}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close Baixar media saver"
+            onPress={() => setVisible(false)}
+            style={styles.modalScrim}
+          />
+          <View style={[styles.modal, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <View style={styles.modalHeader}>
+              <View>
+                <Text style={[styles.modalEyebrow, { color: theme.colors.accentRed }]}>M7 LOCAL LIBRARY</Text>
+                <Text style={styles.modalTitle}>Baixar</Text>
               </View>
-              {busy ? <ActivityIndicator color={theme.colors.accentRed} /> : null}
-            </Pressable>
-
-            <Text style={styles.fieldLabel}>OR PASTE A DIRECT HTTPS MEDIA LINK</Text>
-            <TextInput
-              accessibilityLabel="Direct HTTPS media link"
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              maxLength={2048}
-              onChangeText={value => setLink(sanitizeInput(value).slice(0, 2048))}
-              placeholder="https://example.com/track.mp3"
-              placeholderTextColor={theme.colors.mutedText}
-              style={[styles.input, { borderColor: theme.colors.panelBorder, color: theme.colors.text }]}
-              value={link}
-            />
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy || !link.trim()}
-              onPress={handleSaveLink}
-              style={[
-                styles.saveButton,
-                { backgroundColor: theme.colors.accentRed },
-                (busy || !link.trim()) && styles.disabled,
-              ]}
-            >
-              <Text style={[styles.saveButtonText, { color: theme.colors.background }]}>
-                {busy ? 'SAVING LOCALLY…' : 'DOWNLOAD TO DEVICE'}
-              </Text>
-            </Pressable>
-            <Text style={styles.disclaimer}>
-              Only direct HTTPS links to media files are accepted. Social-platform pages and protected streams are not downloaded.
-            </Text>
-
-            {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-
-            <View style={styles.libraryHeading}>
-              <Text style={styles.fieldLabel}>SAVED ON THIS DEVICE</Text>
-              <Text style={[styles.libraryCount, { color: theme.colors.highlight }]}>
-                {String(items.length).padStart(2, '0')}
-              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close Baixar media saver"
+                onPress={() => setVisible(false)}
+                style={[styles.closeButton, { borderColor: theme.colors.panelBorder }]}
+              >
+                <Text style={styles.closeGlyph}>×</Text>
+              </Pressable>
             </View>
-            {items.length > 0 ? items.map(item => (
-              <MediaSaverItem
-                key={item.id}
-                item={item}
-                onOpen={handleOpenItem}
-                onRemove={handleRemoveItem}
-                theme={theme}
+
+            <ScrollView
+              contentContainerStyle={styles.modalContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              <Text style={styles.fieldLabel}>MEDIA TYPE</Text>
+              <View style={styles.categoryRow}>
+                {categories.map(option => {
+                  const selected = category === option.id;
+                  return (
+                    <Pressable
+                      key={option.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      onPress={() => setCategory(option.id)}
+                      style={[
+                        styles.categoryButton,
+                        { borderColor: selected ? theme.colors.accentRed : theme.colors.panelBorder },
+                        selected && { backgroundColor: `${theme.colors.accentRed}18` },
+                      ]}
+                    >
+                      <Text style={[styles.categoryText, selected && { color: theme.colors.accentRed }]}>
+                        {option.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Text style={styles.fieldLabel}>TITLE · OPTIONAL</Text>
+              <TextInput
+                accessibilityLabel="Saved media title"
+                maxLength={70}
+                onChangeText={value => setTitle(sanitizeInput(value).slice(0, 70))}
+                placeholder="Name this media"
+                placeholderTextColor={theme.colors.mutedText}
+                style={[styles.input, { borderColor: theme.colors.panelBorder, color: theme.colors.text }]}
+                value={title}
               />
-            )) : (
-              <Text style={styles.emptyState}>Your saved media will appear here.</Text>
-            )}
-          </ScrollView>
+
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={handlePickFile}
+                style={[
+                  styles.pickButton,
+                  { borderColor: theme.colors.crimson, backgroundColor: theme.tokens.colors.surface },
+                  busy && styles.disabled,
+                ]}
+              >
+                <Text style={[styles.pickGlyph, { color: theme.colors.crimson }]}>＋</Text>
+                <View style={styles.pickCopy}>
+                  <Text style={styles.pickTitle}>CHOOSE FROM DEVICE</Text>
+                  <Text style={styles.pickDescription}>Copy an audio, video, or image file into Mence.</Text>
+                </View>
+                {busy ? <ActivityIndicator color={theme.colors.accentRed} /> : null}
+              </Pressable>
+
+              <Text style={styles.fieldLabel}>OR PASTE A DIRECT HTTPS MEDIA LINK</Text>
+              <TextInput
+                accessibilityLabel="Direct HTTPS media link"
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+                maxLength={2048}
+                onChangeText={value => setLink(sanitizeInput(value).slice(0, 2048))}
+                placeholder="https://example.com/track.mp3"
+                placeholderTextColor={theme.colors.mutedText}
+                style={[styles.input, { borderColor: theme.colors.panelBorder, color: theme.colors.text }]}
+                value={link}
+              />
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy || !link.trim()}
+                onPress={handleSaveLink}
+                style={[
+                  styles.saveButton,
+                  { backgroundColor: theme.colors.accentRed },
+                  (busy || !link.trim()) && styles.disabled,
+                ]}
+              >
+                <Text style={[styles.saveButtonText, { color: theme.colors.background }]}>
+                  {busy ? 'SAVING LOCALLY…' : 'DOWNLOAD TO DEVICE'}
+                </Text>
+              </Pressable>
+              <Text style={styles.disclaimer}>
+                Only direct HTTPS links to media files are accepted. Social-platform pages and protected streams are not downloaded.
+              </Text>
+
+              {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+
+              <View style={styles.libraryHeading}>
+                <Text style={styles.fieldLabel}>SAVED ON THIS DEVICE</Text>
+                <Text style={[styles.libraryCount, { color: theme.colors.highlight }]}>
+                  {String(items.length).padStart(2, '0')}
+                </Text>
+              </View>
+              {items.length > 0 ? items.map(item => (
+                <MediaSaverItem
+                  key={item.id}
+                  item={item}
+                  onOpen={handleOpenItem}
+                  onRemove={handleRemoveItem}
+                  theme={theme}
+                />
+              )) : (
+                <Text style={styles.emptyState}>Your saved media will appear here.</Text>
+              )}
+            </ScrollView>
+          </View>
         </View>
       </Modal>
     </View>
@@ -315,9 +325,9 @@ export default function MediaSaver() {
 const styles = StyleSheet.create({
   section: {
     borderWidth: 1,
-    borderRadius: 11,
-    padding: 12,
-    gap: 12,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
   },
   sectionCopy: {
     gap: 4,
@@ -347,13 +357,28 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.75,
   },
-  modal: {
+  modalRoot: {
     flex: 1,
+    justifyContent: 'flex-end',
+  },
+  modalScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#000000AA',
+  },
+  modal: {
+    width: '100%',
+    maxHeight: '92%',
+    flexShrink: 1,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderTopLeftRadius: m7Theme.tokens.radii.card,
+    borderTopRightRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
   },
   modalHeader: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 14,
+    paddingHorizontal: m7Theme.tokens.spacing[4],
+    paddingTop: m7Theme.tokens.spacing[4],
+    paddingBottom: m7Theme.tokens.spacing[3],
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#34313C',
     flexDirection: 'row',
@@ -385,10 +410,10 @@ const styles = StyleSheet.create({
     lineHeight: 25,
   },
   modalContent: {
-    paddingHorizontal: 18,
-    paddingTop: 17,
-    paddingBottom: 32,
-    gap: 10,
+    paddingHorizontal: m7Theme.tokens.spacing[4],
+    paddingTop: m7Theme.tokens.spacing[3],
+    paddingBottom: m7Theme.tokens.spacing[4],
+    gap: m7Theme.tokens.spacing[3],
   },
   fieldLabel: {
     color: m7Theme.colors.mutedText,
@@ -419,9 +444,10 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 42,
     borderWidth: 1,
-    borderRadius: 7,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
+    borderRadius: m7Theme.tokens.radii.card,
+    backgroundColor: m7Theme.tokens.colors.surface,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
+    paddingVertical: m7Theme.tokens.spacing[3],
     fontFamily: m7Theme.fonts.body,
     fontSize: 11,
   },
@@ -429,11 +455,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 58,
-    paddingHorizontal: 11,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
     borderWidth: 1,
-    borderRadius: 8,
-    marginTop: 4,
-    marginBottom: 6,
+    borderRadius: m7Theme.tokens.radii.card,
+    marginTop: m7Theme.tokens.spacing[3],
+    marginBottom: m7Theme.tokens.spacing[3],
   },
   pickGlyph: {
     fontFamily: m7Theme.fonts.bodyBold,

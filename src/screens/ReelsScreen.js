@@ -137,7 +137,13 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
             wallpaperScope="reels"
             size={34}
           />
-          <View style={[styles.creatorTag, { borderColor: `${reel.accent}88` }]}>
+          <View style={[
+            styles.creatorTag,
+            {
+              borderColor: `${reel.accent}88`,
+              backgroundColor: `${theme.tokens.colors.surface}CC`,
+            },
+          ]}>
             <Text style={[styles.creatorText, { color: reel.accent }]}>{reel.creator}</Text>
           </View>
           <Text style={styles.originalBadge}>M7 ORIGINAL</Text>
@@ -150,7 +156,13 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
             accessibilityRole="button"
             accessibilityLabel={`Copy track name ${reel.trackName}`}
             onPress={onCopyTrack}
-            style={[styles.copyTrackButton, { borderColor: `${reel.accent}88` }]}
+            style={[
+              styles.copyTrackButton,
+              {
+                borderColor: `${reel.accent}88`,
+                backgroundColor: `${theme.tokens.colors.surface}CC`,
+              },
+            ]}
           >
             <Text style={[styles.copyTrackText, { color: reel.accent }]}>
               {copied ? 'COPIED' : 'COPY TRACK'}
@@ -167,13 +179,19 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
           onPress={onLike}
           style={styles.reelAction}
         >
-          <View style={[styles.likeButton, liked && styles.likeButtonActive]}>
+          <View
+            style={[
+              styles.likeButton,
+              { backgroundColor: `${theme.tokens.colors.surface}CC` },
+              liked && styles.likeButtonActive,
+            ]}
+          >
             <Text style={[styles.likeGlyph, liked && styles.likeGlyphActive]}>♥</Text>
           </View>
           <Text style={styles.railCount}>{reel.likes}</Text>
         </Pressable>
         <View style={styles.reelAction}>
-          <View style={styles.railIcon}>
+          <View style={[styles.railIcon, { backgroundColor: `${theme.tokens.colors.surface}CC` }]}>
             <Text style={styles.railGlyph}>↗</Text>
           </View>
           <Text style={styles.railCount}>SHARE</Text>
@@ -258,7 +276,7 @@ export default function ReelsScreen() {
 
   return (
     <View
-      style={[styles.screen, { backgroundColor: theme.colors.background }]}
+      style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}
       onLayout={handleLayout}
     >
       {pageHeight > 0 && (
@@ -289,14 +307,14 @@ export default function ReelsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   scrollView: {
     flex: 1,
   },
   reel: {
     overflow: 'hidden',
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   artwork: {
     ...StyleSheet.absoluteFillObject,
@@ -417,7 +435,7 @@ const styles = StyleSheet.create({
     borderColor: '#FF294466',
     borderRadius: 8,
     paddingHorizontal: 8,
-    backgroundColor: '#050406AA',
+    backgroundColor: `${m7Theme.tokens.colors.surface}CC`,
   },
   addReelText: {
     color: m7Theme.colors.accentRed,
@@ -440,7 +458,7 @@ const styles = StyleSheet.create({
   creatorTag: {
     borderWidth: 1,
     borderRadius: 5,
-    backgroundColor: '#050406CC',
+    backgroundColor: `${m7Theme.tokens.colors.surface}CC`,
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
@@ -513,7 +531,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#FFFFFF66',
-    backgroundColor: '#05040688',
+    backgroundColor: `${m7Theme.tokens.colors.surface}CC`,
   },
   likeButtonActive: {
     borderColor: m7Theme.colors.highlight,
@@ -534,7 +552,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#FFFFFF66',
-    backgroundColor: '#05040688',
+    backgroundColor: `${m7Theme.tokens.colors.surface}CC`,
   },
   railGlyph: {
     color: m7Theme.colors.text,

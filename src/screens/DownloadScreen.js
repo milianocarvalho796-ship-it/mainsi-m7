@@ -10,7 +10,7 @@ export default function DownloadScreen() {
   const { theme } = useM7Theme('profile');
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]} edges={['top']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE. / M7 LIBRARY</Text>
@@ -18,7 +18,7 @@ export default function DownloadScreen() {
           <Text style={styles.subtitle}>Sua mídia, organizada e salva neste dispositivo.</Text>
         </View>
 
-        <View style={[styles.privacyNote, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.privacyNote, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <Text style={[styles.privacyLabel, { color: theme.colors.accentRed }]}>LOCAL · SEM ANÚNCIOS</Text>
           <Text style={styles.privacyCopy}>
             Arquivos importados ficam no armazenamento privado do app. Baixe apenas conteúdo que você possui ou tem autorização para salvar.
@@ -36,13 +36,13 @@ export default function DownloadScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   content: {
-    paddingHorizontal: 18,
-    paddingTop: 16,
-    paddingBottom: 35,
-    gap: 18,
+    paddingHorizontal: m7Theme.tokens.spacing[4],
+    paddingTop: m7Theme.tokens.spacing[3],
+    paddingBottom: m7Theme.tokens.spacing[4],
+    gap: m7Theme.tokens.spacing[3],
   },
   header: {
     gap: 6,
@@ -64,9 +64,9 @@ const styles = StyleSheet.create({
   },
   privacyNote: {
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    gap: 5,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
   },
   privacyLabel: {
     fontFamily: m7Theme.fonts.bodyBold,

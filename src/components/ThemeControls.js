@@ -7,7 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { normalizeHexColor, themeOptions, wallpaperScopes } from '../theme/m7Theme';
+import m7Theme, { normalizeHexColor, themeOptions, wallpaperScopes } from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 import ThemedText from './ThemedText';
 
@@ -51,7 +51,10 @@ function OptionRow({ label, options, selected, onSelect, disabled, colorKey, the
               onPress={() => onSelect(option.id)}
               style={[
                 styles.option,
-                { borderColor: isSelected ? accent : '#493138' },
+                {
+                  borderColor: isSelected ? accent : '#493138',
+                  backgroundColor: theme.tokens.colors.surface,
+                },
                 isSelected && { backgroundColor: `${accent}18` },
                 disabled && styles.disabledOption,
               ]}
@@ -154,7 +157,7 @@ export default function ThemeControls({ wallpaperScope } = {}) {
   }
 
   return (
-    <View style={[styles.panel, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <View style={[styles.panel, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <View style={styles.heading}>
         <ThemedText style={styles.headingTitle}>GB CUSTOM HUB</ThemedText>
         <ThemedText style={[styles.statusLabel, { color: theme.colors.accentRed }]}>{statusLabel}</ThemedText>
@@ -306,10 +309,9 @@ export default function ThemeControls({ wallpaperScope } = {}) {
 const styles = StyleSheet.create({
   panel: {
     borderWidth: 1,
-    borderRadius: 11,
-    paddingHorizontal: 11,
-    paddingVertical: 11,
-    gap: 10,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
   },
   heading: {
     flexDirection: 'row',
@@ -350,7 +352,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 6,
     borderWidth: 1,
-    backgroundColor: '#12090C',
   },
   disabledOption: {
     opacity: 0.55,
@@ -404,10 +405,10 @@ const styles = StyleSheet.create({
   colorInput: {
     minHeight: 34,
     borderWidth: 1,
-    borderRadius: 6,
-    backgroundColor: '#10080A',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    borderRadius: m7Theme.tokens.radii.card,
+    backgroundColor: m7Theme.tokens.colors.surface,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
+    paddingVertical: m7Theme.tokens.spacing[3],
     fontFamily: 'JetBrainsMono_400Regular',
     fontSize: 11,
   },

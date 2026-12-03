@@ -73,7 +73,11 @@ function ConversationRow({ conversation, onPress, theme }) {
       accessibilityRole="button"
       accessibilityLabel={`Open chat with ${conversation.name}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.conversation, pressed && styles.conversationPressed]}
+      style={({ pressed }) => [
+        styles.conversation,
+        { backgroundColor: theme.tokens.colors.surface },
+        pressed && styles.conversationPressed,
+      ]}
     >
       <View style={styles.avatarWrap}>
         <VideoAvatar
@@ -130,7 +134,7 @@ export default function ChatsScreen({ navigation }) {
 
   return (
     <SafeAreaView
-      style={[styles.screen, { backgroundColor: theme.colors.background }]}
+      style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}
       edges={['top']}
     >
       <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
@@ -161,7 +165,7 @@ export default function ChatsScreen({ navigation }) {
 
       <GhostMode style={styles.chatArea} wallpaperScope="chats">
         <>
-          <View style={[styles.searchBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <View style={[styles.searchBox, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <Text style={styles.searchGlyph}>⌕</Text>
             <TextInput
               accessibilityLabel="Search chats"
@@ -215,10 +219,10 @@ export default function ChatsScreen({ navigation }) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   header: {
-    paddingHorizontal: 20,
+    paddingHorizontal: m7Theme.tokens.spacing[4],
     paddingTop: 10,
     paddingBottom: 16,
     flexDirection: 'row',
@@ -261,11 +265,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     borderWidth: 1,
     borderColor: '#3A1018',
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    backgroundColor: '#17090C',
-    gap: 7,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    backgroundColor: m7Theme.tokens.colors.surface,
+    gap: m7Theme.tokens.spacing[3],
   },
   securityBadgeRow: {
     flexDirection: 'row',
@@ -296,14 +299,14 @@ const styles = StyleSheet.create({
   searchBox: {
     height: 44,
     marginHorizontal: 20,
-    marginTop: 16,
-    borderRadius: 10,
+    marginTop: m7Theme.tokens.spacing[3],
+    borderRadius: m7Theme.tokens.radii.card,
     borderWidth: 1,
     borderColor: '#292731',
-    backgroundColor: '#101016',
+    backgroundColor: m7Theme.tokens.colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
   },
   searchGlyph: {
     color: m7Theme.colors.mutedText,
@@ -319,8 +322,8 @@ const styles = StyleSheet.create({
   },
   listHeading: {
     marginHorizontal: 20,
-    marginTop: 24,
-    marginBottom: 4,
+    marginTop: m7Theme.tokens.spacing[4],
+    marginBottom: m7Theme.tokens.spacing[3],
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -339,13 +342,13 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: 20,
-    paddingBottom: 12,
+    paddingBottom: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
   },
   conversation: {
     minHeight: 98,
-    paddingVertical: 15,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#282630',
+    padding: m7Theme.tokens.spacing[3],
+    borderRadius: m7Theme.tokens.radii.card,
     flexDirection: 'row',
     alignItems: 'flex-start',
   },

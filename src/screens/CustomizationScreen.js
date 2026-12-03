@@ -54,7 +54,7 @@ function PaletteCard({ palette, selected, disabled, onPress, theme }) {
       onPress={onPress}
       style={[
         styles.paletteCard,
-        { backgroundColor: theme.colors.surface, borderColor: selected ? palette.primary : theme.colors.panelBorder },
+        { backgroundColor: theme.tokens.colors.surface, borderColor: selected ? palette.primary : theme.colors.panelBorder },
         selected && { borderWidth: 2 },
         disabled && styles.disabled,
       ]}
@@ -75,7 +75,7 @@ function PaletteCard({ palette, selected, disabled, onPress, theme }) {
 
 function HeaderPreview({ styleId, theme }) {
   return (
-    <View style={[styles.headerPreview, { backgroundColor: theme.colors.background, borderColor: theme.colors.panelBorder }]}>
+    <View style={[styles.headerPreview, { backgroundColor: theme.tokens.colors.bg, borderColor: theme.colors.panelBorder }]}>
       {styleId === 'centered' ? <Text style={styles.previewGlyph}>⌕</Text> : null}
       <View style={styles.previewBrand}>
         <Text style={[styles.previewTitle, { color: theme.colors.text }]}>MENCE. <Text style={{ color: theme.colors.accentRed }}>M7</Text></Text>
@@ -97,10 +97,10 @@ function SideNavPreview({ styleId, theme }) {
   const showingLabels = !['iconRail', 'expanding', 'reveal'].includes(styleId);
   const isFloating = styleId === 'floating';
   return (
-    <View style={[styles.navPreview, { backgroundColor: theme.colors.background, borderColor: theme.colors.panelBorder }]}>
+    <View style={[styles.navPreview, { backgroundColor: theme.tokens.colors.bg, borderColor: theme.colors.panelBorder }]}>
       <View style={[
         styles.navRail,
-        { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder },
+        { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder },
         isFloating && styles.floatingRail,
         styleId === 'iconRail' && styles.iconRail,
       ]}>
@@ -183,7 +183,7 @@ export default function CustomizationScreen({ navigation }) {
   const statusColor = storageError || saveStatus === 'error' ? '#FF8B8B' : theme.colors.accentRed;
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.topRow}>
           <Pressable
@@ -200,7 +200,7 @@ export default function CustomizationScreen({ navigation }) {
         <Text style={[styles.title, { color: theme.colors.text }]}>Personalização total</Text>
         <Text style={styles.description}>Suas escolhas são aplicadas ao app e persistidas neste dispositivo.</Text>
 
-        <View style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.section, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <Text style={styles.sectionTitle}>PALETAS GLOBAIS · REGRA 60 / 30 / 10</Text>
           <Text style={styles.description}>60% base · 30% cor secundária · 10% destaque</Text>
           <View style={styles.paletteGrid}>
@@ -221,7 +221,7 @@ export default function CustomizationScreen({ navigation }) {
           </View>
         </View>
 
-        <View style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.section, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <Text style={styles.sectionTitle}>ESTILO DE HEADER · 15 OPÇÕES</Text>
           <ChoiceRow
             title="ESCOLHA UM ESTILO"
@@ -234,7 +234,7 @@ export default function CustomizationScreen({ navigation }) {
           <HeaderPreview styleId={preferences.headerStyle} theme={theme} />
         </View>
 
-        <View style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.section, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <Text style={styles.sectionTitle}>NAVEGAÇÃO LATERAL · 8 OPÇÕES</Text>
           <ChoiceRow
             title="ESCOLHA UM ESTILO"
@@ -248,7 +248,7 @@ export default function CustomizationScreen({ navigation }) {
           <Text style={styles.previewNote}>Prévia interativa do padrão selecionado para navegação.</Text>
         </View>
 
-        <View style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.section, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <Text style={styles.sectionTitle}>MICRO-INTERAÇÕES · PRÉVIA</Text>
           <View style={styles.interactionRow}>
             <Pressable accessibilityRole="button" onPress={bounceIcon} style={styles.iconButton}>
@@ -327,7 +327,12 @@ export default function CustomizationScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
-  content: { padding: 18, paddingBottom: 36, gap: 12 },
+  content: {
+    paddingHorizontal: m7Theme.tokens.spacing[4],
+    paddingTop: m7Theme.tokens.spacing[3],
+    paddingBottom: 36,
+    gap: m7Theme.tokens.spacing[3],
+  },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   backButton: { borderWidth: 1, borderRadius: 9, paddingHorizontal: 10, paddingVertical: 7 },
   backText: { fontFamily: 'SpaceGrotesk_700Bold', fontSize: 9, letterSpacing: 0.6 },
@@ -335,10 +340,22 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: 'SpaceGrotesk_700Bold', fontSize: 8, letterSpacing: 1.4, marginTop: 6 },
   title: { fontFamily: 'SpaceGrotesk_700Bold', fontSize: 24 },
   description: { color: '#A8A5AE', fontFamily: 'SpaceGrotesk_400Regular', fontSize: 10, lineHeight: 15 },
-  section: { borderWidth: 1, borderRadius: 13, padding: 12, gap: 10 },
+  section: {
+    borderWidth: 1,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
+  },
   sectionTitle: { color: '#FFFFFF', fontFamily: 'SpaceGrotesk_700Bold', fontSize: 9, letterSpacing: 0.8 },
-  paletteGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  paletteCard: { width: '48%', minHeight: 76, borderWidth: 1, borderRadius: 9, padding: 8, gap: 7 },
+  paletteGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: m7Theme.tokens.spacing[3] },
+  paletteCard: {
+    width: '47%',
+    minHeight: 76,
+    borderWidth: 1,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
+  },
   paletteHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   paletteName: { color: '#E9E7ED', fontFamily: 'SpaceGrotesk_700Bold', fontSize: 8 },
   selectedMark: { fontFamily: 'SpaceGrotesk_700Bold', fontSize: 11 },
@@ -350,14 +367,31 @@ const styles = StyleSheet.create({
   choices: { gap: 6, paddingRight: 4 },
   choice: { minHeight: 30, justifyContent: 'center', borderWidth: 1, borderRadius: 7, paddingHorizontal: 9 },
   choiceText: { color: '#B9B7C1', fontFamily: 'SpaceGrotesk_500Medium', fontSize: 8 },
-  headerPreview: { minHeight: 58, borderWidth: 1, borderRadius: 9, padding: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden' },
+  headerPreview: {
+    minHeight: 58,
+    borderWidth: 1,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+  },
   previewBrand: { flex: 1, alignItems: 'flex-start' },
   previewTitle: { fontFamily: 'SpaceGrotesk_700Bold', fontSize: 11 },
   previewSubtitle: { color: '#8B8B96', fontFamily: 'SpaceGrotesk_400Regular', fontSize: 7 },
   previewGlyph: { color: '#B9B7C1', fontSize: 17, paddingHorizontal: 6 },
   previewAccent: { position: 'absolute', height: 2, left: 0, right: 0, bottom: 0 },
   searchPreview: { borderWidth: 1, borderRadius: 7, paddingHorizontal: 8, paddingVertical: 6 },
-  navPreview: { minHeight: 112, borderWidth: 1, borderRadius: 9, flexDirection: 'row', padding: 8, gap: 8, overflow: 'hidden' },
+  navPreview: {
+    minHeight: 112,
+    borderWidth: 1,
+    borderRadius: m7Theme.tokens.radii.card,
+    flexDirection: 'row',
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
+    overflow: 'hidden',
+  },
   navRail: { width: '42%', borderWidth: 1, borderRadius: 7, padding: 5, gap: 4 },
   iconRail: { width: 35, alignItems: 'center' },
   floatingRail: { borderRadius: 12 },

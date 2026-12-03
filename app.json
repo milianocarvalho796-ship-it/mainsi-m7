@@ -4,7 +4,8 @@
     "slug": "mainsi-m7",
     "icon": "./assets/icon.png",
     "splash": {
-      "backgroundColor": "#050406",
+      "image": "./assets/splash.png",
+      "backgroundColor": "#161618",
       "resizeMode": "contain"
     },
     "android": {
@@ -18,10 +19,12 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#050406"
+        "backgroundColor": "#161618"
       },
       "splash": {
-        "backgroundColor": "#050406"
+        "image": "./assets/splash.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#161618"
       }
     },
     "plugins": [

@@ -161,7 +161,7 @@ export default function LoginScreen({ onAuthSuccess }) {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboard}
@@ -190,7 +190,7 @@ export default function LoginScreen({ onAuthSuccess }) {
                 : 'Sua rede. Seu ritmo. Sua frequência.'}
             </Text>
 
-            <View style={[styles.form, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <View style={[styles.form, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
               <Text style={styles.fieldLabel}>E-MAIL</Text>
               <View style={[styles.inputShell, { borderColor: theme.colors.panelBorder }]}>
                 <Text style={[styles.inputGlyph, { color: theme.colors.accentRed }]}>✉</Text>
@@ -318,7 +318,7 @@ export default function LoginScreen({ onAuthSuccess }) {
         visible={consentStatus !== 'accepted'}
       >
         <View style={styles.legalBackdrop}>
-          <View style={[styles.legalCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <View style={[styles.legalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <Text style={[styles.legalEyebrow, { color: theme.colors.accentRed }]}>MENCE. / PRIVACIDADE</Text>
             <Text style={styles.legalTitle}>Antes de continuar</Text>
             {consentStatus === 'loading' ? (
@@ -393,7 +393,7 @@ export default function LoginScreen({ onAuthSuccess }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   keyboard: {
     flex: 1,
@@ -417,9 +417,14 @@ const styles = StyleSheet.create({
     borderRadius: 27,
     padding: 5,
     marginBottom: 21,
-    shadowColor: m7Theme.colors.accentRed,
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
+    ...Platform.select({
+      android: { elevation: 3 },
+      default: {
+        shadowColor: m7Theme.colors.accentRed,
+        shadowOpacity: 0.18,
+        shadowRadius: 16,
+      },
+    }),
   },
   brandInner: {
     flex: 1,
@@ -455,9 +460,9 @@ const styles = StyleSheet.create({
   form: {
     width: '100%',
     borderWidth: 1,
-    borderRadius: 20,
-    padding: 17,
-    gap: 10,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
   },
   fieldLabel: {
     color: m7Theme.colors.mutedText,
@@ -471,9 +476,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 13,
-    backgroundColor: '#0A0A10',
-    paddingHorizontal: 12,
+    borderRadius: m7Theme.tokens.radii.card,
+    backgroundColor: m7Theme.tokens.colors.surface,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
   },
   inputGlyph: {
     width: 23,
@@ -580,9 +585,9 @@ const styles = StyleSheet.create({
     maxWidth: 430,
     maxHeight: '90%',
     borderWidth: 1,
-    borderRadius: 18,
-    padding: 18,
-    gap: 11,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
   },
   legalEyebrow: {
     fontFamily: m7Theme.fonts.bodyBold,

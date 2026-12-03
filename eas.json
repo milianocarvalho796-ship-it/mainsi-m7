@@ -9,7 +9,16 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyA3t62U2vS1ttdqadBBIhAXXnZidwljVF8",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "mence-m7.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "mence-m7",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "mence-m7.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "125556704552",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:125556704552:web:58e5b6311f803b0938bc1d",
+        "EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID": "G-CLCW8W8JR5"
+      }
     },
     "production": {
       "autoIncrement": true

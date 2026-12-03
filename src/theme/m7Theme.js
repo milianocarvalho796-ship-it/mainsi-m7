@@ -12,6 +12,19 @@ const colors = {
   mutedText: '#B8A7AA',
 };
 
+const tokens = {
+  colors: {
+    bg: '#0B0B0C',
+    surface: '#161618',
+    textPrimary: '#F4F4F6',
+    textSecondary: '#A1A1AA',
+  },
+  radii: {
+    card: 16,
+  },
+  spacing: [4, 8, 12, 16, 20, 24, 28, 32],
+};
+
 const themeOptions = {
   palettes: [
     { id: 'burntCopper', label: 'Burnt Copper', background: '#100B0A', surface: '#211512', primary: '#D8794E', secondary: '#8E4B37', accent: '#F3B183' },
@@ -252,6 +265,7 @@ function createM7Theme(preferences = defaultThemePreferences, screenScope) {
   const intensity = findOption(themeOptions.neonIntensities, normalizedPreferences.neonIntensity);
 
   return {
+    tokens,
     colors: {
       ...colors,
       background: wallpaperId === 'oled' ? palette.background : wallpaper.background,

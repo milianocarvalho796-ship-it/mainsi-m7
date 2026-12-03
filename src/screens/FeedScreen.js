@@ -22,7 +22,9 @@ import { getFriendlyErrorMessage } from '../utils/errorMessages';
 import { sanitizeInput, validateLocalUri, validateTextInput } from '../utils/validators';
 import { auth } from '../services/firebaseAuth';
 import {
+  createPostComment,
   publishTextPost,
+  setPostLike,
   setPostInteraction,
   setProfileFollow,
   subscribeToFollow,
@@ -162,7 +164,7 @@ function LikeButton({ liked, count, onPress }) {
 
 function MicroPost({ post, liked, onLike, theme }) {
   return (
-    <View style={[styles.postCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <View style={styles.postHeader}>
         <Avatar initials={post.initials} />
         <View style={styles.identity}>
@@ -186,7 +188,7 @@ function MicroPost({ post, liked, onLike, theme }) {
 
 function FeaturedPost({ liked, onLike, theme }) {
   return (
-    <View style={[styles.featuredCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <View style={[styles.featuredCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <View style={styles.featuredHeader}>
         <Avatar initials="NX" variant="purple" />
         <View style={styles.identity}>
@@ -196,7 +198,7 @@ function FeaturedPost({ liked, onLike, theme }) {
         <Text style={styles.more}>···</Text>
       </View>
 
-      <View style={[styles.featuredMedia, { backgroundColor: theme.colors.background }]}>
+      <View style={[styles.featuredMedia, { backgroundColor: theme.tokens.colors.bg }]}>
         <View style={styles.mediaOrbit} />
         <View style={styles.mediaRing} />
         <View style={styles.mediaHorizon} />
@@ -291,14 +293,14 @@ function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
   async function toggleLike() {
     try {
       setInteractionError('');
-      await setPostInteraction(post.id, 'likes', !liked);
+      await setPostLike(post.id, !liked);
     } catch (error) {
       setInteractionError(getFriendlyErrorMessage(error, 'Não foi possível registrar a curtida.'));
     }
   }
 
   return (
-    <View style={[styles.postCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <View style={styles.postHeader}>
         <Avatar initials={(post.authorName || 'M7').slice(0, 2).toUpperCase()} />
         <View style={styles.identity}>
@@ -492,7 +494,7 @@ export default function FeedScreen() {
     setCommentBusy(true);
     setCommentError('');
     try {
-      await setPostInteraction(commentPost.id, 'comments', true, text);
+      await createPostComment(commentPost.id, text);
       setCommentPost(null);
       setCommentDraft('');
     } catch (error) {
@@ -514,7 +516,7 @@ export default function FeedScreen() {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}>
       <View style={[styles.topBar, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
         <View>
           <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>Mence. / @voce.mence</Text>
@@ -602,7 +604,7 @@ export default function FeedScreen() {
         contentContainerStyle={styles.feedContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.composer, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.composer, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <TextInput
             accessibilityLabel="Write a feed post"
             multiline
@@ -682,7 +684,7 @@ export default function FeedScreen() {
               />
             ))}
             {userPosts.map(post => (
-              <View key={post.id} style={[styles.postCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+              <View key={post.id} style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
                 <View style={styles.postHeader}>
                   <Avatar initials="M7" size={38} />
                   <View style={styles.identity}>
@@ -712,7 +714,7 @@ export default function FeedScreen() {
               onLike={() => toggleLike('featured')}
               theme={theme}
             />
-            <View style={[styles.postCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
               <View style={styles.postHeader}>
                 <Avatar initials="K7" size={38} />
                 <View style={styles.identity}>
@@ -745,7 +747,7 @@ export default function FeedScreen() {
         visible={Boolean(activeStory)}
       >
         <Pressable style={styles.storyModalBackdrop} onPress={() => setActiveStory(null)}>
-          <View style={[styles.storyModalCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <View style={[styles.storyModalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <Text style={[styles.storyModalLabel, { color: theme.colors.accentRed }]}>
               {activeStory?.name} · M7 STORY
             </Text>
@@ -761,7 +763,7 @@ export default function FeedScreen() {
         </Pressable>
       </Modal>
       <Modal
-        animationType="fade"
+        animationType="slide"
         onRequestClose={() => setCommentPost(null)}
         transparent
         visible={Boolean(commentPost)}
@@ -773,7 +775,7 @@ export default function FeedScreen() {
             onPress={() => setCommentPost(null)}
             style={styles.commentModalScrim}
           />
-          <View style={[styles.commentModalCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <View style={[styles.commentModalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <Text style={[styles.commentModalTitle, { color: theme.colors.accentRed }]}>RESPONDER À PUBLICAÇÃO</Text>
             <TextInput
               accessibilityLabel="Comentário"
@@ -816,7 +818,7 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: m7Theme.tokens.colors.bg,
   },
   topBar: {
     paddingHorizontal: 20,
@@ -886,9 +888,9 @@ const styles = StyleSheet.create({
   },
   composer: {
     borderWidth: 1,
-    borderRadius: 13,
-    padding: 11,
-    gap: 8,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
+    gap: m7Theme.tokens.spacing[3],
   },
   composerInput: {
     minHeight: 40,
@@ -1024,7 +1026,7 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     minHeight: 400,
     padding: 16,
-    borderRadius: 17,
+    borderRadius: m7Theme.tokens.radii.card,
     borderWidth: 1,
     justifyContent: 'space-between',
   },
@@ -1114,17 +1116,17 @@ const styles = StyleSheet.create({
   },
   communityMedia: {
     height: 150,
-    marginVertical: 12,
-    padding: 18,
+    marginVertical: m7Theme.tokens.spacing[3],
+    padding: m7Theme.tokens.spacing[3],
     borderRadius: 10,
     backgroundColor: '#17090C',
     justifyContent: 'center',
   },
   feedContent: {
     paddingHorizontal: 16,
-    paddingTop: 20,
+    paddingTop: m7Theme.tokens.spacing[4],
     paddingBottom: 28,
-    gap: 14,
+    gap: m7Theme.tokens.spacing[3],
   },
   sectionLabel: {
     color: m7Theme.colors.accentRed,
@@ -1139,11 +1141,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
   },
   postCard: {
-    backgroundColor: '#101016',
+    backgroundColor: m7Theme.tokens.colors.surface,
     borderWidth: 1,
     borderColor: '#24232C',
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
   },
   postHeader: {
     flexDirection: 'row',
@@ -1175,10 +1177,10 @@ const styles = StyleSheet.create({
     fontFamily: m7Theme.fonts.body,
     fontSize: 14,
     lineHeight: 21,
-    marginTop: 14,
+    marginTop: m7Theme.tokens.spacing[3],
   },
   postFooter: {
-    marginTop: 14,
+    marginTop: m7Theme.tokens.spacing[3],
     flexDirection: 'row',
     alignItems: 'center',
     gap: 22,
@@ -1207,8 +1209,7 @@ const styles = StyleSheet.create({
   commentModalRoot: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 22,
+    justifyContent: 'flex-end',
   },
   commentModalScrim: {
     ...StyleSheet.absoluteFillObject,
@@ -1218,9 +1219,12 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 10,
+    borderBottomWidth: 0,
+    borderTopLeftRadius: m7Theme.tokens.radii.card,
+    borderTopRightRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[4],
+    paddingBottom: m7Theme.tokens.spacing[4],
+    gap: m7Theme.tokens.spacing[3],
   },
   commentModalTitle: {
     fontFamily: m7Theme.fonts.bodyBold,
@@ -1231,8 +1235,9 @@ const styles = StyleSheet.create({
     minHeight: 90,
     maxHeight: 180,
     borderWidth: 1,
-    borderRadius: 8,
-    padding: 10,
+    borderRadius: m7Theme.tokens.radii.card,
+    backgroundColor: m7Theme.tokens.colors.surface,
+    padding: m7Theme.tokens.spacing[3],
     textAlignVertical: 'top',
     fontFamily: m7Theme.fonts.body,
     fontSize: 10,
@@ -1241,7 +1246,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
-    gap: 10,
+    gap: m7Theme.tokens.spacing[3],
   },
   commentCancel: {
     minHeight: 36,
@@ -1288,16 +1293,16 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   featuredCard: {
-    backgroundColor: '#101016',
+    backgroundColor: m7Theme.tokens.colors.surface,
     borderWidth: 1,
     borderColor: '#24232C',
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: m7Theme.tokens.radii.card,
+    padding: m7Theme.tokens.spacing[3],
   },
   featuredHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: m7Theme.tokens.spacing[3],
   },
   featuredMedia: {
     height: 220,
@@ -1382,13 +1387,13 @@ const styles = StyleSheet.create({
     fontFamily: m7Theme.fonts.body,
     fontSize: 13,
     lineHeight: 19,
-    marginTop: 12,
+    marginTop: m7Theme.tokens.spacing[3],
   },
   featuredFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 22,
-    marginTop: 12,
+    marginTop: m7Theme.tokens.spacing[3],
   },
   mediaTag: {
     marginLeft: 'auto',

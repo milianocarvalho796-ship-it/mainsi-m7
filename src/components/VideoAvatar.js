@@ -11,6 +11,7 @@ import {
   Animated,
   Image,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -232,9 +233,14 @@ const VideoAvatar = forwardRef(function VideoAvatar({
             borderRadius: size / 2,
             borderColor: accentColor,
             padding: Math.max(2, size * 0.07),
-            shadowColor: accentColor,
-            shadowOpacity: 0.2 * intensity,
-            shadowRadius: theme.effects.glowRadius,
+            ...Platform.select({
+              android: { elevation: theme.effects.glowRadius * 0.2 * intensity },
+              default: {
+                shadowColor: accentColor,
+                shadowOpacity: 0.2 * intensity,
+                shadowRadius: theme.effects.glowRadius,
+              },
+            }),
           },
         ]}
       >
@@ -303,7 +309,7 @@ const VideoAvatar = forwardRef(function VideoAvatar({
             onPress={() => setPickerVisible(false)}
             style={styles.modalScrim}
           />
-          <View style={[styles.pickerSheet, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <View style={[styles.pickerSheet, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <ThemedText style={styles.pickerTitle}>PROFILE MEDIA</ThemedText>
             <ThemedText style={styles.pickerDescription}>
               Photos are cropped to a circle. Video loops are muted and limited to 10 seconds.
@@ -431,11 +437,11 @@ const styles = StyleSheet.create({
   pickerSheet: {
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 28,
+    borderTopLeftRadius: m7Theme.tokens.radii.card,
+    borderTopRightRadius: m7Theme.tokens.radii.card,
+    paddingHorizontal: m7Theme.tokens.spacing[4],
+    paddingTop: m7Theme.tokens.spacing[4],
+    paddingBottom: m7Theme.tokens.spacing[4],
   },
   pickerTitle: {
     color: m7Theme.colors.text,
@@ -449,7 +455,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 16,
     marginTop: 5,
-    marginBottom: 12,
+    marginBottom: m7Theme.tokens.spacing[3],
   },
   pickerAction: {
     minHeight: 48,
@@ -480,7 +486,7 @@ const styles = StyleSheet.create({
   },
   cancelAction: {
     alignItems: 'center',
-    paddingVertical: 15,
+    paddingVertical: m7Theme.tokens.spacing[3],
     marginTop: 4,
   },
   cancelText: {
