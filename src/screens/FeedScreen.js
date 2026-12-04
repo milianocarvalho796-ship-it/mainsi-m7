@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
+  FlatList,
   Image,
   Modal,
   Pressable,
@@ -31,6 +32,7 @@ import {
   subscribeToPostInteraction,
   subscribeToPosts,
 } from '../services/profileBadges';
+import { loadFeedCache, saveFeedCache } from '../services/storage/socialCache';
 
 const microPosts = [
   {
@@ -145,12 +147,13 @@ function Avatar({ initials, variant = 'green', size = 38 }) {
   );
 }
 
-function LikeButton({ liked, count, onPress }) {
+function LikeButton({ liked, count, onPress, disabled = false }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={liked ? 'Unlike post' : 'Like post'}
-      accessibilityState={{ selected: liked }}
+      accessibilityState={{ selected: liked, disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={styles.action}
     >
@@ -203,7 +206,7 @@ function FeaturedPost({ liked, onLike, theme }) {
         <View style={styles.mediaRing} />
         <View style={styles.mediaHorizon} />
         <View style={styles.mediaCopy}>
-          <Text style={styles.mediaKicker}>M7 CITY STUDIES / 008</Text>
+          <Text style={styles.mediaKicker}>ESTUDOS DA CIDADE / 008</Text>
           <Text style={styles.mediaTitle}>AFTER{'\n'}DARK</Text>
           <Text style={styles.mediaCaption}>NEON DISTRICT · 02:41 AM</Text>
         </View>
@@ -281,6 +284,7 @@ function FollowButton({ targetUid, currentUid, theme }) {
 function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
   const [liked, setLiked] = useState(false);
   const [interactionError, setInteractionError] = useState('');
+  const [likeBusy, setLikeBusy] = useState(false);
 
   useEffect(() => subscribeToPostInteraction(
     post.id,
@@ -291,27 +295,35 @@ function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
   ), [post.id, currentUid]);
 
   async function toggleLike() {
+    if (likeBusy) return;
+    const previousLiked = liked;
+    const nextLiked = !previousLiked;
+    setLiked(nextLiked);
+    setLikeBusy(true);
     try {
       setInteractionError('');
-      await setPostLike(post.id, !liked);
+      await setPostLike(post.id, nextLiked);
     } catch (error) {
+      setLiked(previousLiked);
       setInteractionError(getFriendlyErrorMessage(error, 'Não foi possível registrar a curtida.'));
+    } finally {
+      setLikeBusy(false);
     }
   }
 
   return (
     <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <View style={styles.postHeader}>
-        <Avatar initials={(post.authorName || 'M7').slice(0, 2).toUpperCase()} />
+        <Avatar initials={(post.authorName || 'ME').slice(0, 2).toUpperCase()} />
         <View style={styles.identity}>
-          <Text style={styles.handle}>{post.authorName || 'M7 OPERATIVE'}</Text>
-          <Text style={styles.timestamp}>M7 NETWORK · LIVE POST</Text>
+          <Text style={styles.handle}>{post.authorName || 'Pessoa Mence'}</Text>
+          <Text style={styles.timestamp}>MENCE · PUBLICAÇÃO</Text>
         </View>
         <FollowButton targetUid={post.ownerUid} currentUid={currentUid} theme={theme} />
       </View>
       <Text style={styles.postText}>{post.text}</Text>
       <View style={styles.postFooter}>
-        <LikeButton liked={liked} count={post.likeCount || 0} onPress={toggleLike} />
+        <LikeButton liked={liked} count={post.likeCount || 0} onPress={toggleLike} disabled={likeBusy} />
         <Pressable accessibilityRole="button" onPress={() => onComment(post)} style={styles.action}>
           <Text style={styles.actionIcon}>↩</Text>
           <Text style={styles.actionCount}>{post.commentCount || 0}</Text>
@@ -330,7 +342,7 @@ export default function FeedScreen() {
   const { theme } = useM7Theme('feed');
   const currentUid = auth?.currentUser?.uid || '';
   const [likedPosts, setLikedPosts] = useState({});
-  const [activeStream, setActiveStream] = useState('x');
+  const [activeStream, setActiveStream] = useState('notes');
   const [stories, setStories] = useState(initialStories);
   const [activeStory, setActiveStory] = useState(null);
   const [draft, setDraft] = useState('');
@@ -345,10 +357,29 @@ export default function FeedScreen() {
   const [commentBusy, setCommentBusy] = useState(false);
   const [track, setTrack] = useState(null);
 
-  useEffect(() => subscribeToPosts(
-    setNetworkPosts,
-    error => setNetworkError(getFriendlyErrorMessage(error, 'O feed de rede está temporariamente indisponível.')),
-  ), []);
+  useEffect(() => {
+    let active = true;
+    let receivedSnapshot = false;
+    loadFeedCache(currentUid)
+      .then(posts => {
+        if (active && !receivedSnapshot) setNetworkPosts(posts);
+      })
+      .catch(error => console.error('Unable to restore the feed cache:', error));
+
+    const unsubscribe = subscribeToPosts(
+      posts => {
+        receivedSnapshot = true;
+        setNetworkPosts(posts);
+        saveFeedCache(currentUid, posts)
+          .catch(error => console.error('Unable to save the feed cache:', error));
+      },
+      error => setNetworkError(getFriendlyErrorMessage(error, 'O feed está temporariamente indisponível.')),
+    );
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, [currentUid]);
 
   function toggleLike(id) {
     setLikedPosts(current => ({ ...current, [id]: !current[id] }));
@@ -377,7 +408,7 @@ export default function FeedScreen() {
         return;
       }
       setStories(current => [
-        { id: `own-${Date.now()}`, name: 'Seu Story', initials: 'M7', color: theme.colors.accentRed, uri: asset.uri, type: asset.type },
+        { id: `own-${Date.now()}`, name: 'Seu Story', initials: 'ME', color: theme.colors.accentRed, uri: asset.uri, type: asset.type },
         ...current,
       ]);
       setDraftError('');
@@ -462,27 +493,25 @@ export default function FeedScreen() {
       return;
     }
     const localPost = {
-      id: `m7-${Date.now()}`,
+      id: `local-${Date.now()}`,
       text: textResult.value,
       media: draftMedia,
       track,
       time: 'now',
     };
-    let publishError = '';
-    if (!draftMedia && !track) {
-      try {
-        await publishTextPost(textResult.value);
-      } catch (error) {
-        setUserPosts(current => [localPost, ...current]);
-        publishError = getFriendlyErrorMessage(error, 'Publicação guardada apenas neste dispositivo.');
-      }
-    } else {
-      setUserPosts(current => [localPost, ...current]);
-    }
+    setUserPosts(current => [localPost, ...current]);
     setDraft('');
     setDraftMedia(null);
     setTrack(null);
-    setDraftError(publishError);
+    setDraftError('');
+    if (!draftMedia && !track) {
+      try {
+        await publishTextPost(textResult.value);
+        setUserPosts(current => current.filter(post => post.id !== localPost.id));
+      } catch (error) {
+        setDraftError(getFriendlyErrorMessage(error, 'Publicação guardada apenas neste dispositivo.'));
+      }
+    }
   }
 
   async function submitComment() {
@@ -491,14 +520,25 @@ export default function FeedScreen() {
       setCommentError('Escreva um comentário com até 1.000 caracteres.');
       return;
     }
+    const submittedPost = commentPost;
     setCommentBusy(true);
     setCommentError('');
+    setNetworkPosts(current => current.map(post => (
+      post.id === submittedPost.id
+        ? { ...post, commentCount: (post.commentCount || 0) + 1 }
+        : post
+    )));
+    setCommentPost(null);
+    setCommentDraft('');
     try {
-      await createPostComment(commentPost.id, text);
-      setCommentPost(null);
-      setCommentDraft('');
+      await createPostComment(submittedPost.id, text);
     } catch (error) {
-      setCommentError(getFriendlyErrorMessage(error, 'Não foi possível publicar o comentário.'));
+      setNetworkPosts(current => current.map(post => (
+        post.id === submittedPost.id
+          ? { ...post, commentCount: Math.max(0, (post.commentCount || 0) - 1) }
+          : post
+      )));
+      setNetworkError(getFriendlyErrorMessage(error, 'Não foi possível publicar o comentário.'));
     } finally {
       setCommentBusy(false);
     }
@@ -515,6 +555,113 @@ export default function FeedScreen() {
     }
   }
 
+  const feedItems = activeStream === 'notes'
+    ? [
+      ...(networkPosts.length > 0
+        ? [{ id: 'network-heading', type: 'heading', title: `MENCE · ${networkPosts.length}` }]
+        : []),
+      ...networkPosts.map(post => ({ id: `network-${post.id}`, type: 'network', post })),
+      { id: 'notes-heading', type: 'heading', title: 'NOTAS DA COMUNIDADE', count: microPosts.length },
+      ...microPosts.map(post => ({ id: `micro-${post.id}`, type: 'micro', post })),
+      ...userPosts.map(post => ({ id: post.id, type: 'local', post })),
+    ]
+    : [
+      { id: 'media-heading', type: 'heading', title: 'MÍDIA DA COMUNIDADE' },
+      { id: 'featured-post', type: 'featured' },
+      { id: 'community-post', type: 'community' },
+    ];
+
+  function renderFeedItem({ item }) {
+    if (item.type === 'heading') {
+      return (
+        <Text style={[styles.sectionLabel, { color: theme.colors.accentRed }]}>
+          {item.title}
+          {item.count ? <Text style={styles.sectionCount}> / {item.count}</Text> : null}
+        </Text>
+      );
+    }
+    if (item.type === 'network') {
+      return (
+        <NetworkPost
+          post={item.post}
+          currentUid={currentUid}
+          theme={theme}
+          onComment={selectedPost => {
+            setCommentPost(selectedPost);
+            setCommentDraft('');
+            setCommentError('');
+          }}
+          onShare={sharePost}
+        />
+      );
+    }
+    if (item.type === 'micro') {
+      return (
+        <MicroPost
+          post={item.post}
+          theme={theme}
+          liked={Boolean(likedPosts[item.post.id])}
+          onLike={() => toggleLike(item.post.id)}
+        />
+      );
+    }
+    if (item.type === 'local') {
+      const { post } = item;
+      return (
+        <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <View style={styles.postHeader}>
+            <Avatar initials="ME" size={38} />
+            <View style={styles.identity}>
+              <Text style={styles.handle}>@voce.mence</Text>
+              <Text style={styles.timestamp}>Agora · MENCE</Text>
+            </View>
+          </View>
+          {post.text ? <Text style={styles.postText}>{post.text}</Text> : null}
+          {post.media?.type === 'image' ? (
+            <Image source={{ uri: post.media.uri }} style={styles.userPostImage} />
+          ) : post.media?.type === 'video' ? (
+            <PostVideo uri={post.media.uri} />
+          ) : null}
+          {post.track ? (
+            <AudioTrackPlayer uri={post.track.uri} title={post.track.title} theme={theme} />
+          ) : null}
+        </View>
+      );
+    }
+    if (item.type === 'featured') {
+      return (
+        <FeaturedPost
+          liked={Boolean(likedPosts.featured)}
+          onLike={() => toggleLike('featured')}
+          theme={theme}
+        />
+      );
+    }
+    return (
+      <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={styles.postHeader}>
+          <Avatar initials="K7" size={38} />
+          <View style={styles.identity}>
+            <Text style={styles.handle}>@kairo_7</Text>
+            <Text style={styles.timestamp}>2 horas · COMUNIDADE</Text>
+          </View>
+        </View>
+        <Text style={styles.featuredText}>
+          Night market finds. New routes, old friends, and a skyline that never sleeps.
+        </Text>
+        <View style={styles.communityMedia}>
+          <Text style={styles.mediaKicker}>ÁLBUM DA COMUNIDADE / 04</Text>
+          <Text style={styles.mediaTitle}>NIGHT{'\n'}MARKET</Text>
+        </View>
+        <LikeButton
+          liked={Boolean(likedPosts.community)}
+          count={96}
+          onPress={() => toggleLike('community')}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}>
       <View style={[styles.topBar, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
@@ -529,7 +676,7 @@ export default function FeedScreen() {
       </View>
 
       <View style={styles.storiesSection}>
-        <Text style={[styles.storiesHeading, { color: theme.colors.mutedText }]}>STORIES · M7 CIRCLE</Text>
+        <Text style={[styles.storiesHeading, { color: theme.colors.mutedText }]}>STORIES · COMUNIDADE</Text>
         <ScrollView
           horizontal
           contentContainerStyle={styles.storiesRow}
@@ -573,8 +720,8 @@ export default function FeedScreen() {
 
       <View style={styles.feedTabs}>
         {[
-          { id: 'x', label: 'X STREAM' },
-          { id: 'facebook', label: 'FACEBOOK' },
+          { id: 'notes', label: 'NOTAS' },
+          { id: 'media', label: 'MÍDIA' },
         ].map(stream => (
           <Pressable
             key={stream.id}
@@ -600,145 +747,73 @@ export default function FeedScreen() {
         ))}
       </View>
 
-      <ScrollView
+      <FlatList
+        data={feedItems}
+        keyExtractor={item => item.id}
+        renderItem={renderFeedItem}
         contentContainerStyle={styles.feedContent}
         showsVerticalScrollIndicator={false}
-      >
-        <View style={[styles.composer, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
-          <TextInput
-            accessibilityLabel="Write a feed post"
-            multiline
-            maxLength={2000}
-            onChangeText={value => {
-              setDraft(sanitizeInput(value, { multiline: true }));
-              setDraftError('');
-            }}
-            placeholder="Share a signal with your circle..."
-            placeholderTextColor={theme.colors.mutedText}
-            style={[styles.composerInput, { color: theme.colors.text }]}
-            value={draft}
-          />
-          {draftMedia ? (
-            <View style={styles.draftPreview}>
-              {draftMedia.type === 'video' ? (
-                <PostVideo uri={draftMedia.uri} style={styles.draftVideo} />
-              ) : (
-                <Image source={{ uri: draftMedia.uri }} style={styles.draftImage} />
-              )}
-              <Pressable accessibilityRole="button" onPress={() => setDraftMedia(null)} style={styles.removeMediaButton}>
-                <Text style={styles.removeMediaText}>×</Text>
-              </Pressable>
-            </View>
-          ) : null}
-          {track ? (
-            <Text style={[styles.selectedTrack, { color: theme.colors.accentRed }]}>
-              ♫ {track.title}
-            </Text>
-          ) : null}
-          <View style={styles.composerActions}>
-            <View style={styles.attachActions}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Attach photo or video to post" onPress={choosePostMedia} style={styles.attachButton}>
-                <Text style={[styles.attachGlyph, { color: theme.colors.crimson }]}>▧</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Choose audio track" onPress={chooseAudioTrack} style={styles.attachButton}>
-                <Text style={[styles.attachGlyph, { color: theme.colors.accentRed }]}>♫</Text>
-              </Pressable>
-            </View>
-            <Pressable accessibilityRole="button" onPress={publishPost} style={[styles.publishButton, { backgroundColor: theme.colors.accentRed }]}>
-              <Text style={[styles.publishText, { color: theme.colors.background }]}>POST</Text>
-            </Pressable>
-          </View>
-          {draftError ? <Text accessibilityRole="alert" style={styles.draftError}>{draftError}</Text> : null}
-        </View>
-
-        {activeStream === 'x' ? (
+        initialNumToRender={7}
+        maxToRenderPerBatch={6}
+        windowSize={7}
+        removeClippedSubviews
+        ItemSeparatorComponent={() => <View style={styles.feedItemSeparator} />}
+        ListHeaderComponentStyle={styles.feedListHeader}
+        ListHeaderComponent={
           <>
-            {networkError ? <Text accessibilityRole="alert" style={styles.draftError}>{networkError}</Text> : null}
-            {networkPosts.length > 0 ? (
-              <Text style={[styles.sectionLabel, { color: theme.colors.accentRed }]}>M7 NETWORK · LIVE / {networkPosts.length}</Text>
-            ) : null}
-            {networkPosts.map(post => (
-              <NetworkPost
-                key={post.id}
-                post={post}
-                currentUid={currentUid}
-                theme={theme}
-                onComment={selectedPost => {
-                  setCommentPost(selectedPost);
-                  setCommentDraft('');
-                  setCommentError('');
+            <View style={[styles.composer, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+              <TextInput
+                accessibilityLabel="Write a feed post"
+                multiline
+                maxLength={2000}
+                onChangeText={value => {
+                  setDraft(sanitizeInput(value, { multiline: true }));
+                  setDraftError('');
                 }}
-                onShare={sharePost}
+                placeholder="Share a signal with your circle..."
+                placeholderTextColor={theme.colors.mutedText}
+                style={[styles.composerInput, { color: theme.colors.text }]}
+                value={draft}
               />
-            ))}
-            <Text style={[styles.sectionLabel, { color: theme.colors.accentRed }]}>
-              X-STYLE MICRO NOTES <Text style={styles.sectionCount}>/ {microPosts.length}</Text>
-            </Text>
-            {microPosts.map(post => (
-              <MicroPost
-                key={post.id}
-                post={post}
-                theme={theme}
-                liked={Boolean(likedPosts[post.id])}
-                onLike={() => toggleLike(post.id)}
-              />
-            ))}
-            {userPosts.map(post => (
-              <View key={post.id} style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
-                <View style={styles.postHeader}>
-                  <Avatar initials="M7" size={38} />
-                  <View style={styles.identity}>
-                    <Text style={styles.handle}>@voce.mence</Text>
-                    <Text style={styles.timestamp}>Agora · M7 SIGNAL</Text>
-                  </View>
+              {draftMedia ? (
+                <View style={styles.draftPreview}>
+                  {draftMedia.type === 'video' ? (
+                    <PostVideo uri={draftMedia.uri} style={styles.draftVideo} />
+                  ) : (
+                    <Image source={{ uri: draftMedia.uri }} style={styles.draftImage} />
+                  )}
+                  <Pressable accessibilityRole="button" onPress={() => setDraftMedia(null)} style={styles.removeMediaButton}>
+                    <Text style={styles.removeMediaText}>×</Text>
+                  </Pressable>
                 </View>
-                {post.text ? <Text style={styles.postText}>{post.text}</Text> : null}
-                {post.media?.type === 'image' ? (
-                  <Image source={{ uri: post.media.uri }} style={styles.userPostImage} />
-                ) : post.media?.type === 'video' ? (
-                  <PostVideo uri={post.media.uri} />
-                ) : null}
-                {post.track ? (
-                  <AudioTrackPlayer uri={post.track.uri} title={post.track.title} theme={theme} />
-                ) : null}
-              </View>
-            ))}
-          </>
-        ) : (
-          <>
-            <Text style={[styles.sectionLabel, { color: theme.colors.accentRed }]}>
-              FACEBOOK-STYLE MEDIA STREAM
-            </Text>
-            <FeaturedPost
-              liked={Boolean(likedPosts.featured)}
-              onLike={() => toggleLike('featured')}
-              theme={theme}
-            />
-            <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
-              <View style={styles.postHeader}>
-                <Avatar initials="K7" size={38} />
-                <View style={styles.identity}>
-                  <Text style={styles.handle}>@kairo_7</Text>
-                  <Text style={styles.timestamp}>2 hours ago · COMMUNITY</Text>
+              ) : null}
+              {track ? (
+                <Text style={[styles.selectedTrack, { color: theme.colors.accentRed }]}>
+                  ♫ {track.title}
+                </Text>
+              ) : null}
+              <View style={styles.composerActions}>
+                <View style={styles.attachActions}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Attach photo or video to post" onPress={choosePostMedia} style={styles.attachButton}>
+                    <Text style={[styles.attachGlyph, { color: theme.colors.crimson }]}>▧</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Choose audio track" onPress={chooseAudioTrack} style={styles.attachButton}>
+                    <Text style={[styles.attachGlyph, { color: theme.colors.accentRed }]}>♫</Text>
+                  </Pressable>
                 </View>
+                <Pressable accessibilityRole="button" onPress={publishPost} style={[styles.publishButton, { backgroundColor: theme.colors.accentRed }]}>
+                  <Text style={[styles.publishText, { color: theme.colors.background }]}>PUBLICAR</Text>
+                </Pressable>
               </View>
-              <Text style={styles.featuredText}>
-                Night market finds. New routes, old friends, and a skyline that never sleeps.
-              </Text>
-              <View style={styles.communityMedia}>
-                <Text style={styles.mediaKicker}>COMMUNITY ALBUM / 04</Text>
-                <Text style={styles.mediaTitle}>NIGHT{'\n'}MARKET</Text>
-              </View>
-              <LikeButton
-                liked={Boolean(likedPosts.community)}
-                count={96}
-                onPress={() => toggleLike('community')}
-              />
+              {draftError ? <Text accessibilityRole="alert" style={styles.draftError}>{draftError}</Text> : null}
             </View>
+            {networkError && activeStream === 'notes' ? (
+              <Text accessibilityRole="alert" style={styles.draftError}>{networkError}</Text>
+            ) : null}
           </>
-        )}
-        <Text style={styles.endOfFeed}>YOU'RE CAUGHT UP · STAY ELECTRIC</Text>
-      </ScrollView>
+        }
+        ListFooterComponent={<Text style={styles.endOfFeed}>VOCÊ ESTÁ EM DIA</Text>}
+      />
 
       <Modal
         animationType="fade"
@@ -749,7 +824,7 @@ export default function FeedScreen() {
         <Pressable style={styles.storyModalBackdrop} onPress={() => setActiveStory(null)}>
           <View style={[styles.storyModalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <Text style={[styles.storyModalLabel, { color: theme.colors.accentRed }]}>
-              {activeStory?.name} · M7 STORY
+              {activeStory?.name} · STORY
             </Text>
             {activeStory?.uri && activeStory.type !== 'video' ? (
               <Image source={{ uri: activeStory.uri }} style={styles.storyModalImage} />
@@ -1126,7 +1201,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: m7Theme.tokens.spacing[4],
     paddingBottom: 28,
-    gap: m7Theme.tokens.spacing[3],
+  },
+  feedListHeader: {
+    paddingBottom: m7Theme.tokens.spacing[3],
+  },
+  feedItemSeparator: {
+    height: m7Theme.tokens.spacing[3],
   },
   sectionLabel: {
     color: m7Theme.colors.accentRed,

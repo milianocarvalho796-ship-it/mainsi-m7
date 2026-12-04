@@ -56,7 +56,10 @@ function subscribeToPosts(onValue, onError) {
   const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(30));
   return onSnapshot(
     postsQuery,
-    snapshot => onValue(snapshot.docs.map(post => ({ id: post.id, ...post.data() }))),
+    snapshot => {
+      if (snapshot.metadata.fromCache && snapshot.empty) return;
+      onValue(snapshot.docs.map(post => ({ id: post.id, ...post.data() })));
+    },
     onError,
   );
 }
@@ -93,7 +96,7 @@ async function publishTextPost(text) {
   }
   return addDoc(collection(db, 'posts'), {
     ownerUid: auth.currentUser.uid,
-    authorName: auth.currentUser.displayName || 'M7 OPERATIVE',
+    authorName: auth.currentUser.displayName || 'Pessoa Mence',
     text: normalizedText,
     createdAt: serverTimestamp(),
   });
@@ -161,7 +164,7 @@ async function createPostComment(postId, text) {
   const user = auth.currentUser;
   const authorName = typeof user.displayName === 'string' && user.displayName.trim()
     ? user.displayName.trim().slice(0, 80)
-    : 'M7 OPERATIVE';
+    : 'Pessoa Mence';
   const postRef = doc(db, 'posts', postId);
   const commentRef = doc(collection(db, 'posts', postId, 'comments'));
 

@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   ActivityIndicator,
+  FlatList,
   Image,
   KeyboardAvoidingView,
   Linking,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
@@ -15,9 +15,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   addDoc,
   collection,
+  doc,
   onSnapshot,
   orderBy,
   query,
+  setDoc,
   serverTimestamp,
 } from 'firebase/firestore';
 import {
@@ -40,6 +42,7 @@ import {
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import VideoAvatar from '../components/VideoAvatar';
 import offlineQueue from '../services/storage/offlineQueue';
+import { loadChatCache, saveChatCache } from '../services/storage/socialCache';
 import { auth } from '../services/firebaseAuth';
 import { db, firebaseDataError, mediaStorage } from '../services/firebaseData';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
@@ -55,6 +58,7 @@ import {
 function messageTime(timestamp) {
   try {
     const date = timestamp?.toDate?.()
+      || (timestamp instanceof Date ? timestamp : null)
       || (typeof timestamp === 'string' ? new Date(timestamp) : null);
     return date && !Number.isNaN(date.getTime())
       ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
@@ -146,8 +150,8 @@ export default function ChatScreen({ navigation, route }) {
   const { theme } = useM7Theme('chatDetail');
   const conversation = route?.params?.conversation || {
     id: 'm7-circle',
-    name: 'M7 Circle',
-    initials: 'M7',
+    name: 'Mence',
+    initials: 'ME',
     online: false,
   };
   const currentUser = auth?.currentUser || null;
@@ -182,6 +186,12 @@ export default function ChatScreen({ navigation, route }) {
     }
 
     setConnectionState('connecting');
+    let receivedSnapshot = false;
+    loadChatCache(currentUser.uid, conversation.id)
+      .then(cachedMessages => {
+        if (active && !receivedSnapshot) setMessages(cachedMessages);
+      })
+      .catch(cacheError => console.error('Unable to restore the chat cache:', cacheError));
     let unsubscribe;
     try {
       unsubscribe = onSnapshot(
@@ -190,11 +200,19 @@ export default function ChatScreen({ navigation, route }) {
           if (!active) {
             return;
           }
+          if (snapshot.metadata.fromCache && snapshot.empty && !receivedSnapshot) {
+            return;
+          }
           try {
-            setMessages(snapshot.docs.map(document => ({
+            receivedSnapshot = true;
+            const nextMessages = snapshot.docs.map(document => ({
               id: document.id,
               ...document.data(),
-            })));
+              ...(document.metadata.hasPendingWrites ? { status: 'sending' } : {}),
+            }));
+            setMessages(nextMessages);
+            saveChatCache(currentUser.uid, conversation.id, nextMessages)
+              .catch(cacheError => console.error('Unable to save the chat cache:', cacheError));
             setConnectionState('connected');
             setError('');
           } catch (snapshotError) {
@@ -302,26 +320,33 @@ export default function ChatScreen({ navigation, route }) {
       status: 'queued',
       createdAt: new Date().toISOString(),
     };
+    const messageRef = doc(messagesRef);
+    localMessage.id = messageRef.id;
+    localMessage.status = 'sending';
+    setMessages(current => [...current, localMessage]);
+    setDraft('');
 
     try {
-      await addDoc(messagesRef, {
+      await setDoc(messageRef, {
         senderId: currentUser.uid,
-        senderName: sanitizeInput(currentUser.displayName || currentUser.email || 'M7 member').slice(0, 80),
+        senderName: sanitizeInput(currentUser.displayName || currentUser.email || 'Pessoa Mence').slice(0, 80),
         text,
         attachment: null,
         createdAt: serverTimestamp(),
       });
-      setDraft('');
     } catch (sendError) {
       try {
+        localMessage.status = 'queued';
         await offlineQueue.enqueue(localMessage);
+        setMessages(current => current.filter(message => message.id !== localMessage.id));
         setQueuedMessages(current => [...current, localMessage]);
-        setDraft('');
         setError(`Mensagem guardada no dispositivo, mas ainda não enviada. ${getFriendlyErrorMessage(
           sendError,
           'Verifique a ligação à internet e tente novamente.',
         )}`);
       } catch (queueError) {
+        setMessages(current => current.filter(message => message.id !== localMessage.id));
+        setDraft(current => current || text);
         setError(getFriendlyErrorMessage(
           queueError,
           'A mensagem não foi enviada nem guardada. Verifique o espaço no dispositivo e tente novamente.',
@@ -383,7 +408,7 @@ export default function ChatScreen({ navigation, route }) {
       const url = await getDownloadURL(uploadedRef);
       await addDoc(messagesRef, {
         senderId: currentUser.uid,
-        senderName: sanitizeInput(currentUser.displayName || currentUser.email || 'M7 member').slice(0, 80),
+        senderName: sanitizeInput(currentUser.displayName || currentUser.email || 'Pessoa Mence').slice(0, 80),
         text: '',
         attachment: { type, name: safeName, mimeType: mimeType || null, url },
         createdAt: serverTimestamp(),
@@ -513,41 +538,44 @@ export default function ChatScreen({ navigation, route }) {
           <Pressable accessibilityRole="button" accessibilityLabel="Back to chats" onPress={() => navigation?.goBack()} style={styles.backButton}>
             <Text style={[styles.backGlyph, { color: theme.colors.accentRed }]}>‹</Text>
           </Pressable>
-          <VideoAvatar initials={conversation.initials || 'M7'} size={39} wallpaperScope="chatDetail" />
+          <VideoAvatar initials={conversation.initials || 'ME'} size={39} wallpaperScope="chatDetail" />
           <View style={styles.headerCopy}>
-            <Text style={styles.title}>{conversation.name || 'M7 Circle'}</Text>
+            <Text style={styles.title}>{conversation.name || 'Mence'}</Text>
             <Text style={[styles.connection, { color: connectionState === 'connected' ? theme.colors.accentRed : theme.colors.highlight }]}>
               {connectionState === 'connected' ? 'FIREBASE · LIVE' : connectionState === 'connecting' ? 'CONNECTING…' : connectionState === 'signedOut' ? 'SIGN IN REQUIRED' : 'CONNECTION ISSUE'}
             </Text>
           </View>
-          <Text style={[styles.brandMark, { color: theme.colors.accentRed }]}>M7</Text>
+          <Text style={[styles.brandMark, { color: theme.colors.accentRed }]}>MENCE</Text>
         </View>
 
         <View style={[styles.notice, { borderColor: theme.colors.panelBorder, backgroundColor: theme.colors.surface }]}>
-          <Text style={styles.noticeText}>REAL-TIME FIRESTORE · NOT END-TO-END ENCRYPTED</Text>
+          <Text style={styles.noticeText}>MENSAGENS EM TEMPO REAL</Text>
         </View>
 
-        <ScrollView
+        <FlatList
           ref={scrollRef}
-          contentContainerStyle={styles.messageList}
-          keyboardShouldPersistTaps="handled"
-          onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
-          showsVerticalScrollIndicator={false}
-        >
-          {connectionState === 'connecting' ? <ActivityIndicator color={theme.colors.accentRed} /> : null}
-          {allMessages.map(message => (
+          data={allMessages}
+          keyExtractor={message => message.id}
+          renderItem={({ item: message }) => (
             <ChatMessage
-              key={message.id}
               message={message}
               currentUserId={currentUser?.uid}
               onOpenAttachment={openAttachment}
               theme={theme}
             />
-          ))}
-          {allMessages.length === 0 && connectionState === 'connected' ? (
+          )}
+          contentContainerStyle={styles.messageList}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={16}
+          maxToRenderPerBatch={12}
+          windowSize={7}
+          removeClippedSubviews={Platform.OS === 'android'}
+          ListEmptyComponent={connectionState === 'connected' ? (
             <Text style={styles.emptyState}>Nenhuma mensagem ainda. Inicie a conversa.</Text>
           ) : null}
-        </ScrollView>
+        />
 
         {error || recordingError ? (
           <Text accessibilityRole="alert" style={styles.error}>

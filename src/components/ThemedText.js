@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput } from 'react-native';
 import { useM7Theme } from '../theme/M7ThemeProvider';
+import m7Theme from '../theme/m7Theme';
 
 function getFontRole(style, theme) {
   const fontFamily = StyleSheet.flatten(style)?.fontFamily;
@@ -17,16 +18,30 @@ function getFontRole(style, theme) {
   return 'body';
 }
 
+function getThemeAwareStyle(style, theme) {
+  const flattened = StyleSheet.flatten(style) || {};
+  const color = typeof flattened.color === 'string' ? flattened.color.toUpperCase() : null;
+  const baseText = m7Theme.colors.text.toUpperCase();
+  const baseMuted = m7Theme.colors.mutedText.toUpperCase();
+  const resolvedColor = color === null || color === '#FFFFFF' || color === '#FFF' || color === baseText
+    ? theme.colors.text
+    : color === baseMuted
+      ? theme.colors.mutedText
+      : flattened.color;
+
+  return { ...flattened, color: resolvedColor };
+}
+
 function ThemedText({ style, ...props }) {
   const { theme } = useM7Theme();
   const fontFamily = theme.fonts[getFontRole(style, theme)];
-  return <Text {...props} style={[style, { fontFamily }]} />;
+  return <Text {...props} style={[getThemeAwareStyle(style, theme), { fontFamily }]} />;
 }
 
 function ThemedTextInput({ style, ...props }) {
   const { theme } = useM7Theme();
   const fontFamily = theme.fonts[getFontRole(style, theme)];
-  return <TextInput {...props} style={[style, { fontFamily }]} />;
+  return <TextInput {...props} style={[getThemeAwareStyle(style, theme), { fontFamily }]} />;
 }
 
 export { ThemedText, ThemedTextInput };

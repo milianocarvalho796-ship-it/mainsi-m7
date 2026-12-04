@@ -42,7 +42,7 @@ const badges = [
     id: 'legendary',
     name: 'Lendário',
     title: 'ELITE RANK',
-    detail: 'A signature mark for the M7 night crew.',
+    detail: 'Um símbolo para quem cria novos caminhos.',
     glyph: '✦',
     color: m7Theme.colors.highlight,
   },
@@ -66,7 +66,7 @@ const badges = [
     id: 'first-wave',
     name: 'First Wave',
     title: 'FOUNDING MEMBER',
-    detail: 'One of the first profiles on the M7 network.',
+    detail: 'Um dos primeiros perfis da comunidade.',
     glyph: '⚡',
     color: m7Theme.colors.accentRed,
   },
@@ -272,7 +272,7 @@ export default function HubScreen({ navigation }) {
       >
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <View>
-            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>Mence. / M7 CORE</Text>
+            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE / SEU ESPAÇO</Text>
             <Text style={styles.title}>GB Custom Hub</Text>
           </View>
           <View style={styles.coreBadge}>
@@ -284,15 +284,15 @@ export default function HubScreen({ navigation }) {
         <View style={[styles.profileCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.crimson }]}>
           <View style={styles.profileTopLine}>
             <Text style={styles.profileEyebrow}>OPERATIVE IDENTITY</Text>
-            <Text style={styles.profileSerial}>M7 · ID 0007</Text>
+            <Text style={styles.profileSerial}>MENCE · PERFIL</Text>
           </View>
           <View style={styles.profileBody}>
             <VideoAvatar
               ref={avatarRef}
-              accessibilityLabel="M7 operative looping profile avatar"
+              accessibilityLabel="Avatar do perfil Mence"
               accentColor={theme.colors.accentRed}
               editable
-              initials="M7"
+              initials="ME"
               media={profileMedia}
               neonIntensity={theme.effects.neonIntensity}
               wallpaperScope="profile"
@@ -300,7 +300,7 @@ export default function HubScreen({ navigation }) {
               size={64}
             />
             <View style={styles.profileIdentity}>
-              <Text style={styles.profileName}>M7 OPERATIVE</Text>
+              <Text style={styles.profileName}>SEU PERFIL</Text>
               <View style={styles.profileHandleRow}>
                 <Text style={styles.profileHandle}>@voce.mence</Text>
                 <View style={styles.verifiedBadge}>
@@ -362,7 +362,7 @@ export default function HubScreen({ navigation }) {
           </View>
         </View>
 
-        <SectionHeading title="BADGES & TROPHIES" trailing="M7 HALL OF FAME" />
+        <SectionHeading title="SELOS E CONQUISTAS" trailing="COMUNIDADE" />
         <ScrollView
           horizontal
           contentContainerStyle={styles.badgeList}
@@ -513,7 +513,7 @@ export default function HubScreen({ navigation }) {
           </Text>
         </View>
 
-        <Text style={styles.footer}>M7 CORE SYSTEMS · BUILDING IN THE DARK</Text>
+        <Text style={styles.footer}>MENCE · FEITO PARA VOCÊ</Text>
       </ScrollView>
     </SafeAreaView>
   );

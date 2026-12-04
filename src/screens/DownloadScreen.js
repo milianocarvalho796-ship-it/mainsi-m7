@@ -13,7 +13,7 @@ export default function DownloadScreen() {
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
-          <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE. / M7 LIBRARY</Text>
+          <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE / BIBLIOTECA</Text>
           <Text style={styles.title}>Downloads</Text>
           <Text style={styles.subtitle}>Sua mídia, organizada e salva neste dispositivo.</Text>
         </View>
@@ -27,7 +27,7 @@ export default function DownloadScreen() {
 
         <MediaSaver />
 
-        <Text style={styles.footer}>M7 MEDIA VAULT · DEVICE STORAGE</Text>
+        <Text style={styles.footer}>ARQUIVOS SALVOS NO DISPOSITIVO</Text>
       </ScrollView>
     </SafeAreaView>
   );

@@ -23,10 +23,10 @@ import { useM7Theme } from '../theme/M7ThemeProvider';
 import { getFriendlyErrorMessage } from '../utils/errorMessages';
 import ThemedText from './ThemedText';
 
-const MAX_LOOP_DURATION_MS = 10000;
+const MAX_LOOP_DURATION_MS = 3000;
 
 const VideoAvatar = forwardRef(function VideoAvatar({
-  initials = 'M7',
+  initials = 'ME',
   size = 56,
   accentColor = m7Theme.colors.accentRed,
   isActive = false,
@@ -158,8 +158,8 @@ const VideoAvatar = forwardRef(function VideoAvatar({
       const type = asset.type === 'video' || source === 'video' ? 'video' : 'image';
       if (type === 'video' && asset.duration > MAX_LOOP_DURATION_MS) {
         Alert.alert(
-          'Video is too long',
-          'Choose a clip that is 10 seconds or shorter for a looping profile avatar.',
+          'Vídeo longo demais',
+          'Escolha um vídeo com até 3 segundos para o avatar em loop.',
         );
         return;
       }
@@ -312,7 +312,7 @@ const VideoAvatar = forwardRef(function VideoAvatar({
           <View style={[styles.pickerSheet, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <ThemedText style={styles.pickerTitle}>PROFILE MEDIA</ThemedText>
             <ThemedText style={styles.pickerDescription}>
-              Photos are cropped to a circle. Video loops are muted and limited to 10 seconds.
+              Fotos são recortadas em círculo. Vídeos em loop ficam sem áudio e têm até 3 segundos.
             </ThemedText>
             <PickerAction label="TAKE PHOTO" icon="◎" onPress={() => selectMedia('camera')} />
             <PickerAction label="CHOOSE PHOTO" icon="▧" onPress={() => selectMedia('photo')} />

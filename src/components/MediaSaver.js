@@ -193,7 +193,7 @@ export default function MediaSaver() {
           <View style={[styles.modal, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <View style={styles.modalHeader}>
               <View>
-                <Text style={[styles.modalEyebrow, { color: theme.colors.accentRed }]}>M7 LOCAL LIBRARY</Text>
+                <Text style={[styles.modalEyebrow, { color: theme.colors.accentRed }]}>BIBLIOTECA LOCAL MENCE</Text>
                 <Text style={styles.modalTitle}>Baixar</Text>
               </View>
               <Pressable

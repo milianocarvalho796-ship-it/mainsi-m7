@@ -39,7 +39,7 @@ async function ensureProfile(user) {
     throw validationError('O perfil não pôde ser criado. Verifique a configuração do app e tente novamente.');
   }
   const profileRef = doc(db, 'profiles', user.uid);
-  const displayName = (user.displayName || user.email?.split('@')[0] || 'M7 OPERATIVE')
+  const displayName = (user.displayName || user.email?.split('@')[0] || 'Pessoa Mence')
     .trim()
     .slice(0, 80);
 

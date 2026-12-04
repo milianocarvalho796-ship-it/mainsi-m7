@@ -14,7 +14,7 @@ import { getFriendlyErrorMessage } from '../utils/errorMessages';
 const profilePosts = [
   { id: 'grid-01', title: 'NIGHT STUDY', color: '#191014' },
   { id: 'grid-02', title: 'SIGNAL 07', color: '#1B1015' },
-  { id: 'grid-03', title: 'M7 ARCHIVE', color: '#181113' },
+  { id: 'grid-03', title: 'ARQUIVO', color: '#181113' },
   { id: 'grid-04', title: 'AFTER HOURS', color: '#151013' },
   { id: 'grid-05', title: 'CITY LIGHTS', color: '#171014' },
   { id: 'grid-06', title: 'DARK MODE', color: '#111116' },
@@ -140,14 +140,14 @@ export default function ProfileScreen() {
             <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE. / PROFILE</Text>
             <Text style={styles.title}>Perfil</Text>
           </View>
-          <Text style={[styles.m7Mark, { color: theme.colors.accentRed }]}>M7</Text>
+          <Text style={[styles.m7Mark, { color: theme.colors.accentRed }]}>MENCE</Text>
         </View>
 
         <View style={[styles.profileCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <View style={styles.identityRow}>
             <VideoAvatar
-              accessibilityLabel="M7 profile avatar"
-              initials="M7"
+              accessibilityLabel="Avatar do perfil Mence"
+              initials="ME"
               media={profileMedia}
               neonIntensity={theme.effects.neonIntensity}
               wallpaperScope="profile"
@@ -155,7 +155,7 @@ export default function ProfileScreen() {
             />
             <View style={styles.identity}>
               <View style={styles.nameRow}>
-                <Text style={styles.name}>M7 OPERATIVE</Text>
+                <Text style={styles.name}>SEU PERFIL</Text>
               </View>
               <Text style={styles.handle}>@voce.mence</Text>
               {earnedBadges.length > 0 ? (
@@ -248,7 +248,7 @@ export default function ProfileScreen() {
 
         <View style={styles.sectionHeading}>
           <Text style={styles.sectionTitle}>DESTAQUES</Text>
-          <Text style={styles.sectionHint}>M7 COLLECTION</Text>
+          <Text style={styles.sectionHint}>SUA COLEÇÃO</Text>
         </View>
         <View style={styles.highlightRow}>
           {highlights.map(highlight => (
@@ -322,7 +322,7 @@ export default function ProfileScreen() {
         >
           <View style={[styles.modalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
             <Text style={[styles.modalEyebrow, { color: theme.colors.accentRed }]}>
-              {legalPage ? 'MENCE. / POLICY' : 'M7 / HIGHLIGHT'}
+              {legalPage ? 'MENCE / POLÍTICA' : 'MENCE / DESTAQUE'}
             </Text>
             <Text style={styles.modalTitle}>
               {legalPage ? legalContent[legalPage].title : activeHighlight?.title}

@@ -20,7 +20,7 @@ const reels = [
     backdrop: '#10070A',
     artwork: 'NIGHT\nRUNNER',
     index: '01 / 03',
-    trackName: 'M7 Audio — Cyberpunk Ambient',
+    trackName: 'Mence Audio — Cyberpunk Ambient',
   },
   {
     id: 'reel-02',
@@ -32,7 +32,7 @@ const reels = [
     backdrop: '#171317',
     artwork: 'SIGNAL\nLOST',
     index: '02 / 03',
-    trackName: 'M7 Audio — Cyberpunk Ambient',
+    trackName: 'Mence Audio — Cyberpunk Ambient',
   },
   {
     id: 'reel-03',
@@ -44,7 +44,7 @@ const reels = [
     backdrop: '#17090C',
     artwork: 'AFTER\nLIGHT',
     index: '03 / 03',
-    trackName: 'M7 Audio — Cyberpunk Ambient',
+    trackName: 'Mence Audio — Cyberpunk Ambient',
   },
 ];
 
@@ -96,7 +96,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
         ) : null}
         <View style={styles.artworkHeader}>
           <Text style={[styles.artworkIndex, { color: reel.accent }]}>{reel.index}</Text>
-          <Text style={styles.artworkLabel}>M7 ORIGINALS</Text>
+          <Text style={styles.artworkLabel}>MENCE ORIGINAL</Text>
         </View>
         <Text style={[styles.artworkTitle, { color: reel.accent }]}>{reel.artwork}</Text>
         <Pressable
@@ -112,7 +112,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
       </View>
 
       <View style={styles.reelTopBar}>
-        <Text style={styles.reelsHeading}>M7 REELS</Text>
+        <Text style={styles.reelsHeading}>REELS</Text>
         {reel.id === 'reel-01' ? (
           <Pressable
             accessibilityRole="button"
@@ -146,7 +146,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
           ]}>
             <Text style={[styles.creatorText, { color: reel.accent }]}>{reel.creator}</Text>
           </View>
-          <Text style={styles.originalBadge}>M7 ORIGINAL</Text>
+          <Text style={styles.originalBadge}>MENCE ORIGINAL</Text>
         </View>
         <Text style={styles.reelTitle}>{reel.title}</Text>
         <Text style={styles.reelCaption}>{reel.caption}</Text>
@@ -249,13 +249,13 @@ export default function ReelsScreen() {
       setUserReels(current => [{
         id: `user-reel-${Date.now()}`,
         creator: '@voce.mence',
-        title: 'YOUR M7 CLIP',
+        title: 'SEU VÍDEO',
         caption: 'Local video preview.',
         likes: '0',
         accent: m7Theme.colors.accentRed,
         backdrop: '#10070A',
         artwork: 'YOUR\nREEL',
-        index: 'M7 / YOU',
+        index: 'MENCE / VOCÊ',
         videoUri: asset.uri,
         trackName: asset.fileName || 'Local video',
         onAddVideo: addVideo,

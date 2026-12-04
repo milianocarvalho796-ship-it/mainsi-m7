@@ -79,7 +79,7 @@ function HeaderPreview({ styleId, theme }) {
     <View style={[styles.headerPreview, { backgroundColor: theme.tokens.colors.bg, borderColor: theme.colors.panelBorder }]}>
       {styleId === 'centered' ? <Text style={styles.previewGlyph}>⌕</Text> : null}
       <View style={styles.previewBrand}>
-        <Text style={[styles.previewTitle, { color: theme.colors.text }]}>MENCE. <Text style={{ color: theme.colors.accentRed }}>M7</Text></Text>
+        <Text style={[styles.previewTitle, { color: theme.colors.text }]}>MENCE</Text>
         <Text style={styles.previewSubtitle}>SEU ESPAÇO, SEU ESTILO</Text>
       </View>
       {styleId === 'search' ? (

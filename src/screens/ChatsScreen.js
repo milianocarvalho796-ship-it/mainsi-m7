@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
 import VideoAvatar from '../components/VideoAvatar';
@@ -144,7 +144,7 @@ export default function ChatsScreen({ navigation }) {
         </View>
         <View style={styles.securePill}>
           <Text style={styles.secureGlyph}>⌑</Text>
-          <Text style={styles.secureText}>M7 LOCAL</Text>
+          <Text style={styles.secureText}>NO DISPOSITIVO</Text>
         </View>
       </View>
 
@@ -188,23 +188,27 @@ export default function ChatsScreen({ navigation }) {
             </Text>
           </View>
 
-          <ScrollView
-            contentContainerStyle={styles.listContent}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            {filteredConversations.map(conversation => (
+          <FlatList
+            data={filteredConversations}
+            keyExtractor={conversation => conversation.id}
+            renderItem={({ item: conversation }) => (
               <ConversationRow
-                key={conversation.id}
                 conversation={conversation}
                 theme={theme}
                 onPress={() => navigation.navigate('ChatDetail', { conversation })}
               />
-            ))}
-            {filteredConversations.length === 0 && (
+            )}
+            contentContainerStyle={styles.listContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            initialNumToRender={8}
+            maxToRenderPerBatch={8}
+            windowSize={7}
+            removeClippedSubviews
+            ListEmptyComponent={(
               <Text style={styles.emptyState}>NO SIGNALS MATCH THAT SEARCH</Text>
             )}
-          </ScrollView>
+          />
 
           <View style={styles.queueFooter}>
             <View style={styles.queueDot} />

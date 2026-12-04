@@ -260,7 +260,7 @@ export default function ThemeControls({ wallpaperScope } = {}) {
 
       <View style={styles.lab}>
         <ThemedText style={styles.labTitle}>TYPOGRAPHY LAB</ThemedText>
-        <ThemedText style={styles.labDescription}>Choose the type system used across M7.</ThemedText>
+        <ThemedText style={styles.labDescription}>Escolha a tipografia usada no Mence.</ThemedText>
         <OptionRow
           label="FONT FAMILY"
           options={themeOptions.typography}
@@ -270,7 +270,7 @@ export default function ThemeControls({ wallpaperScope } = {}) {
           theme={theme}
         />
         <ThemedText style={[styles.fontSample, { color: theme.colors.accentRed }]}>
-          M7 / SIGNAL 07 · LIVE PREVIEW
+          MENCE · PRÉVIA AO VIVO
         </ThemedText>
       </View>
 

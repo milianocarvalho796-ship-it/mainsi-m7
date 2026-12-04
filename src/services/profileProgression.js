@@ -9,7 +9,7 @@ const PROFILE_RANKS = [
 ];
 
 const PROFILE_BORDERS = [
-  { id: 'core', name: 'M7 Core', requiredLevel: 1, color: m7Theme.colors.accentRed },
+  { id: 'core', name: 'Mence Core', requiredLevel: 1, color: m7Theme.colors.accentRed },
   { id: 'electric', name: 'Electric Ring', requiredLevel: 7, color: m7Theme.colors.highlight },
   { id: 'visionary', name: 'Visionary Halo', requiredLevel: 15, color: m7Theme.colors.crimson },
 ];

@@ -71,9 +71,9 @@ async function saveProfileMedia(asset) {
   if (
     asset.type === 'video' &&
     asset.duration != null &&
-    (!Number.isFinite(asset.duration) || asset.duration < 0 || asset.duration > 10000)
+    (!Number.isFinite(asset.duration) || asset.duration < 0 || asset.duration > 3000)
   ) {
-    throw userError('Os vídeos de avatar devem ter no máximo 10 segundos.');
+    throw userError('Os vídeos de avatar devem ter no máximo 3 segundos.');
   }
 
   const previousMediaJSON = await AsyncStorage.getItem(PROFILE_MEDIA_KEY);

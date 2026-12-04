@@ -84,8 +84,8 @@ export default function ChatDetailScreen({ navigation, route }) {
   const { theme, preferences } = useM7Theme('chatDetail');
   const conversation = route?.params?.conversation || {
     id: 'm7-circle',
-    name: 'M7 Circle',
-    initials: 'M7',
+    name: 'Mence',
+    initials: 'ME',
     online: false,
     messages: [],
   };
@@ -186,7 +186,7 @@ export default function ChatDetailScreen({ navigation, route }) {
 
     Alert.alert(
       'Simulate message removal?',
-      'This only changes the local M7 demo thread. It cannot observe or recover messages from another app or server.',
+      'Esta conversa de demonstração altera apenas os dados locais.',
       [
         { text: 'Cancel', style: 'cancel' },
         {

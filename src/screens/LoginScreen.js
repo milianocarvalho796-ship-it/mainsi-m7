@@ -37,6 +37,8 @@ export default function LoginScreen({ onAuthSuccess }) {
   const [consentLoading, setConsentLoading] = useState(false);
   const [consentError, setConsentError] = useState('');
   const entrance = useRef(new Animated.Value(0)).current;
+  const emblemRotation = useRef(new Animated.Value(0)).current;
+  const emblemPulse = useRef(new Animated.Value(0)).current;
   const passwordInput = useRef(null);
 
   useEffect(() => {
@@ -46,6 +48,24 @@ export default function LoginScreen({ onAuthSuccess }) {
       useNativeDriver: true,
     }).start();
   }, [entrance]);
+
+  useEffect(() => {
+    const orbit = Animated.loop(Animated.timing(emblemRotation, {
+      toValue: 1,
+      duration: 18000,
+      useNativeDriver: true,
+    }));
+    const pulse = Animated.loop(Animated.sequence([
+      Animated.timing(emblemPulse, { toValue: 1, duration: 1400, useNativeDriver: true }),
+      Animated.timing(emblemPulse, { toValue: 0, duration: 1400, useNativeDriver: true }),
+    ]));
+    orbit.start();
+    pulse.start();
+    return () => {
+      orbit.stop();
+      pulse.stop();
+    };
+  }, [emblemPulse, emblemRotation]);
 
   useEffect(() => {
     let active = true;
@@ -172,14 +192,47 @@ export default function LoginScreen({ onAuthSuccess }) {
           showsVerticalScrollIndicator={false}
         >
           <Animated.View style={[styles.content, entranceStyle]}>
-            <View style={[styles.brandMark, { borderColor: `${theme.colors.accentRed}66` }]}>
-              <View style={[styles.brandInner, { backgroundColor: `${theme.colors.accentRed}12` }]}>
-                <Text style={[styles.brandM7, { color: theme.colors.accentRed }]}>M7</Text>
-              </View>
+            <View style={styles.brandStage}>
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.orbitRing,
+                  { borderColor: `${theme.colors.accentRed}66` },
+                  {
+                    transform: [{
+                      rotate: emblemRotation.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ['0deg', '360deg'],
+                      }),
+                    }],
+                  },
+                ]}
+              />
+              <Animated.View
+                style={[
+                  styles.brandMark,
+                  {
+                    borderColor: `${theme.colors.accentRed}88`,
+                    shadowColor: theme.colors.accentRed,
+                    opacity: emblemPulse.interpolate({ inputRange: [0, 1], outputRange: [0.78, 1] }),
+                    transform: [{
+                      scale: emblemPulse.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1.04] }),
+                    }],
+                  },
+                ]}
+              >
+                <View style={[styles.brandInner, { backgroundColor: `${theme.colors.accentRed}12` }]}>
+                  <Text style={[styles.brandWordmark, { color: theme.colors.text }]}>MENCE</Text>
+                  <View style={[styles.brandCore, { backgroundColor: theme.colors.accentRed }]} />
+                </View>
+              </Animated.View>
             </View>
 
             <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>
-              MENCE. · PRIVATE NETWORK
+              MENCE
+            </Text>
+            <Text style={[styles.slogan, { color: theme.colors.mutedText }]}>
+              Suas redes, seu estilo.
             </Text>
             <Text style={styles.title}>
               {creatingAccount ? 'Crie sua conta.' : 'Entre no seu mundo.'}
@@ -187,7 +240,7 @@ export default function LoginScreen({ onAuthSuccess }) {
             <Text style={styles.subtitle}>
               {creatingAccount
                 ? 'Seu próximo sinal começa aqui.'
-                : 'Sua rede. Seu ritmo. Sua frequência.'}
+                : 'Seu espaço, no seu ritmo.'}
             </Text>
 
             <View style={[styles.form, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
@@ -306,7 +359,7 @@ export default function LoginScreen({ onAuthSuccess }) {
             </View>
 
             <Text style={styles.footer}>
-              CONTINUANDO, VOCÊ ACESSA A EXPERIÊNCIA MENCE. M7
+              CONTINUANDO, VOCÊ ACESSA A EXPERIÊNCIA MENCE.
             </Text>
           </Animated.View>
         </ScrollView>
@@ -411,31 +464,57 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   brandMark: {
-    width: 76,
-    height: 76,
-    borderWidth: 1,
-    borderRadius: 27,
+    width: 94,
+    height: 94,
+    borderWidth: 1.5,
+    borderRadius: 47,
     padding: 5,
-    marginBottom: 21,
     ...Platform.select({
-      android: { elevation: 3 },
+      android: { elevation: 8 },
       default: {
         shadowColor: m7Theme.colors.accentRed,
-        shadowOpacity: 0.18,
-        shadowRadius: 16,
+        shadowOpacity: 0.35,
+        shadowRadius: 18,
       },
     }),
   },
+  brandStage: {
+    width: 120,
+    height: 120,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 5,
+  },
+  orbitRing: {
+    position: 'absolute',
+    width: 116,
+    height: 42,
+    borderWidth: 1,
+    borderRadius: 58,
+    borderStyle: 'dashed',
+  },
   brandInner: {
     flex: 1,
-    borderRadius: 22,
+    borderRadius: 42,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandM7: {
+  brandWordmark: {
     fontFamily: m7Theme.fonts.display,
-    fontSize: 22,
-    letterSpacing: 1,
+    fontSize: 13,
+    letterSpacing: 2,
+  },
+  brandCore: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginTop: 6,
+  },
+  slogan: {
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 11,
+    letterSpacing: 0.2,
+    marginTop: 4,
   },
   eyebrow: {
     fontFamily: m7Theme.fonts.bodyBold,

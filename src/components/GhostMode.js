@@ -44,7 +44,7 @@ function GhostMode({ children, style, wallpaperScope }) {
           <View style={[styles.coverGlyph, { borderColor: theme.colors.crimson }]}>
             <Text style={[styles.ghostGlyph, { color: theme.colors.crimson }]}>◌</Text>
           </View>
-          <Text style={styles.coverEyebrow}>M7 · GHOST MODE</Text>
+          <Text style={styles.coverEyebrow}>MENCE · MODO DISCRETO</Text>
           <Text style={styles.coverTitle}>Screen disguised</Text>
           <Text style={styles.coverDescription}>
             Conversations are hidden in this local view. This does not lock or encrypt device data.

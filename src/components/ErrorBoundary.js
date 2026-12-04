@@ -58,7 +58,7 @@ class ErrorBoundary extends React.Component {
       return (
         <View style={styles.screen}>
           <View style={styles.mark}>
-            <Text style={styles.markText}>M7</Text>
+            <Text style={styles.markText}>MENCE</Text>
           </View>
           <Text accessibilityRole="alert" style={styles.title}>
             Algo não correu como esperado
