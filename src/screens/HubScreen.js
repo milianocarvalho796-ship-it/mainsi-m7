@@ -10,7 +10,7 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { ThemedText as Text } from '../components/ThemedText';
-import { GlassBackground } from '../components/Atmosphere';
+import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import MediaSaver from '../components/MediaSaver';
 import ThemeControls from '../components/ThemeControls';
@@ -355,6 +355,7 @@ export default function HubScreen({ navigation }) {
           ) : null}
           <View style={styles.profileFooter}>
             <Text style={styles.profileFooterText}>PROFILE STORED ON THIS DEVICE</Text>
+            <SignalSpectrum theme={theme} bars={[12, 20, 15, 26, 16, 23, 12]} />
             <View style={styles.idMark}>
               <View style={styles.idBarShort} />
               <View style={styles.idBarLong} />

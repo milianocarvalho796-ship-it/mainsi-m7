@@ -54,6 +54,16 @@ function GlassPanel({ children, theme, intensity = 68, style }) {
         style,
       ]}
     >
+      <View
+        pointerEvents="none"
+        style={[
+          styles.glassBackplate,
+          {
+            borderColor: `${theme.colors.highlight}20`,
+            backgroundColor: `${theme.colors.crimson}14`,
+          },
+        ]}
+      />
       <GlassBackground theme={theme} intensity={intensity} />
       {children}
     </View>
@@ -62,7 +72,7 @@ function GlassPanel({ children, theme, intensity = 68, style }) {
 
 function GlassBackground({ theme, intensity = 68 }) {
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" style={styles.glassBackground}>
       <BlurView
         intensity={intensity}
         tint={theme.isLight ? 'light' : 'dark'}
@@ -77,6 +87,48 @@ function GlassBackground({ theme, intensity = 68 }) {
         ]}
         style={StyleSheet.absoluteFill}
       />
+      <LinearGradient
+        colors={[
+          `${theme.colors.highlight}38`,
+          `${theme.colors.highlight}08`,
+          'transparent',
+        ]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.glassTopEdge}
+      />
+      <View
+        style={[
+          styles.glassRim,
+          { borderColor: `${theme.colors.highlight}18` },
+        ]}
+      />
+    </View>
+  );
+}
+
+function SignalSpectrum({ theme, bars = [28, 48, 34, 68, 42, 84, 50, 72, 38, 58] }) {
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={styles.signalSpectrum}
+    >
+      {bars.map((height, index) => (
+        <View
+          key={`${height}-${index}`}
+          style={[
+            styles.signalBar,
+            {
+              height: Math.max(3, height / 4),
+              backgroundColor: index % 3 === 0
+                ? theme.colors.highlight
+                : theme.colors.accentRed,
+              opacity: 0.35 + (height / 160),
+            },
+          ]}
+        />
+      ))}
     </View>
   );
 }
@@ -131,15 +183,52 @@ const styles = StyleSheet.create({
     left: -130,
   },
   glassPanel: {
-    overflow: 'hidden',
+    overflow: 'visible',
     borderWidth: 1,
     borderRadius: 24,
-    backgroundColor: '#FFFFFF09',
+    backgroundColor: 'transparent',
     shadowColor: '#000000',
     shadowOpacity: 0.32,
     shadowRadius: 28,
     shadowOffset: { width: 0, height: 14 },
     elevation: 8,
+  },
+  glassBackplate: {
+    position: 'absolute',
+    top: 5,
+    left: 5,
+    right: 5,
+    bottom: -5,
+    borderWidth: 1,
+    borderRadius: 28,
+  },
+  glassBackground: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 26,
+    overflow: 'hidden',
+  },
+  glassTopEdge: {
+    position: 'absolute',
+    top: 0,
+    left: 18,
+    right: 18,
+    height: 1,
+  },
+  glassRim: {
+    ...StyleSheet.absoluteFillObject,
+    borderWidth: 1,
+    borderRadius: 26,
+  },
+  signalSpectrum: {
+    height: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  signalBar: {
+    width: 3,
+    minHeight: 3,
+    borderRadius: 2,
   },
   gradientButton: {
     width: '100%',
@@ -157,4 +246,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export { GlassBackground, GlassPanel, GradientButton, MenceBackdrop };
+export { GlassBackground, GlassPanel, GradientButton, MenceBackdrop, SignalSpectrum };

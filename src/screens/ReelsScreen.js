@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedText as Text } from '../components/ThemedText';
-import { GlassBackground } from '../components/Atmosphere';
+import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import VideoAvatar from '../components/VideoAvatar';
 import m7Theme from '../theme/m7Theme';
@@ -127,7 +127,14 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
       </View>
 
       <View style={styles.reelTopBar}>
-        <Text style={styles.reelsHeading}>REELS</Text>
+        <View style={styles.reelsBrand}>
+          <Text style={styles.reelsHeading}>REELS</Text>
+          <View style={styles.liveSignalBadge}>
+            <View style={styles.liveSignalDot} />
+            <Text style={styles.liveSignalLabel}>LIVE SIGNAL</Text>
+            <SignalSpectrum theme={theme} bars={[10, 15, 12, 18, 13]} />
+          </View>
+        </View>
         {reel.id === 'reel-01' ? (
           <Pressable
             accessibilityRole="button"
@@ -435,6 +442,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  reelsBrand: {
+    alignItems: 'flex-start',
+    gap: 7,
+  },
+  liveSignalBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#FFFFFF18',
+    backgroundColor: '#05050888',
+  },
+  liveSignalDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: m7Theme.colors.accentRed,
+  },
+  liveSignalLabel: {
+    color: '#E8E6EC',
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 6,
+    letterSpacing: 0.8,
   },
   reelsHeading: {
     color: m7Theme.colors.text,

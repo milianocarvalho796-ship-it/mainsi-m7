@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GlassBackground } from '../components/Atmosphere';
+import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import VideoAvatar from '../components/VideoAvatar';
@@ -164,6 +164,7 @@ export default function ChatsScreen({ navigation }) {
               ? 'GHOST MODE · PRESENCE HIDDEN IN THIS UI'
               : 'PRIVATE CHANNELS · LOCAL OUTBOX AVAILABLE'}
           </Text>
+          <SignalSpectrum theme={theme} bars={[18, 30, 22, 38, 26, 34, 20, 32]} />
         </View>
       </View>
 
@@ -298,6 +299,7 @@ const styles = StyleSheet.create({
     backgroundColor: m7Theme.colors.accentRed,
   },
   securityMessage: {
+    flex: 1,
     color: '#D5B7BC',
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 9,

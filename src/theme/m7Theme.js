@@ -20,7 +20,7 @@ const tokens = {
     textSecondary: '#A1A1AA',
   },
   radii: {
-    card: 22,
+    card: 26,
   },
   spacing: [4, 8, 12, 16, 20, 24, 28, 32],
 };

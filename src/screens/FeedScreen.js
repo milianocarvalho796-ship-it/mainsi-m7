@@ -14,7 +14,12 @@ import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { VideoView, useVideoPlayer } from 'expo-video';
-import { GlassBackground, GlassPanel, GradientButton } from '../components/Atmosphere';
+import {
+  GlassBackground,
+  GlassPanel,
+  GradientButton,
+  SignalSpectrum,
+} from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import { ThemedText as Text } from '../components/ThemedText';
 import VideoAvatar from '../components/VideoAvatar';
@@ -770,9 +775,17 @@ export default function FeedScreen() {
           <>
             <GlassPanel
               theme={theme}
-              intensity={20}
+              intensity={72}
               style={[styles.composer, { borderColor: theme.colors.panelBorder }]}
             >
+              <View style={styles.composerIdentity}>
+                <Avatar initials="ME" size={34} />
+                <View style={styles.composerIdentityCopy}>
+                  <Text style={styles.composerIdentityTitle}>SEU CANAL</Text>
+                  <Text style={styles.composerIdentityStatus}>TRANSMISSÃO PRONTA</Text>
+                </View>
+                <SignalSpectrum theme={theme} bars={[12, 19, 14, 25, 16, 22, 13]} />
+              </View>
               <TextInput
                 accessibilityLabel="Write a feed post"
                 multiline
@@ -990,6 +1003,30 @@ const styles = StyleSheet.create({
     borderRadius: m7Theme.tokens.radii.card,
     padding: m7Theme.tokens.spacing[3],
     gap: m7Theme.tokens.spacing[3],
+  },
+  composerIdentity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#FFFFFF12',
+  },
+  composerIdentityCopy: {
+    flex: 1,
+    gap: 3,
+  },
+  composerIdentityTitle: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 9,
+    letterSpacing: 0.8,
+  },
+  composerIdentityStatus: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 7,
+    letterSpacing: 0.7,
   },
   composerInput: {
     minHeight: 40,

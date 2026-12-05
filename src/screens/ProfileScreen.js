@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText as Text } from '../components/ThemedText';
-import { GlassBackground } from '../components/Atmosphere';
+import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import VideoAvatar from '../components/VideoAvatar';
 import { loadProfileMedia } from '../services/storage/profileMediaStorage';
@@ -172,6 +172,13 @@ export default function ProfileScreen() {
             </View>
           </View>
           <Text style={styles.bio}>A city of signals. A profile of your own.</Text>
+          <View style={styles.profileTelemetry}>
+            <View>
+              <Text style={styles.telemetryLabel}>PROFILE SIGNATURE</Text>
+              <Text style={[styles.telemetryValue, { color: theme.colors.highlight }]}>CHANNEL · PERSONAL</Text>
+            </View>
+            <SignalSpectrum theme={theme} bars={[14, 22, 17, 29, 19, 26, 15, 23]} />
+          </View>
           <View style={styles.stats}>
             <ProfileStat value={displayMetric(followerCount)} label="SEGUIDORES" theme={theme} />
             <ProfileStat value={displayMetric(engagementCount)} label="INTERAÇÕES" theme={theme} />
@@ -405,6 +412,7 @@ const styles = StyleSheet.create({
   profileCard: {
     borderWidth: 1,
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     padding: m7Theme.tokens.spacing[3],
     shadowColor: '#000000',
     shadowOpacity: 0.18,
@@ -611,6 +619,30 @@ const styles = StyleSheet.create({
     fontFamily: m7Theme.fonts.body,
     fontSize: 10,
     marginTop: m7Theme.tokens.spacing[3],
+  },
+  profileTelemetry: {
+    minHeight: 44,
+    marginTop: 12,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#FFFFFF12',
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF05',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  telemetryLabel: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.9,
+  },
+  telemetryValue: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 9,
+    letterSpacing: 0.4,
+    marginTop: 3,
   },
   stats: {
     flexDirection: 'row',
