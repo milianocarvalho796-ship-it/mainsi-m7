@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { MencePressable as Pressable } from './MencePressable';
+import MenceIcon from './MenceIcon';
 import { File } from 'expo-file-system';
 import { ThemedText as Text, ThemedTextInput as TextInput } from './ThemedText';
 import {
@@ -202,7 +203,7 @@ export default function MediaSaver() {
                 onPress={() => setVisible(false)}
                 style={[styles.closeButton, { borderColor: theme.colors.panelBorder }]}
               >
-                <Text style={styles.closeGlyph}>×</Text>
+                <MenceIcon name="close" color={theme.colors.text} size={19} />
               </Pressable>
             </View>
 
@@ -256,7 +257,7 @@ export default function MediaSaver() {
                   busy && styles.disabled,
                 ]}
               >
-                <Text style={[styles.pickGlyph, { color: theme.colors.crimson }]}>＋</Text>
+                <MenceIcon name="add" color={theme.colors.accentRed} size={22} />
                 <View style={styles.pickCopy}>
                   <Text style={styles.pickTitle}>CHOOSE FROM DEVICE</Text>
                   <Text style={styles.pickDescription}>Copy an audio, video, or image file into Mence.</Text>
@@ -502,7 +503,7 @@ const styles = StyleSheet.create({
     lineHeight: 13,
   },
   error: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: m7Theme.fonts.body,
     fontSize: 9,
     lineHeight: 14,

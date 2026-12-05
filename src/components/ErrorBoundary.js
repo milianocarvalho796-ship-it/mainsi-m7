@@ -8,9 +8,9 @@ import {
 } from 'react-native';
 import { MencePressable as Pressable } from './MencePressable';
 
-const BACKGROUND = '#050508';
-const RED = '#C68EF2';
-const HIGHLIGHT = '#F3C9D0';
+const BACKGROUND = '#000000';
+const ACCENT = '#C8AD78';
+const HIGHLIGHT = '#E2D1A5';
 
 class ErrorBoundary extends React.Component {
   state = {
@@ -119,13 +119,13 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: `${RED}88`,
+    borderColor: `${ACCENT}88`,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
   },
   markText: {
-    color: RED,
+    color: ACCENT,
     fontSize: 20,
     fontWeight: '700',
     letterSpacing: 2,
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     minWidth: 190,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: RED,
+    backgroundColor: ACCENT,
     borderRadius: 12,
     paddingHorizontal: 20,
     marginTop: 24,

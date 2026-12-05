@@ -18,6 +18,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { MencePressable as Pressable } from '../components/MencePressable';
+import MenceIcon from '../components/MenceIcon';
 import { ThemedText as Text } from '../components/ThemedText';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 import { themeOptions } from '../theme/m7Theme';
@@ -85,16 +86,19 @@ function PaletteCard({ palette, selected, disabled, onPress, theme }) {
 function HeaderPreview({ styleId, theme }) {
   return (
     <View style={[styles.headerPreview, { backgroundColor: theme.tokens.colors.bg, borderColor: theme.colors.panelBorder }]}>
-      {styleId === 'centered' ? <Text style={styles.previewGlyph}>⌕</Text> : null}
+      {styleId === 'centered' ? <MenceIcon name="search" color={theme.colors.mutedText} size={17} /> : null}
       <View style={styles.previewBrand}>
         <Text style={[styles.previewTitle, { color: theme.colors.text }]}>MENCE</Text>
         <Text style={styles.previewSubtitle}>SEU ESPAÇO, SEU ESTILO</Text>
       </View>
       {styleId === 'search' ? (
         <View style={[styles.searchPreview, { borderColor: theme.colors.panelBorder }]}>
-          <Text style={styles.previewSubtitle}>⌕  Buscar</Text>
+          <View style={styles.searchPreviewContent}>
+            <MenceIcon name="search" color={theme.colors.mutedText} size={14} />
+            <Text style={styles.previewSubtitle}>Buscar</Text>
+          </View>
         </View>
-      ) : <Text style={[styles.previewGlyph, { color: theme.colors.accentRed }]}>◉</Text>}
+      ) : <MenceIcon name="profile" color={theme.colors.accentRed} size={19} />}
       {['gradient', 'glass', 'transparent'].includes(styleId) ? (
         <View style={[styles.previewAccent, { backgroundColor: theme.colors.accentRed }]} />
       ) : null}
@@ -113,14 +117,21 @@ function SideNavPreview({ styleId, theme }) {
         isFloating && styles.floatingRail,
         styleId === 'iconRail' && styles.iconRail,
       ]}>
-        {['⌂', '◈', '▧'].map((icon, index) => (
+        {['home', 'chats', 'profile'].map((icon, index) => (
           <View key={icon} style={[styles.navItem, index === 0 && { backgroundColor: `${theme.colors.accentRed}22` }]}>
-            <Text style={{ color: index === 0 ? theme.colors.accentRed : theme.colors.mutedText }}>{icon}</Text>
+            <MenceIcon
+              name={icon}
+              color={index === 0 ? theme.colors.accentRed : theme.colors.mutedText}
+              size={17}
+            />
             {showingLabels ? <Text style={styles.navLabel}>{['Início', 'Chats', 'Perfil'][index]}</Text> : null}
           </View>
         ))}
         {styleId === 'accordion' || styleId === 'twoLevel' ? (
-          <Text style={[styles.navNested, { color: theme.colors.mutedText }]}>↳ Preferências</Text>
+          <View style={styles.nestedPreview}>
+            <MenceIcon name="forward" color={theme.colors.mutedText} size={13} />
+            <Text style={[styles.navNested, { color: theme.colors.mutedText }]}>Preferências</Text>
+          </View>
         ) : null}
       </View>
       <View style={[styles.navContent, { borderColor: theme.colors.panelBorder }]}>
@@ -192,7 +203,7 @@ export default function CustomizationScreen({ navigation }) {
       : saveStatus === 'saving'
         ? 'SALVANDO'
         : 'SALVO NO DISPOSITIVO';
-  const statusColor = storageError || saveStatus === 'error' ? '#FF8B8B' : theme.colors.accentRed;
+  const statusColor = storageError || saveStatus === 'error' ? '#E2D1A5' : theme.colors.accentRed;
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]}>
@@ -264,9 +275,9 @@ export default function CustomizationScreen({ navigation }) {
           <Text style={styles.sectionTitle}>MICRO-INTERAÇÕES · PRÉVIA</Text>
           <View style={styles.interactionRow}>
             <Pressable accessibilityRole="button" onPress={bounceIcon} style={styles.iconButton}>
-              <Animated.Text style={[styles.pulseIcon, { color: theme.colors.accentRed }, pulseIconStyle]}>
-                ✦
-              </Animated.Text>
+              <Animated.View style={pulseIconStyle}>
+                <MenceIcon name="award" color={theme.colors.accentRed} size={25} />
+              </Animated.View>
             </Pressable>
             <View style={styles.interactionCopy}>
               <Text style={styles.interactionTitle}>Ícone com pulso e quique</Text>
@@ -322,7 +333,7 @@ export default function CustomizationScreen({ navigation }) {
               ]}
             >
               {interactionState === 'loading' ? (
-                <ActivityIndicator color="#FF9A9A" />
+                <ActivityIndicator color="#E2D1A5" />
               ) : (
                 <Text style={styles.errorButtonText}>{interactionState === 'error' ? '↻ TENTAR DE NOVO' : 'TESTAR ERRO'}</Text>
               )}
@@ -392,6 +403,7 @@ const styles = StyleSheet.create({
   previewBrand: { flex: 1, alignItems: 'flex-start' },
   previewTitle: { fontFamily: 'SpaceGrotesk_700Bold', fontSize: 11 },
   previewSubtitle: { color: '#8B8B96', fontFamily: 'SpaceGrotesk_400Regular', fontSize: 7 },
+  searchPreviewContent: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   previewGlyph: { color: '#B9B7C1', fontSize: 17, paddingHorizontal: 6 },
   previewAccent: { position: 'absolute', height: 2, left: 0, right: 0, bottom: 0 },
   searchPreview: { borderWidth: 1, borderRadius: 7, paddingHorizontal: 8, paddingVertical: 6 },
@@ -410,13 +422,13 @@ const styles = StyleSheet.create({
   navItem: { minHeight: 21, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 5, borderRadius: 5 },
   navLabel: { color: '#D5D2DC', fontFamily: 'SpaceGrotesk_400Regular', fontSize: 7 },
   navNested: { fontFamily: 'SpaceGrotesk_400Regular', fontSize: 7, paddingLeft: 8 },
+  nestedPreview: { flexDirection: 'row', alignItems: 'center', marginLeft: 8, marginTop: 4 },
   navContent: { flex: 1, borderWidth: 1, borderRadius: 7, padding: 8, justifyContent: 'center' },
   navContentTitle: { fontFamily: 'SpaceGrotesk_700Bold', fontSize: 8 },
   overlayShade: { ...StyleSheet.absoluteFillObject, backgroundColor: '#00000033' },
   previewNote: { color: '#8B8B96', fontFamily: 'SpaceGrotesk_400Regular', fontSize: 8, lineHeight: 12 },
   interactionRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   iconButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
-  pulseIcon: { fontSize: 25 },
   interactionCopy: { flex: 1 },
   interactionTitle: { color: '#E9E7ED', fontFamily: 'SpaceGrotesk_500Medium', fontSize: 9 },
   switchRow: { minHeight: 40, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -427,9 +439,9 @@ const styles = StyleSheet.create({
   demoButton: { flex: 1, minHeight: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
   demoButtonText: { fontFamily: 'SpaceGrotesk_700Bold', fontSize: 8 },
-  errorButton: { borderWidth: 1, borderColor: '#FF8B8B' },
-  errorButtonText: { color: '#FF9A9A', fontFamily: 'SpaceGrotesk_700Bold', fontSize: 8 },
-  errorMessage: { color: '#FF8B8B', fontFamily: 'SpaceGrotesk_400Regular', fontSize: 9 },
+  errorButton: { borderWidth: 1, borderColor: '#E2D1A5' },
+  errorButtonText: { color: '#E2D1A5', fontFamily: 'SpaceGrotesk_700Bold', fontSize: 8 },
+  errorMessage: { color: '#E2D1A5', fontFamily: 'SpaceGrotesk_400Regular', fontSize: 9 },
   successMessage: { fontFamily: 'SpaceGrotesk_500Medium', fontSize: 9 },
   disabled: { opacity: 0.5 },
 });

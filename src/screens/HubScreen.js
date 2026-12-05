@@ -11,6 +11,7 @@ import {
 } from 'expo-audio';
 import { ThemedText as Text } from '../components/ThemedText';
 import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
+import MenceIcon from '../components/MenceIcon';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import MediaSaver from '../components/MediaSaver';
 import { BreathingAvatar } from '../components/VideoAvatar';
@@ -33,9 +34,9 @@ const stats = [
 ];
 
 const shortcuts = [
-  { label: 'CHATS', hint: 'Private messages', route: 'Chats', glyph: '◈', color: m7Theme.colors.accentRed },
-  { label: 'FEED', hint: 'Signal stream', route: 'Feed', glyph: '⌁', color: m7Theme.colors.highlight },
-  { label: 'REELS', hint: 'Vertical media', route: 'Reels', glyph: '▷', color: m7Theme.colors.crimson },
+  { label: 'CHATS', hint: 'Private messages', route: 'Chats', glyph: 'chats', color: m7Theme.colors.accentRed },
+  { label: 'FEED', hint: 'Signal stream', route: 'Feed', glyph: 'feed', color: m7Theme.colors.highlight },
+  { label: 'REELS', hint: 'Vertical media', route: 'Reels', glyph: 'reels', color: m7Theme.colors.crimson },
 ];
 
 const badges = [
@@ -44,7 +45,7 @@ const badges = [
     name: 'Lendário',
     title: 'ELITE RANK',
     detail: 'Um símbolo para quem cria novos caminhos.',
-    glyph: '✦',
+    glyph: 'award',
     color: m7Theme.colors.highlight,
   },
   {
@@ -52,7 +53,7 @@ const badges = [
     name: 'Signal Keeper',
     title: 'COMMUNITY',
     detail: 'Keeps the city connected, one signal at a time.',
-    glyph: '⌁',
+    glyph: 'radio',
     color: m7Theme.colors.accentRed,
   },
   {
@@ -60,7 +61,7 @@ const badges = [
     name: 'Neon Architect',
     title: 'CREATOR',
     detail: 'Builds new paths through the neon district.',
-    glyph: '◈',
+    glyph: 'blocks',
     color: m7Theme.colors.crimson,
   },
   {
@@ -68,7 +69,7 @@ const badges = [
     name: 'First Wave',
     title: 'FOUNDING MEMBER',
     detail: 'Um dos primeiros perfis da comunidade.',
-    glyph: '⚡',
+    glyph: 'zap',
     color: m7Theme.colors.accentRed,
   },
 ];
@@ -107,9 +108,11 @@ function QuickAction({ icon, label, onPress, active, theme }) {
       ]}
     >
       <GlassBackground theme={theme} intensity={62} />
-      <Text style={[styles.quickActionIcon, { color: active ? theme.colors.highlight : theme.colors.accentRed }]}>
-        {icon}
-      </Text>
+      <MenceIcon
+        name={icon}
+        color={active ? theme.colors.highlight : theme.colors.accentRed}
+        size={18}
+      />
       <Text style={styles.quickActionLabel}>{label}</Text>
     </Pressable>
   );
@@ -288,7 +291,7 @@ export default function HubScreen({ navigation }) {
           <GlassBackground theme={theme} intensity={82} />
           <View style={styles.operationsCopy}>
             <Text style={styles.operationsLabel}>ATIVIDADE DA CONTA</Text>
-            <Text style={[styles.operationsStatus, { color: queueMonitor.status === 'error' ? '#FF8B8B' : theme.colors.success }]}>
+            <Text style={[styles.operationsStatus, { color: queueMonitor.status === 'error' ? '#E2D1A5' : theme.colors.success }]}>
               {queueMonitor.status === 'error' ? 'ARMAZENAMENTO · ATENÇÃO' : 'PERFIL ATIVO · MENSAGENS LOCAIS'}
             </Text>
           </View>
@@ -335,20 +338,20 @@ export default function HubScreen({ navigation }) {
           </View>
           <View style={styles.quickActions}>
             <QuickAction
-              icon="◎"
+              icon="camera"
               label="CAMERA"
               onPress={() => avatarRef.current?.takePhoto()}
               theme={theme}
             />
             <QuickAction
-              icon={recorderState.isRecording ? '■' : '♫'}
+              icon={recorderState.isRecording ? 'stop' : 'music'}
               label={recorderState.isRecording ? 'STOP' : 'MIC'}
               active={recorderState.isRecording}
               onPress={handleMicrophoneShortcut}
               theme={theme}
             />
             <QuickAction
-              icon="▧"
+              icon="image"
               label="MEDIA"
               onPress={() => avatarRef.current?.openPicker()}
               theme={theme}
@@ -406,15 +409,13 @@ export default function HubScreen({ navigation }) {
             >
               <GlassBackground theme={theme} intensity={62} />
               <View style={[styles.shortcutGlyphBox, { borderColor: `${shortcut.color}66` }]}>
-                <Text style={[styles.shortcutGlyph, { color: shortcut.color }]}>
-                  {shortcut.glyph}
-                </Text>
+                <MenceIcon name={shortcut.glyph} color={shortcut.color} size={20} />
               </View>
               <View style={styles.shortcutText}>
                 <Text style={styles.shortcutLabel}>{shortcut.label}</Text>
                 <Text style={styles.shortcutHint}>{shortcut.hint}</Text>
               </View>
-              <Text style={styles.shortcutArrow}>›</Text>
+              <MenceIcon name="forward" color={theme.colors.mutedText} size={16} />
             </Pressable>
           ))}
         </View>
@@ -453,11 +454,11 @@ export default function HubScreen({ navigation }) {
                 ]}
               >
                 <GlassBackground theme={theme} intensity={62} />
-                <Text style={[styles.badgeGlyph, { color: badge.color }]}>{badge.glyph}</Text>
+                <MenceIcon name={badge.glyph} color={badge.color} size={24} />
                 <Text style={styles.badgeRank}>{badge.title}</Text>
                 <View style={styles.badgeNameRow}>
                   <Text style={styles.badgeName}>{badge.name}</Text>
-                  <Text style={[styles.badgeVerified, { color: theme.colors.accentRed }]}>✓</Text>
+                  <MenceIcon name="check" color={theme.colors.accentRed} size={13} />
                 </View>
                 <Text style={styles.badgeTapHint}>{selected ? 'SELECTED' : 'VIEW TROPHY'}</Text>
               </Pressable>
@@ -485,13 +486,13 @@ export default function HubScreen({ navigation }) {
         >
           <GlassBackground theme={theme} intensity={62} />
           <View style={[styles.shortcutGlyphBox, { borderColor: `${theme.colors.accentRed}66` }]}>
-            <Text style={[styles.shortcutGlyph, { color: theme.colors.accentRed }]}>✦</Text>
+            <MenceIcon name="award" color={theme.colors.accentRed} size={20} />
           </View>
           <View style={styles.shortcutText}>
             <Text style={styles.shortcutLabel}>ESTÚDIO DE APARÊNCIA</Text>
             <Text style={styles.shortcutHint}>Tema, navegação e identidade visual</Text>
           </View>
-          <Text style={styles.shortcutArrow}>›</Text>
+          <MenceIcon name="forward" color={theme.colors.mutedText} size={16} />
         </Pressable>
         <SectionHeading title="MÍDIA GUARDADA" trailing="NO DISPOSITIVO" />
         <MediaSaver />
@@ -501,7 +502,7 @@ export default function HubScreen({ navigation }) {
           <GlassBackground theme={theme} intensity={68} />
           <View style={styles.queueTopRow}>
             <View style={styles.queueIcon}>
-              <Text style={styles.queueIconText}>⇄</Text>
+              <MenceIcon name="sync" color={theme.colors.accentRed} size={20} />
             </View>
             <View style={styles.queueIdentity}>
               <Text style={styles.queueTitle}>MESSAGE OUTBOX</Text>
@@ -577,7 +578,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 7,
     borderWidth: 1,
-    borderColor: '#3A1018',
+    borderColor: '#3D382F',
     borderRadius: 16,
   },
   coreDot: {
@@ -630,7 +631,7 @@ const styles = StyleSheet.create({
   profileCard: {
     borderRadius: m7Theme.tokens.radii.card,
     borderWidth: 1,
-    borderColor: '#4A1A22',
+    borderColor: '#3D382F',
     padding: m7Theme.tokens.spacing[3],
     backgroundColor: m7Theme.tokens.colors.surface,
     overflow: 'hidden',
@@ -737,7 +738,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   profileMediaError: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: m7Theme.fonts.body,
     fontSize: 9,
     lineHeight: 14,
@@ -990,7 +991,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#12121A',
     borderWidth: 1,
-    borderColor: '#4A1A22',
+    borderColor: '#3D382F',
   },
   queueIconText: {
     color: m7Theme.colors.accentRed,
@@ -1045,7 +1046,7 @@ const styles = StyleSheet.create({
     backgroundColor: m7Theme.colors.accentRed,
   },
   queueStatusError: {
-    backgroundColor: '#FF6262',
+    backgroundColor: '#C8AD78',
   },
   queueDetailText: {
     flex: 1,

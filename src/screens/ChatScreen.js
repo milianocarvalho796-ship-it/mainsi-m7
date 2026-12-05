@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { GlassBackground } from '../components/Atmosphere';
+import MenceIcon from '../components/MenceIcon';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientButton } from '../components/Atmosphere';
@@ -95,9 +96,11 @@ function AudioAttachment({ uri, theme }) {
       }}
       style={[styles.audioAttachment, { borderColor: `${theme.colors.accentRed}55` }]}
     >
-      <Text style={[styles.audioGlyph, { color: theme.colors.accentRed }]}>
-        {status.playing ? 'Ⅱ' : '▶'}
-      </Text>
+      <MenceIcon
+        name={status.playing ? 'pause' : 'play'}
+        color={theme.colors.accentRed}
+        size={16}
+      />
       <Text style={styles.audioLabel}>AUDIO MESSAGE</Text>
     </Pressable>
   );
@@ -130,9 +133,9 @@ function ChatMessage({ message, currentUserId, theme, onOpenAttachment }) {
             onPress={() => onOpenAttachment(message.attachment.url)}
             style={styles.fileAttachment}
           >
-            <Text style={[styles.fileGlyph, { color: theme.colors.accentRed }]}>TXT</Text>
+            <MenceIcon name="file" color={theme.colors.accentRed} size={19} />
             <Text numberOfLines={1} style={styles.fileName}>{message.attachment.name}</Text>
-            <Text style={styles.fileOpen}>↗</Text>
+            <MenceIcon name="external" color={theme.colors.mutedText} size={16} />
           </Pressable>
         ) : null}
         {message.text ? (
@@ -538,7 +541,7 @@ export default function ChatScreen({ navigation, route }) {
           getHeaderPresentation(theme.preferences.headerStyle, theme.colors),
         ]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Back to chats" onPress={() => navigation?.goBack()} style={styles.backButton}>
-            <Text style={[styles.backGlyph, { color: theme.colors.accentRed }]}>‹</Text>
+            <MenceIcon name="back" color={theme.colors.accentRed} size={22} />
           </Pressable>
           <BreathingAvatar initials={conversation.initials || 'ME'} size={39} wallpaperScope="chatDetail" />
           <View style={styles.headerCopy}>
@@ -596,15 +599,17 @@ export default function ChatScreen({ navigation, route }) {
           <GlassBackground theme={theme} intensity={66} />
           <View style={styles.attachmentActions}>
             <Pressable accessibilityRole="button" accessibilityLabel="Send photo" disabled={sending} onPress={selectPhoto} style={styles.attachmentButton}>
-              <Text style={[styles.attachmentGlyph, { color: theme.colors.crimson }]}>▧</Text>
+              <MenceIcon name="image" color={theme.colors.accentRed} size={19} />
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Record or send audio" disabled={sending} onPress={toggleAudioRecording} style={styles.attachmentButton}>
-              <Text style={[styles.attachmentGlyph, { color: recorderState.isRecording ? theme.colors.highlight : theme.colors.accentRed }]}>
-                {recorderState.isRecording ? '■' : '♫'}
-              </Text>
+              <MenceIcon
+                name={recorderState.isRecording ? 'stop' : 'mic'}
+                color={recorderState.isRecording ? theme.colors.highlight : theme.colors.accentRed}
+                size={18}
+              />
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Send TXT file" disabled={sending} onPress={selectTextFile} style={styles.attachmentButton}>
-              <Text style={[styles.txtGlyph, { color: theme.colors.highlight }]}>TXT</Text>
+              <MenceIcon name="file" color={theme.colors.highlight} size={18} />
             </Pressable>
           </View>
           <TextInput
@@ -630,7 +635,9 @@ export default function ChatScreen({ navigation, route }) {
             style={styles.sendButton}
             contentStyle={styles.sendButtonGradient}
           >
-            {sending ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.sendGlyph}>↑</Text>}
+            {sending
+              ? <ActivityIndicator size="small" color="#000000" />
+              : <MenceIcon name="send" color="#000000" size={18} />}
           </GradientButton>
         </View>
       </KeyboardAvoidingView>
@@ -796,7 +803,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   error: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: m7Theme.fonts.body,
     fontSize: 9,
     lineHeight: 14,

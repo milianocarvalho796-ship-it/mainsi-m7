@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -11,6 +12,7 @@ import { MencePressable as Pressable } from '../components/MencePressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientButton } from '../components/Atmosphere';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
+import MenceIcon from '../components/MenceIcon';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
 import ThemeControls from '../components/ThemeControls';
 import { BreathingAvatar } from '../components/VideoAvatar';
@@ -225,7 +227,7 @@ export default function ChatDetailScreen({ navigation, route }) {
             onPress={() => navigation.goBack()}
             style={styles.backButton}
           >
-            <Text style={styles.backGlyph}>‹</Text>
+            <MenceIcon name="back" color={theme.colors.accentRed} size={22} />
           </Pressable>
           <BreathingAvatar
             accessibilityLabel={`${conversation.name} looping avatar`}
@@ -260,7 +262,7 @@ export default function ChatDetailScreen({ navigation, route }) {
             <Text style={styles.themeToggleText}>Aa</Text>
           </Pressable>
           <View style={styles.lockBadge}>
-            <Text style={styles.lockGlyph}>⌑</Text>
+            <MenceIcon name="lock" color={theme.colors.accentRed} size={14} />
           </View>
         </View>
 
@@ -338,7 +340,9 @@ export default function ChatDetailScreen({ navigation, route }) {
                 style={styles.sendButton}
                 contentStyle={styles.sendButtonGradient}
               >
-                <Text style={styles.sendGlyph}>{sending ? '…' : '↑'}</Text>
+                {sending
+                  ? <ActivityIndicator size="small" color="#000000" />
+                  : <MenceIcon name="send" color="#000000" size={18} />}
               </GradientButton>
             </View>
             <Text style={styles.composerHint}>SAVED TO THIS DEVICE · SYNC SERVICE NOT CONNECTED</Text>
@@ -401,7 +405,7 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#4A1A22',
+    borderColor: '#3D382F',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -441,7 +445,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   encryptionText: {
-    color: '#F3C9D0',
+    color: '#E2D1A5',
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 8,
     letterSpacing: 0.5,
@@ -529,7 +533,7 @@ const styles = StyleSheet.create({
     color: '#655A24',
   },
   errorMessage: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 11,
     paddingHorizontal: 16,

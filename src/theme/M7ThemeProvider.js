@@ -74,22 +74,6 @@ function M7ThemeProvider({ children }) {
       if (Object.prototype.hasOwnProperty.call(changes, 'bubbleColor')) {
         preferenceChanges.customBubbleColor = null;
       }
-      if (changes.neonIntensity === 'elegant') {
-        preferenceChanges.wallpaper = 'oled';
-        preferenceChanges.screenWallpapers = { ...defaultThemePreferences.screenWallpapers };
-      } else if (
-        changes.wallpaper &&
-        changes.wallpaper !== 'oled' &&
-        preferenceRef.current.neonIntensity === 'elegant'
-      ) {
-        preferenceChanges.neonIntensity = 'balanced';
-      } else if (
-        changes.screenWallpapers &&
-        preferenceRef.current.neonIntensity === 'elegant' &&
-        Object.values(changes.screenWallpapers).some(wallpaper => wallpaper !== 'global')
-      ) {
-        preferenceChanges.neonIntensity = 'balanced';
-      }
 
       const updatedPreferences = normalizeThemePreferences(preferenceChanges);
       preferenceRef.current = updatedPreferences;

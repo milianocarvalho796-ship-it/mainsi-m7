@@ -15,6 +15,23 @@ const Tab = createBottomTabNavigator();
 const ChatsStack = createNativeStackNavigator();
 const HubStack = createNativeStackNavigator();
 
+function tabSceneStyleInterpolator({ current }) {
+  return {
+    sceneStyle: {
+      opacity: current.progress.interpolate({
+        inputRange: [-1, 0, 1],
+        outputRange: [0, 1, 0],
+      }),
+      transform: [{
+        scale: current.progress.interpolate({
+          inputRange: [-1, 0, 1],
+          outputRange: [0.985, 1, 0.985],
+        }),
+      }],
+    },
+  };
+}
+
 function ChatsStackNavigator() {
   return (
     <ChatsStack.Navigator
@@ -52,19 +69,24 @@ export default function BottomTabNavigator() {
       screenOptions={({ route }) => ({
         headerShown: false,
         animation: 'fade',
+        sceneStyleInterpolator: tabSceneStyleInterpolator,
+        transitionSpec: {
+          animation: 'timing',
+          config: { duration: 220 },
+        },
         sceneStyle: { backgroundColor: 'transparent' },
       })}
     >
-      <Tab.Screen name="Chats" component={ChatsStackNavigator} options={{ tabBarLabel: 'Frequência' }} />
-      <Tab.Screen name="Feed" component={FeedScreen} options={{ tabBarLabel: 'Sinal' }} />
-      <Tab.Screen name="Reels" component={ReelsScreen} options={{ tabBarLabel: 'Pulso' }} />
-      <Tab.Screen name="HubM7" component={HubStackNavigator} options={{ tabBarLabel: 'Núcleo' }} />
+      <Tab.Screen name="Chats" component={ChatsStackNavigator} options={{ tabBarLabel: 'Chats' }} />
+      <Tab.Screen name="Feed" component={FeedScreen} options={{ tabBarLabel: 'Feed' }} />
+      <Tab.Screen name="Reels" component={ReelsScreen} options={{ tabBarLabel: 'Reels' }} />
+      <Tab.Screen name="HubM7" component={HubStackNavigator} options={{ tabBarLabel: 'Hub' }} />
       <Tab.Screen
         name="Downloads"
         component={DownloadScreen}
         options={{ tabBarButton: () => null, tabBarStyle: { display: 'none' } }}
       />
-      <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: 'Identidade' }} />
+      <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: 'Perfil' }} />
     </Tab.Navigator>
   );
 }

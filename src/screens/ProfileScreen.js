@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText as Text } from '../components/ThemedText';
 import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
+import MenceIcon from '../components/MenceIcon';
 import { BreathingAvatar } from '../components/VideoAvatar';
 import { loadProfileMedia } from '../services/storage/profileMediaStorage';
 import { getProfileProgression } from '../services/profileProgression';
@@ -14,18 +15,18 @@ import { useM7Theme } from '../theme/M7ThemeProvider';
 import { getFriendlyErrorMessage } from '../utils/errorMessages';
 
 const profilePosts = [
-  { id: 'grid-01', title: 'NIGHT STUDY', color: '#191014' },
-  { id: 'grid-02', title: 'SIGNAL 07', color: '#1B1015' },
-  { id: 'grid-03', title: 'ARQUIVO', color: '#181113' },
-  { id: 'grid-04', title: 'AFTER HOURS', color: '#151013' },
-  { id: 'grid-05', title: 'CITY LIGHTS', color: '#171014' },
-  { id: 'grid-06', title: 'DARK MODE', color: '#111116' },
+  { id: 'grid-01', title: 'NIGHT STUDY', color: '#202227' },
+  { id: 'grid-02', title: 'SIGNAL 07', color: '#1B1D22' },
+  { id: 'grid-03', title: 'ARQUIVO', color: '#24262B' },
+  { id: 'grid-04', title: 'AFTER HOURS', color: '#191B20' },
+  { id: 'grid-05', title: 'CITY LIGHTS', color: '#22242A' },
+  { id: 'grid-06', title: 'DARK MODE', color: '#17191E' },
 ];
 
 const highlights = [
-  { id: 'city', title: 'CITY', glyph: '◈' },
-  { id: 'music', title: 'MUSIC', glyph: '♫' },
-  { id: 'archive', title: 'ARCHIVE', glyph: '⌁' },
+  { id: 'city', title: 'CITY', glyph: 'map' },
+  { id: 'music', title: 'MUSIC', glyph: 'music' },
+  { id: 'archive', title: 'ARCHIVE', glyph: 'archive' },
 ];
 
 const legalContent = {
@@ -54,7 +55,7 @@ function VerificationBadge({ badge, theme }) {
       accessibilityLabel={`${badge.name}, ${founder ? 'permanente' : 'meta ativa'}`}
       style={[styles.verificationBadge, { borderColor: `${color}99`, backgroundColor: `${color}14` }]}
     >
-      <Text style={[styles.verificationGlyph, { color }]}>◉</Text>
+      <MenceIcon name="badge" color={color} size={15} />
       <View style={styles.verificationCopy}>
         <Text style={[styles.verificationName, { color }]}>{badge.name}</Text>
         <Text style={[styles.verificationMeta, { color: theme.colors.mutedText }]}>
@@ -223,7 +224,7 @@ export default function ProfileScreen() {
                 </View>
               ) : null}
               <Text style={[styles.rank, { color: currentRank?.color || theme.colors.highlight }]}>
-                ✦ {currentRank?.name.toUpperCase() || 'INCOMUM'} · LEVEL {String(progression.level).padStart(2, '0')}
+                {currentRank?.name.toUpperCase() || 'INCOMUM'} · LEVEL {String(progression.level).padStart(2, '0')}
               </Text>
             </View>
           </View>
@@ -281,7 +282,7 @@ export default function ProfileScreen() {
             >
               <View style={[styles.highlightRing, { borderColor: theme.colors.crimson }]}>
                 <View style={[styles.highlightInner, { backgroundColor: theme.colors.surface }]}>
-                  <Text style={[styles.highlightGlyph, { color: theme.colors.accentRed }]}>{highlight.glyph}</Text>
+                  <MenceIcon name={highlight.glyph} color={theme.colors.accentRed} size={19} />
                 </View>
               </View>
               <Text style={styles.highlightTitle}>{highlight.title}</Text>
@@ -299,7 +300,7 @@ export default function ProfileScreen() {
               key={post.id}
               accessibilityRole="button"
               accessibilityLabel={`Post: ${post.title}`}
-              onPress={() => setActiveHighlight({ title: post.title, glyph: '◈' })}
+              onPress={() => setActiveHighlight({ title: post.title, glyph: 'blocks' })}
               style={[styles.gridTile, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}
             >
               <GlassBackground theme={theme} intensity={60} />
@@ -318,12 +319,12 @@ export default function ProfileScreen() {
           <GlassBackground theme={theme} intensity={68} />
           <Pressable accessibilityRole="link" onPress={() => setLegalPage('terms')} style={styles.linkRow}>
             <Text style={styles.linkText}>Termos de uso</Text>
-            <Text style={styles.linkArrow}>›</Text>
+            <MenceIcon name="forward" color={theme.colors.mutedText} size={17} />
           </Pressable>
           <View style={[styles.linkDivider, { backgroundColor: theme.colors.panelBorder }]} />
           <Pressable accessibilityRole="link" onPress={() => setLegalPage('privacy')} style={styles.linkRow}>
             <Text style={styles.linkText}>Política de Privacidade</Text>
-            <Text style={styles.linkArrow}>›</Text>
+            <MenceIcon name="forward" color={theme.colors.mutedText} size={17} />
           </Pressable>
         </View>
       </ScrollView>
@@ -818,7 +819,7 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
   },
   error: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: m7Theme.fonts.body,
     fontSize: 8,
   },

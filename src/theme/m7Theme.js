@@ -1,50 +1,50 @@
 const colors = {
-  background: '#0A0B0F',
-  surface: '#15171E',
-  accentRed: '#FF3B5C',
-  crimson: '#8E243B',
-  highlight: '#FF8093',
-  rareGold: '#D6AD55',
-  electricGreen: '#4BD6A0',
-  cyberYellow: '#FFC15A',
-  deepNeonPurple: '#8E243B',
-  success: '#4BD6A0',
-  warning: '#FFC15A',
-  text: '#FFFFFF',
-  mutedText: '#A6A3B2',
+  background: '#000000',
+  surface: '#17191E',
+  accentRed: '#C8AD78',
+  crimson: '#8D7955',
+  highlight: '#E2D1A5',
+  rareGold: '#C8AD78',
+  electricGreen: '#C8AD78',
+  cyberYellow: '#E2D1A5',
+  deepNeonPurple: '#8D7955',
+  success: '#C8AD78',
+  warning: '#C8AD78',
+  text: '#F3F1EB',
+  mutedText: '#A2A19C',
 };
 
 const tokens = {
   colors: {
-    bg: '#0A0B0F',
-    surface: '#15171ECC',
-    textPrimary: '#F4F4F6',
-    textSecondary: '#A1A1AA',
+    bg: '#000000',
+    surface: '#17191E',
+    textPrimary: '#F3F1EB',
+    textSecondary: '#A2A19C',
   },
   radii: {
-    card: 26,
+    card: 18,
   },
   spacing: [4, 8, 12, 16, 20, 24, 28, 32],
 };
 
 const themeOptions = {
   palettes: [
-    { id: 'rubroNegro', label: 'Rubro-Negro', background: '#0A0B0F', surface: '#15171E', primary: '#FF3B5C', secondary: '#8E243B', accent: '#FF8093' },
-    { id: 'alviverde', label: 'Alviverde', background: '#09120E', surface: '#14231A', primary: '#62B87A', secondary: '#34744A', accent: '#B8E5C3' },
-    { id: 'alvinegro', label: 'Alvinegro', background: '#0D1118', surface: '#1A202B', primary: '#AEB9C8', secondary: '#536071', accent: '#E1E7EF' },
-    { id: 'celeste', label: 'Celeste', background: '#08131D', surface: '#112333', primary: '#57B9E8', secondary: '#36789E', accent: '#B4E6FA' },
-    { id: 'tricolor', label: 'Tricolor', background: '#10101A', surface: '#1D1C2A', primary: '#DF6378', secondary: '#596BA0', accent: '#C6D4F5' },
-    { id: 'burntCopper', label: 'Burnt Copper', background: '#100B0A', surface: '#211512', primary: '#D8794E', secondary: '#8E4B37', accent: '#F3B183' },
-    { id: 'amethyst', label: 'Amethyst', background: '#0D0914', surface: '#1A1224', primary: '#B38AE8', secondary: '#70519C', accent: '#E4C4FF' },
-    { id: 'champagneGold', label: 'Champagne Gold', background: '#100E0A', surface: '#201B12', primary: '#D6B66C', secondary: '#8C7447', accent: '#F5E0A4' },
-    { id: 'dustyRose', label: 'Dusty Rose', background: '#120B0E', surface: '#23151A', primary: '#D8899D', secondary: '#895363', accent: '#F2BEC9' },
-    { id: 'sharingan', label: 'Scarlet', background: '#0A0B0F', surface: '#15171E', primary: '#FF3B5C', secondary: '#8E243B', accent: '#FF8093' },
-    { id: 'tealOcean', label: 'Teal Ocean', background: '#071011', surface: '#102021', primary: '#45C6B3', secondary: '#286E6B', accent: '#9AE9D9' },
-    { id: 'royalSapphire', label: 'Royal Sapphire', background: '#080C15', surface: '#111A2A', primary: '#6E9FF2', secondary: '#3F5D99', accent: '#B8D3FF' },
-    { id: 'abacate', label: 'Abacate', background: '#0B1009', surface: '#172016', primary: '#8EBB54', secondary: '#526F3D', accent: '#C6E58C' },
-    { id: 'manga', label: 'Manga', background: '#120B08', surface: '#24170F', primary: '#F09A35', secondary: '#985426', accent: '#FFD18A' },
-    { id: 'rosas', label: 'Rosas', background: '#120A11', surface: '#241322', primary: '#E27CBC', secondary: '#8D4E7A', accent: '#F4B6DC' },
-    { id: 'hibisco', label: 'Hibisco', background: '#12090D', surface: '#25121A', primary: '#F05D83', secondary: '#963A5A', accent: '#FFA4B8' },
+    { id: 'rubroNegro', label: 'Champagne', background: '#000000', surface: '#17191E', primary: '#C8AD78', secondary: '#8D7955', accent: '#E2D1A5' },
+    { id: 'alviverde', label: 'Oliva', background: '#000000', surface: '#17191E', primary: '#A99B72', secondary: '#756B51', accent: '#D5C9A6' },
+    { id: 'alvinegro', label: 'Prata', background: '#000000', surface: '#17191E', primary: '#B6B8BA', secondary: '#777B80', accent: '#E1E2E3' },
+    { id: 'celeste', label: 'Aco', background: '#000000', surface: '#17191E', primary: '#AAB3BD', secondary: '#68727D', accent: '#D6DCE2' },
+    { id: 'tricolor', label: 'Pewter', background: '#000000', surface: '#17191E', primary: '#B8AD98', secondary: '#776F62', accent: '#DED5C5' },
+    { id: 'burntCopper', label: 'Bronze', background: '#000000', surface: '#17191E', primary: '#B99469', secondary: '#795E43', accent: '#DCC29E' },
+    { id: 'amethyst', label: 'Fumaca', background: '#000000', surface: '#17191E', primary: '#AFA9A1', secondary: '#716C65', accent: '#D7D2CA' },
+    { id: 'champagneGold', label: 'Champagne Gold', background: '#000000', surface: '#17191E', primary: '#C8AD78', secondary: '#8D7955', accent: '#E2D1A5' },
+    { id: 'dustyRose', label: 'Areia', background: '#000000', surface: '#17191E', primary: '#B9A990', secondary: '#796D5B', accent: '#DDD0B6' },
+    { id: 'sharingan', label: 'Grafite', background: '#000000', surface: '#17191E', primary: '#AEB1B6', secondary: '#727780', accent: '#D9DCE0' },
+    { id: 'tealOcean', label: 'Pewter', background: '#000000', surface: '#17191E', primary: '#AEB9B5', secondary: '#6E7975', accent: '#D4DDD9' },
+    { id: 'royalSapphire', label: 'Prata fria', background: '#000000', surface: '#17191E', primary: '#ABB4C4', secondary: '#6F7888', accent: '#D7DDE8' },
+    { id: 'abacate', label: 'Bronze claro', background: '#000000', surface: '#17191E', primary: '#B5AD8E', secondary: '#756E56', accent: '#DCD4B7' },
+    { id: 'manga', label: 'Ouro fosco', background: '#000000', surface: '#17191E', primary: '#C2A36C', secondary: '#806A47', accent: '#E0C89B' },
+    { id: 'rosas', label: 'Linho', background: '#000000', surface: '#17191E', primary: '#B7AFA5', secondary: '#777169', accent: '#D9D3CA' },
+    { id: 'hibisco', label: 'Palladium', background: '#000000', surface: '#17191E', primary: '#B7B7B4', secondary: '#777875', accent: '#DEDEDA' },
   ],
   headerStyles: [
     { id: 'classic', label: 'Classic' },
@@ -74,16 +74,16 @@ const themeOptions = {
     { id: 'floating', label: 'Floating' },
   ],
   bubbleColors: [
-    { id: 'paletteAccent', label: 'Palette accent', color: colors.accentRed, textColor: '#FFFFFF' },
-    { id: 'cyberYellow', label: 'Cherry highlight', color: colors.highlight, textColor: '#17140A' },
-    { id: 'electricGreen', label: 'Scarlet', color: colors.accentRed, textColor: '#FFFFFF' },
-    { id: 'deepNeonPurple', label: 'Crimson', color: colors.crimson, textColor: '#FFFFFF' },
+    { id: 'paletteAccent', label: 'Champagne', color: colors.accentRed, textColor: '#000000' },
+    { id: 'cyberYellow', label: 'Ouro claro', color: colors.highlight, textColor: '#000000' },
+    { id: 'electricGreen', label: 'Prata', color: '#B6B8BA', textColor: '#000000' },
+    { id: 'deepNeonPurple', label: 'Chumbo', color: '#41454C', textColor: '#FFFFFF' },
   ],
   wallpapers: [
-    { id: 'oled', label: 'OLED · Midnight', background: '#0A0B0F', surface: '#15171E' },
-    { id: 'softLight', label: 'Soft Light', background: '#F0F4F8', surface: '#FFFFFF' },
-    { id: 'deepSpace', label: 'Deep Space', background: '#080811', surface: '#171721' },
-    { id: 'gridNight', label: 'Grid Night', background: '#07080D', surface: '#14151E' },
+    { id: 'oled', label: 'OLED Black', background: '#000000', surface: '#17191E' },
+    { id: 'softLight', label: 'OLED Black', background: '#000000', surface: '#17191E' },
+    { id: 'deepSpace', label: 'Chumbo', background: '#000000', surface: '#1B1D22' },
+    { id: 'gridNight', label: 'Grafite', background: '#000000', surface: '#202227' },
   ],
   neonIntensities: [
     { id: 'elegant', label: 'Elegant OLED', glowOpacity: 0.2, glowRadius: 3 },
@@ -106,14 +106,14 @@ const wallpaperScopes = [
 ];
 
 const defaultThemePreferences = {
-  paletteId: 'rubroNegro',
+  paletteId: 'champagneGold',
   headerStyle: 'classic',
   sideNavStyle: 'floating',
   bubbleColor: 'paletteAccent',
   customBubbleColor: null,
   wallpaper: 'oled',
   screenWallpapers: Object.fromEntries(wallpaperScopes.map(({ id }) => [id, 'global'])),
-  neonIntensity: 'balanced',
+  neonIntensity: 'elegant',
   typography: 'spaceGrotesk',
   ghostMode: false,
   antiDelete: false,
@@ -271,11 +271,11 @@ function createM7Theme(preferences = defaultThemePreferences, screenScope) {
     : normalizedPreferences.wallpaper;
   const wallpaper = findOption(themeOptions.wallpapers, wallpaperId);
   const intensity = findOption(themeOptions.neonIntensities, normalizedPreferences.neonIntensity);
-  const isLight = wallpaperId === 'softLight';
-  const background = isLight ? wallpaper.background : wallpaperId === 'oled' ? '#0A0B0F' : wallpaper.background;
-  const surface = isLight ? wallpaper.surface : wallpaperId === 'oled' ? '#15171E' : wallpaper.surface;
-  const textColor = isLight ? '#172235' : '#FFFFFF';
-  const mutedTextColor = isLight ? '#5F6C80' : `${palette.accent}99`;
+  const isLight = false;
+  const background = wallpaper.background;
+  const surface = wallpaper.surface;
+  const textColor = isLight ? '#202633' : '#F1F3F6';
+  const mutedTextColor = isLight ? '#707989' : '#A6AFBD';
 
   return {
     tokens: {
@@ -283,7 +283,7 @@ function createM7Theme(preferences = defaultThemePreferences, screenScope) {
       colors: {
         ...tokens.colors,
         bg: background,
-        surface: isLight ? `${surface}F2` : `${surface}CC`,
+        surface,
         textPrimary: textColor,
         textSecondary: mutedTextColor,
       },
@@ -303,7 +303,7 @@ function createM7Theme(preferences = defaultThemePreferences, screenScope) {
       cyberYellow: palette.accent,
       text: textColor,
       mutedText: mutedTextColor,
-      panelBorder: isLight ? '#D8E0EA' : '#FFFFFF14',
+      panelBorder: '#37342E',
       chatBubble: bubbleColor,
       chatBubbleText: normalizedPreferences.customBubbleColor
         ? getReadableTextColor(bubbleColor)

@@ -21,6 +21,7 @@ import {
   SignalSpectrum,
 } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
+import MenceIcon from '../components/MenceIcon';
 import { ThemedText as Text } from '../components/ThemedText';
 import { BreathingAvatar } from '../components/VideoAvatar';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
@@ -106,15 +107,17 @@ function AudioTrackPlayer({ uri, title, theme }) {
         }}
         style={[styles.trackPlay, { backgroundColor: theme.colors.accentRed }]}
       >
-        <Text style={[styles.trackPlayGlyph, { color: theme.colors.background }]}>
-          {status.playing ? 'Ⅱ' : '▶'}
-        </Text>
+        <MenceIcon
+          name={status.playing ? 'pause' : 'play'}
+          color={theme.colors.background}
+          size={14}
+        />
       </Pressable>
       <View style={styles.trackDetails}>
         <Text numberOfLines={1} style={styles.trackTitle}>{title}</Text>
         <Text style={styles.trackSubtitle}>LOCAL AUDIO · DEVICE PLAYBACK</Text>
       </View>
-      <Text style={[styles.trackNote, { color: theme.colors.crimson }]}>♫</Text>
+      <MenceIcon name="music" color={theme.colors.accentRed} size={18} />
     </View>
   );
 }
@@ -179,7 +182,12 @@ function LikeButton({ liked, count, onPress, disabled = false }) {
       onPress={onPress}
       style={styles.action}
     >
-      <Text style={[styles.actionIcon, liked && styles.likedIcon]}>{liked ? '♥' : '♡'}</Text>
+      <MenceIcon
+        name="heart"
+        color={liked ? m7Theme.colors.highlight : m7Theme.colors.mutedText}
+        fill={liked ? m7Theme.colors.highlight : 'transparent'}
+        size={18}
+      />
       <Text style={[styles.actionCount, liked && styles.likedText]}>
         {count + (liked ? 1 : 0)}
       </Text>
@@ -187,9 +195,17 @@ function LikeButton({ liked, count, onPress, disabled = false }) {
   );
 }
 
+function FeedCard({ children, style }) {
+  return (
+    <Pressable accessible={false} style={styles.feedCardPressable}>
+      <View style={style}>{children}</View>
+    </Pressable>
+  );
+}
+
 function MicroPost({ post, liked, onLike, theme }) {
   return (
-    <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <FeedCard style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <GlassBackground theme={theme} intensity={68} />
       <View style={styles.postHeader}>
         <Avatar initials={post.initials} />
@@ -197,24 +213,24 @@ function MicroPost({ post, liked, onLike, theme }) {
           <Text style={styles.handle}>{post.handle}</Text>
           <Text style={styles.timestamp}>{post.time} ago · SIGNAL</Text>
         </View>
-        <Text style={styles.more}>···</Text>
+        <MenceIcon name="more" color={theme.colors.mutedText} size={20} />
       </View>
       <Text style={styles.postText}>{post.text}</Text>
       <View style={styles.postFooter}>
         <LikeButton liked={liked} count={post.likes} onPress={onLike} />
         <View style={styles.action}>
-          <Text style={styles.actionIcon}>↩</Text>
+          <MenceIcon name="comment" color={theme.colors.mutedText} size={17} />
           <Text style={styles.actionCount}>{post.replies}</Text>
         </View>
         <Text style={styles.signalTag}>#CYBERNOTES</Text>
       </View>
-    </View>
+    </FeedCard>
   );
 }
 
 function FeaturedPost({ liked, onLike, theme }) {
   return (
-    <View style={[styles.featuredCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <FeedCard style={[styles.featuredCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <GlassBackground theme={theme} intensity={68} />
       <View style={styles.featuredHeader}>
         <Avatar initials="NX" variant="purple" />
@@ -222,7 +238,7 @@ function FeaturedPost({ liked, onLike, theme }) {
           <Text style={styles.handle}>@neon.archive</Text>
           <Text style={styles.timestamp}>Yesterday · NIGHT TRANSMISSION</Text>
         </View>
-        <Text style={styles.more}>···</Text>
+        <MenceIcon name="more" color={theme.colors.mutedText} size={20} />
       </View>
 
       <View style={[styles.featuredMedia, { backgroundColor: theme.tokens.colors.bg }]}>
@@ -235,7 +251,7 @@ function FeaturedPost({ liked, onLike, theme }) {
           <Text style={styles.mediaCaption}>NEON DISTRICT · 02:41 AM</Text>
         </View>
         <View style={styles.mediaPlay}>
-          <Text style={styles.playGlyph}>▶</Text>
+          <MenceIcon name="play" color={theme.colors.accentRed} size={16} />
         </View>
       </View>
 
@@ -245,12 +261,12 @@ function FeaturedPost({ liked, onLike, theme }) {
       <View style={styles.featuredFooter}>
         <LikeButton liked={liked} count={342} onPress={onLike} />
         <View style={styles.action}>
-          <Text style={styles.actionIcon}>↩</Text>
+          <MenceIcon name="comment" color={theme.colors.mutedText} size={17} />
           <Text style={styles.actionCount}>28</Text>
         </View>
         <Text style={styles.mediaTag}>MEDIA · 0:18</Text>
       </View>
-    </View>
+    </FeedCard>
   );
 }
 
@@ -336,7 +352,7 @@ function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
   }
 
   return (
-    <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <FeedCard style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
       <GlassBackground theme={theme} intensity={68} />
       <View style={styles.postHeader}>
         <Avatar initials={(post.authorName || 'ME').slice(0, 2).toUpperCase()} />
@@ -350,16 +366,16 @@ function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
       <View style={styles.postFooter}>
         <LikeButton liked={liked} count={post.likeCount || 0} onPress={toggleLike} disabled={likeBusy} />
         <Pressable accessibilityRole="button" onPress={() => onComment(post)} style={styles.action}>
-          <Text style={styles.actionIcon}>↩</Text>
+          <MenceIcon name="comment" color={theme.colors.mutedText} size={17} />
           <Text style={styles.actionCount}>{post.commentCount || 0}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => onShare(post)} style={styles.action}>
-          <Text style={styles.actionIcon}>↗</Text>
+          <MenceIcon name="share" color={theme.colors.mutedText} size={17} />
           <Text style={styles.actionCount}>{post.shareCount || 0}</Text>
         </Pressable>
       </View>
       {interactionError ? <Text accessibilityRole="alert" style={styles.draftError}>{interactionError}</Text> : null}
-    </View>
+    </FeedCard>
   );
 }
 
@@ -633,7 +649,7 @@ export default function FeedScreen() {
     if (item.type === 'local') {
       const { post } = item;
       return (
-        <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <FeedCard style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <GlassBackground theme={theme} intensity={68} />
           <View style={styles.postHeader}>
             <Avatar initials="ME" size={38} />
@@ -651,7 +667,7 @@ export default function FeedScreen() {
           {post.track ? (
             <AudioTrackPlayer uri={post.track.uri} title={post.track.title} theme={theme} />
           ) : null}
-        </View>
+        </FeedCard>
       );
     }
     if (item.type === 'featured') {
@@ -664,7 +680,7 @@ export default function FeedScreen() {
       );
     }
     return (
-      <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+      <FeedCard style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
         <GlassBackground theme={theme} intensity={68} />
         <View style={styles.postHeader}>
           <Avatar initials="K7" size={38} />
@@ -685,7 +701,7 @@ export default function FeedScreen() {
           count={96}
           onPress={() => toggleLike('community')}
         />
-      </View>
+      </FeedCard>
     );
   }
 
@@ -717,7 +733,7 @@ export default function FeedScreen() {
           >
             <View style={[styles.storyRing, styles.storyRingOwn, { borderColor: theme.colors.panelBorder }]}>
               <View style={[styles.storyAvatar, { backgroundColor: theme.colors.surface }]}>
-                <Text style={[styles.addStoryGlyph, { color: theme.colors.accentRed }]}>＋</Text>
+                <MenceIcon name="add" color={theme.colors.accentRed} size={20} />
               </View>
             </View>
             <Text numberOfLines={1} style={styles.storyName}>Seu Story</Text>
@@ -827,17 +843,18 @@ export default function FeedScreen() {
                 </View>
               ) : null}
               {track ? (
-                <Text style={[styles.selectedTrack, { color: theme.colors.accentRed }]}>
-                  ♫ {track.title}
-                </Text>
+                <View style={styles.selectedTrackRow}>
+                  <MenceIcon name="music" color={theme.colors.accentRed} size={14} />
+                  <Text style={[styles.selectedTrack, { color: theme.colors.accentRed }]}>{track.title}</Text>
+                </View>
               ) : null}
               <View style={styles.composerActions}>
                 <View style={styles.attachActions}>
                   <Pressable accessibilityRole="button" accessibilityLabel="Attach photo or video to post" onPress={choosePostMedia} style={styles.attachButton}>
-                    <Text style={[styles.attachGlyph, { color: theme.colors.crimson }]}>▧</Text>
+                    <MenceIcon name="image" color={theme.colors.accentRed} size={18} />
                   </Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel="Choose audio track" onPress={chooseAudioTrack} style={styles.attachButton}>
-                    <Text style={[styles.attachGlyph, { color: theme.colors.accentRed }]}>♫</Text>
+                    <MenceIcon name="music" color={theme.colors.accentRed} size={18} />
                   </Pressable>
                 </View>
                 <GradientButton
@@ -1124,7 +1141,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   draftError: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: m7Theme.fonts.body,
     fontSize: 8,
   },
@@ -1232,7 +1249,7 @@ const styles = StyleSheet.create({
   },
   liveBadge: {
     borderWidth: 1,
-    borderColor: '#4A1A22',
+    borderColor: '#3D382F',
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -1308,6 +1325,11 @@ const styles = StyleSheet.create({
     color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.body,
     letterSpacing: 0,
+  },
+  feedCardPressable: {
+    backgroundColor: 'transparent',
+    borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'visible',
   },
   postCard: {
     backgroundColor: '#1A1D25',
@@ -1545,7 +1567,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   mediaCaption: {
-    color: '#D8BBD3',
+    color: '#D9D3CA',
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 9,
     letterSpacing: 1,

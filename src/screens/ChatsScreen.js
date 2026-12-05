@@ -9,6 +9,7 @@ import Animated, {
 import { SignalSpectrum } from '../components/Atmosphere';
 import GlassCard from '../components/GlassCard';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
+import MenceIcon from '../components/MenceIcon';
 import { BreathingAvatar } from '../components/VideoAvatar';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import EncryptionOverlay from '../components/encryptionOverlay';
@@ -119,7 +120,7 @@ function ConversationRow({ conversation, onPress, theme }) {
         <View style={styles.metaLine}>
           <Text style={styles.handle}>{conversation.handle}</Text>
           <View style={styles.encryptedLabel}>
-            <Text style={styles.lockGlyph}>⌑</Text>
+            <MenceIcon name="lock" size={12} color={theme.colors.accentRed} />
             <Text style={styles.encryptedText}>PRIVATE THREAD</Text>
           </View>
         </View>
@@ -172,12 +173,12 @@ export default function ChatsScreen({ navigation }) {
         ]}
       >
         <View>
-          <Text style={styles.eyebrow}>MENCE / CANAL PRIVADO</Text>
-          <Text style={styles.title}>Frequência</Text>
+          <Text style={styles.eyebrow}>MENCE / CHATS</Text>
+          <Text style={styles.title}>Chats</Text>
         </View>
         <View style={styles.securePill}>
-          <Text style={styles.secureGlyph}>⌑</Text>
-          <Text style={styles.secureText}>NO DISPOSITIVO</Text>
+          <MenceIcon name="lock" size={14} color={theme.colors.accentRed} />
+          <Text style={styles.secureText}>PRIVADO</Text>
         </View>
       </GlassCard>
 
@@ -208,7 +209,7 @@ export default function ChatsScreen({ navigation }) {
             contentStyle={styles.searchContent}
             style={styles.searchBox}
           >
-            <Text style={styles.searchGlyph}>⌕</Text>
+            <MenceIcon name="search" size={18} color={theme.colors.mutedText} />
             <TextInput
               accessibilityLabel="Search chats"
               maxLength={80}
@@ -275,7 +276,6 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
   },
   headerContent: {
     flexDirection: 'row',
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderColor: '#4A1A22',
+    borderColor: m7Theme.colors.panelBorder,
     borderRadius: 16,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   },
   securityMessage: {
     flex: 1,
-    color: '#D7D9E0',
+    color: m7Theme.colors.text,
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 9,
     letterSpacing: 0.7,
@@ -407,10 +407,6 @@ const styles = StyleSheet.create({
     minHeight: 96,
     paddingHorizontal: 13,
     paddingVertical: 11,
-    backgroundColor: 'rgba(27,29,37,0.82)',
-    borderColor: 'rgba(255,255,255,0.14)',
-    shadowOpacity: 0.34,
-    shadowRadius: 20,
   },
   conversationContent: {
     flexDirection: 'row',
@@ -466,7 +462,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   preview: {
-    color: '#F0F1F4',
+    color: m7Theme.colors.text,
     fontFamily: m7Theme.fonts.body,
     fontSize: 12,
     flex: 1,
@@ -502,7 +498,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   encryptedText: {
-    color: '#B84D5E',
+    color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 7,
     letterSpacing: 0.5,
@@ -518,7 +514,7 @@ const styles = StyleSheet.create({
   queueFooter: {
     minHeight: 38,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#282630',
+    borderTopColor: m7Theme.colors.panelBorder,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

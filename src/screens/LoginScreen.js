@@ -19,6 +19,7 @@ import Animated, {
 import { MencePressable as Pressable } from '../components/MencePressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GlassPanel, GradientButton } from '../components/Atmosphere';
+import MenceIcon from '../components/MenceIcon';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import { createAccount, signIn } from '../services/authService';
 import { hasCurrentLegalConsent, saveLegalConsent } from '../services/storage/legalConsent';
@@ -241,7 +242,7 @@ export default function LoginScreen({ onAuthSuccess }) {
               </View>
               <Text style={styles.fieldLabel}>E-MAIL</Text>
               <View style={[styles.inputShell, { borderColor: theme.colors.panelBorder }]}>
-                <Text style={[styles.inputGlyph, { color: theme.colors.accentRed }]}>✉</Text>
+                <MenceIcon name="mail" color={theme.colors.accentRed} size={18} />
                 <TextInput
                   accessibilityLabel="E-mail"
                   autoCapitalize="none"
@@ -267,7 +268,7 @@ export default function LoginScreen({ onAuthSuccess }) {
 
               <Text style={styles.fieldLabel}>SENHA</Text>
               <View style={[styles.inputShell, { borderColor: theme.colors.panelBorder }]}>
-                <Text style={[styles.inputGlyph, { color: theme.colors.crimson }]}>⌑</Text>
+                <MenceIcon name="lock" color={theme.colors.accentRed} size={18} />
                 <TextInput
                   accessibilityLabel="Senha"
                   ref={passwordInput}
@@ -611,7 +612,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   errorMessage: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: m7Theme.fonts.body,
     fontSize: 9,
     lineHeight: 14,
@@ -742,7 +743,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkboxCheck: {
-    color: '#16070A',
+    color: '#000000',
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 13,
   },
@@ -782,7 +783,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   consentError: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: m7Theme.fonts.body,
     fontSize: 9,
   },

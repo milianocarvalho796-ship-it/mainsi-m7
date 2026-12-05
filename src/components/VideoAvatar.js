@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import Animated, {
+  Easing,
   cancelAnimation,
   interpolate,
   useAnimatedStyle,
@@ -23,6 +24,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { MencePressable as Pressable } from './MencePressable';
+import MenceIcon from './MenceIcon';
 import * as ImagePicker from 'expo-image-picker';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import m7Theme from '../theme/m7Theme';
@@ -62,7 +64,11 @@ const VideoAvatar = forwardRef(function VideoAvatar({
   });
 
   useEffect(() => {
-    animation.value = withRepeat(withTiming(1, { duration: 1500 }), -1, true);
+    animation.value = withRepeat(
+      withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
+      -1,
+      true,
+    );
     return () => cancelAnimation(animation);
   }, [animation]);
 
@@ -190,16 +196,18 @@ const VideoAvatar = forwardRef(function VideoAvatar({
   }
 
   const glowStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(animation.value, [0, 1], [0.08, 0.42 * intensity]),
-    transform: [{ scale: interpolate(animation.value, [0, 1], [0.94, 1.12]) }],
+    opacity: interpolate(animation.value, [0, 1], [0.04, 0.12 + (0.12 * intensity)]),
+    transform: [{ scale: interpolate(animation.value, [0, 1], [0.99, 1.05]) }],
   }));
-  const scanStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(animation.value, [0, 1], [0.08, 0.42 * intensity]),
-    transform: [{ translateY: interpolate(animation.value, [0, 1], [-size * 0.28, size * 0.28]) }],
-  }));
+  const breathingStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(animation.value, [0, 1], [0.95, 1]),
+    transform: [{
+      scale: interpolate(animation.value, [0, 1], [isActive ? 0.985 : 0.99, isActive ? 1.022 : 1.012]),
+    }],
+  }), [isActive]);
   const activeStatusStyle = useAnimatedStyle(() => ({
     opacity: interpolate(animation.value, [0, 1], [0.72, 1]),
-    transform: [{ scale: interpolate(animation.value, [0, 1], [0.88, 1.18]) }],
+    transform: [{ scale: interpolate(animation.value, [0, 1], [0.94, 1.06]) }],
   }));
   const AvatarContent = (
     <>
@@ -211,7 +219,7 @@ const VideoAvatar = forwardRef(function VideoAvatar({
           glowStyle,
         ]}
       />
-      <View
+      <Animated.View
         style={[
           styles.ring,
           {
@@ -229,6 +237,7 @@ const VideoAvatar = forwardRef(function VideoAvatar({
               },
             }),
           },
+          breathingStyle,
         ]}
       >
         <View
@@ -257,19 +266,9 @@ const VideoAvatar = forwardRef(function VideoAvatar({
               style={StyleSheet.absoluteFill}
             />
           ) : (
-            <>
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  styles.scanLine,
-                  { backgroundColor: accentColor },
-                  scanStyle,
-                ]}
-              />
-              <ThemedText style={[styles.initials, { fontSize: size * 0.25 }]}>
-                {initials}
-              </ThemedText>
-            </>
+            <ThemedText style={[styles.initials, { fontSize: size * 0.25 }]}>
+              {initials}
+            </ThemedText>
           )}
           <View pointerEvents="none" style={[styles.innerRing, { borderColor: `${accentColor}55` }]} />
           {isActive && (
@@ -282,10 +281,12 @@ const VideoAvatar = forwardRef(function VideoAvatar({
             />
           )}
         </View>
-      </View>
+      </Animated.View>
       {editable && (
         <View pointerEvents="none" style={[styles.editBadge, { borderColor: theme.colors.background }]}>
-          <ThemedText style={styles.editGlyph}>{pickerBusy ? '…' : '✎'}</ThemedText>
+          {pickerBusy
+            ? <ThemedText style={styles.editGlyph}>…</ThemedText>
+            : <MenceIcon name="edit" size={16} color={theme.colors.text} />}
         </View>
       )}
       <Modal
@@ -306,11 +307,11 @@ const VideoAvatar = forwardRef(function VideoAvatar({
             <ThemedText style={styles.pickerDescription}>
               Fotos são recortadas em círculo. Vídeos em loop ficam sem áudio e têm até 3 segundos.
             </ThemedText>
-            <PickerAction label="TAKE PHOTO" icon="◎" onPress={() => selectMedia('camera')} />
-            <PickerAction label="CHOOSE PHOTO" icon="▧" onPress={() => selectMedia('photo')} />
-            <PickerAction label="CHOOSE VIDEO LOOP" icon="▷" onPress={() => selectMedia('video')} />
+            <PickerAction label="TAKE PHOTO" icon="camera" onPress={() => selectMedia('camera')} />
+            <PickerAction label="CHOOSE PHOTO" icon="image" onPress={() => selectMedia('photo')} />
+            <PickerAction label="CHOOSE VIDEO LOOP" icon="video" onPress={() => selectMedia('video')} />
             {currentMedia ? (
-              <PickerAction label="REMOVE PROFILE MEDIA" icon="×" onPress={removeMedia} />
+              <PickerAction label="REMOVE PROFILE MEDIA" icon="close" onPress={removeMedia} />
             ) : null}
             <Pressable
               accessibilityRole="button"
@@ -346,9 +347,9 @@ function PickerAction({ label, icon, onPress }) {
       onPress={onPress}
       style={({ pressed }) => [styles.pickerAction, pressed && styles.actionPressed]}
     >
-      <ThemedText style={styles.pickerIcon}>{icon}</ThemedText>
+      <MenceIcon name={icon} size={19} color={m7Theme.colors.accentRed} />
       <ThemedText style={styles.pickerActionText}>{label}</ThemedText>
-      <ThemedText style={styles.actionChevron}>›</ThemedText>
+      <MenceIcon name="forward" size={16} color={m7Theme.colors.mutedText} />
     </Pressable>
   );
 }
@@ -373,12 +374,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#FFFFFF1A',
-  },
-  scanLine: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    height: 1,
   },
   innerRing: {
     ...StyleSheet.absoluteFillObject,

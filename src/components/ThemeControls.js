@@ -52,7 +52,7 @@ function OptionRow({ label, options, selected, onSelect, disabled, colorKey, the
               style={[
                 styles.option,
                 {
-                  borderColor: isSelected ? accent : '#493138',
+                  borderColor: isSelected ? accent : theme.colors.panelBorder,
                   backgroundColor: theme.tokens.colors.surface,
                 },
                 isSelected && { backgroundColor: `${accent}18` },
@@ -82,8 +82,8 @@ function PreferenceSwitch({ label, description, value, onValueChange, disabled, 
         accessibilityLabel={label}
         disabled={disabled}
         onValueChange={onValueChange}
-        trackColor={{ false: '#3A252B', true: `${theme.colors.accentRed}77` }}
-        thumbColor={value ? theme.colors.accentRed : '#9995A3'}
+        trackColor={{ false: theme.isLight ? '#D8DDE5' : '#414A58', true: `${theme.colors.accentRed}77` }}
+        thumbColor={value ? theme.colors.accentRed : '#FFFFFF'}
         value={value}
       />
     </View>
@@ -116,7 +116,7 @@ export default function ThemeControls({ wallpaperScope } = {}) {
       : `#${upperValue.replace(/[^0-9A-F]/g, '').slice(0, 6)}`;
     setHexDraft(sanitizedInput);
     if (sanitizedInput !== (upperValue.startsWith('#') ? upperValue : `#${upperValue}`)) {
-      setValidationError('Use apenas um código HEX de 6 dígitos, como #FF2944.');
+      setValidationError('Use apenas um código HEX de 6 dígitos, como #C8AD78.');
       return;
     }
     if (/^#[0-9A-F]{6}$/.test(sanitizedInput)) {
@@ -188,10 +188,10 @@ export default function ThemeControls({ wallpaperScope } = {}) {
               editable={isReady}
               maxLength={7}
               onChangeText={updateHex}
-              placeholder="#FF2944"
+              placeholder="#C8AD78"
               placeholderTextColor={theme.colors.mutedText}
               selectTextOnFocus
-              style={[styles.colorInput, { color: theme.colors.text, borderColor: theme.colors.panelBorder }]}
+              style={[styles.colorInput, { color: theme.colors.text, borderColor: theme.colors.panelBorder, backgroundColor: theme.tokens.colors.surface }]}
               value={hexDraft}
             />
           </View>
@@ -209,7 +209,7 @@ export default function ThemeControls({ wallpaperScope } = {}) {
                 maxLength={3}
                 onChangeText={value => updateRgb(channel, value)}
                 selectTextOnFocus
-                style={[styles.colorInput, { color: theme.colors.text, borderColor: theme.colors.panelBorder }]}
+                style={[styles.colorInput, { color: theme.colors.text, borderColor: theme.colors.panelBorder, backgroundColor: theme.tokens.colors.surface }]}
                 value={rgbDraft[channel]}
               />
             </View>
@@ -345,12 +345,12 @@ const styles = StyleSheet.create({
     paddingRight: 4,
   },
   option: {
-    minHeight: 28,
+    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 8,
-    borderRadius: 6,
+    paddingHorizontal: 12,
+    borderRadius: 12,
     borderWidth: 1,
   },
   disabledOption: {
@@ -403,10 +403,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   colorInput: {
-    minHeight: 34,
+    minHeight: 42,
     borderWidth: 1,
-    borderRadius: m7Theme.tokens.radii.card,
-    backgroundColor: m7Theme.tokens.colors.surface,
+    borderRadius: 10,
     paddingHorizontal: m7Theme.tokens.spacing[3],
     paddingVertical: m7Theme.tokens.spacing[3],
     fontFamily: 'JetBrainsMono_400Regular',
@@ -418,7 +417,7 @@ const styles = StyleSheet.create({
     fontSize: 8,
   },
   validationError: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: 'SpaceGrotesk_400Regular',
     fontSize: 8,
     lineHeight: 12,
@@ -480,7 +479,7 @@ const styles = StyleSheet.create({
     lineHeight: 12,
   },
   error: {
-    color: '#FF8B8B',
+    color: '#E2D1A5',
     fontFamily: 'SpaceGrotesk_400Regular',
     fontSize: 9,
     lineHeight: 14,

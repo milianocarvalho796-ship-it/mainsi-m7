@@ -3,10 +3,10 @@ import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import { VideoView, useVideoPlayer } from 'expo-video';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedText as Text } from '../components/ThemedText';
 import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
+import MenceIcon from '../components/MenceIcon';
 import { BreathingAvatar } from '../components/VideoAvatar';
 import m7Theme from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
@@ -20,7 +20,7 @@ const reels = [
     caption: 'Somewhere between the city and the signal.',
     likes: '12.8K',
     accent: m7Theme.colors.accentRed,
-    backdrop: '#101018',
+    backdrop: '#F6F7F9',
     artwork: 'NIGHT\nRUNNER',
     index: '01 / 03',
     trackName: 'Mence Audio — Cyberpunk Ambient',
@@ -32,7 +32,7 @@ const reels = [
     caption: 'A new frequency just entered the district.',
     likes: '8.4K',
     accent: m7Theme.colors.highlight,
-    backdrop: '#171317',
+    backdrop: '#F6F7F9',
     artwork: 'NEON\nDISTRICT',
     index: '02 / 03',
     trackName: 'Mence Audio — Cyberpunk Ambient',
@@ -44,7 +44,7 @@ const reels = [
     caption: 'For the ones still awake when the world goes quiet.',
     likes: '21.1K',
     accent: m7Theme.colors.crimson,
-    backdrop: '#12121A',
+    backdrop: '#F6F7F9',
     artwork: 'AFTER\nLIGHT',
     index: '03 / 03',
     trackName: 'Mence Audio — Cyberpunk Ambient',
@@ -89,18 +89,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShar
 
   return (
     <View style={[styles.reel, { height }]}>
-      <View style={[styles.artwork, { backgroundColor: reel.backdrop }]}>
-        <LinearGradient
-          colors={[reel.backdrop, `${reel.accent}18`, '#050508']}
-          locations={[0, 0.54, 1]}
-          start={{ x: 0.2, y: 0 }}
-          end={{ x: 0.8, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={[styles.halo, { borderColor: `${reel.accent}88` }]} />
-        <View style={[styles.haloInner, { borderColor: `${reel.accent}55` }]} />
-        <View style={[styles.verticalBeam, { backgroundColor: `${reel.accent}33` }]} />
-        <View style={[styles.horizontalBeam, { backgroundColor: `${reel.accent}66` }]} />
+      <View style={[styles.artwork, { backgroundColor: theme.tokens.colors.bg }]}>
         {reel.videoUri ? (
           <VideoView
             contentFit="cover"
@@ -113,25 +102,26 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShar
           <Text style={[styles.artworkIndex, { color: reel.accent }]}>{reel.index}</Text>
           <Text style={styles.artworkLabel}>MENCE ORIGINAL</Text>
         </View>
-        <Text style={[styles.artworkTitle, { color: reel.accent }]}>{reel.artwork}</Text>
+        <Text style={[styles.artworkTitle, { color: theme.colors.text }]}>{reel.artwork}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={reel.videoUri ? 'Play or pause reel video' : 'Choose a video for this reel'}
           onPress={togglePlayback}
-          style={[styles.playButton, { borderColor: reel.accent }]}
+          style={[
+            styles.playButton,
+            { borderColor: theme.colors.panelBorder, backgroundColor: theme.colors.surface },
+          ]}
         >
           <GlassBackground theme={theme} intensity={68} />
-          <Text style={[styles.playGlyph, { color: reel.accent }]}>{player.playing ? 'Ⅱ' : '▶'}</Text>
+          <MenceIcon
+            name={player.playing ? 'pause' : 'play'}
+            color={theme.colors.accentRed}
+            size={18}
+          />
         </Pressable>
         {!reel.videoUri ? (
-          <Text style={styles.previewPrompt}>TOQUE PARA ESCOLHER UM VÍDEO</Text>
+          <Text style={[styles.previewPrompt, { color: theme.colors.mutedText }]}>Toque para escolher um vídeo</Text>
         ) : null}
-        <LinearGradient
-          colors={['#05050800', '#05050844', '#050508E8']}
-          locations={[0.42, 0.7, 1]}
-          pointerEvents="none"
-          style={styles.bottomScrim}
-        />
       </View>
 
       <View style={styles.reelTopBar}>
@@ -150,11 +140,20 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShar
           style={styles.addReelButton}
         >
           <GlassBackground theme={theme} intensity={62} />
-          <Text style={styles.addReelText}>＋ CRIAR REEL</Text>
+          <View style={styles.addReelContent}>
+            <MenceIcon name="add" color={theme.colors.accentRed} size={16} />
+            <Text style={styles.addReelText}>CRIAR REEL</Text>
+          </View>
         </Pressable>
       </View>
 
-      <View style={[styles.reelInfo, styles.glassReelInfo, { borderColor: theme.colors.panelBorder }]}>
+      <View
+        style={[
+          styles.reelInfo,
+          styles.glassReelInfo,
+          { borderColor: theme.colors.panelBorder, backgroundColor: theme.colors.surface },
+        ]}
+      >
         <GlassBackground theme={theme} intensity={72} />
         <View style={styles.creatorRow}>
           <BreathingAvatar
@@ -179,7 +178,10 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShar
         <Text style={styles.reelTitle}>{reel.title}</Text>
         <Text style={styles.reelCaption}>{reel.caption}</Text>
         <View style={styles.soundRow}>
-          <Text numberOfLines={1} style={styles.soundLine}>♫  {reel.trackName}</Text>
+          <View style={styles.soundInfo}>
+            <MenceIcon name="music" color={theme.colors.mutedText} size={15} />
+            <Text numberOfLines={1} style={styles.soundLine}>{reel.trackName}</Text>
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Copy track name ${reel.trackName}`}
@@ -216,7 +218,12 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShar
             ]}
           >
             <GlassBackground theme={theme} intensity={68} />
-            <Text style={[styles.likeGlyph, liked && styles.likeGlyphActive]}>♥</Text>
+            <MenceIcon
+              name="heart"
+              color={liked ? theme.colors.highlight : theme.colors.text}
+              fill={liked ? theme.colors.highlight : 'transparent'}
+              size={22}
+            />
           </View>
           <Text style={styles.railCount}>{reel.likes}</Text>
         </Pressable>
@@ -228,7 +235,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShar
         >
           <View style={[styles.railIcon, { backgroundColor: theme.tokens.colors.surface }]}>
             <GlassBackground theme={theme} intensity={68} />
-            <Text style={styles.railGlyph}>↗</Text>
+            <MenceIcon name="share" color={theme.colors.text} size={20} />
           </View>
           <Text style={styles.railCount}>SHARE</Text>
         </Pressable>
@@ -300,7 +307,7 @@ export default function ReelsScreen() {
         caption: 'Vídeo guardado neste dispositivo.',
         likes: '0',
         accent: m7Theme.colors.accentRed,
-        backdrop: '#101018',
+        backdrop: '#F6F7F9',
         artwork: 'YOUR\nREEL',
         index: 'MENCE / VOCÊ',
         videoUri: asset.uri,
@@ -368,38 +375,6 @@ const styles = StyleSheet.create({
   videoContent: {
     ...StyleSheet.absoluteFillObject,
   },
-  halo: {
-    position: 'absolute',
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    borderWidth: 1,
-    top: '18%',
-    alignSelf: 'center',
-  },
-  haloInner: {
-    position: 'absolute',
-    width: 190,
-    height: 190,
-    borderRadius: 95,
-    borderWidth: 1,
-    top: '24%',
-    alignSelf: 'center',
-  },
-  verticalBeam: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    width: 1,
-    alignSelf: 'center',
-  },
-  horizontalBeam: {
-    position: 'absolute',
-    top: '42%',
-    left: 0,
-    right: 0,
-    height: 1,
-  },
   artworkHeader: {
     position: 'absolute',
     top: 24,
@@ -424,19 +399,14 @@ const styles = StyleSheet.create({
     fontSize: 34,
     lineHeight: 39,
     textAlign: 'center',
-    letterSpacing: 2,
-    textShadowColor: '#00000099',
-    textShadowRadius: 16,
+    letterSpacing: 1,
   },
   previewPrompt: {
     position: 'absolute',
     top: '53%',
-    color: '#E8E6EC',
     fontFamily: m7Theme.fonts.bodyBold,
-    fontSize: 8,
-    letterSpacing: 1.1,
-    textShadowColor: '#000000CC',
-    textShadowRadius: 8,
+    fontSize: 12,
+    letterSpacing: 0,
   },
   playButton: {
     position: 'absolute',
@@ -445,7 +415,6 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     borderWidth: 1,
-    backgroundColor: '#05050899',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -453,10 +422,6 @@ const styles = StyleSheet.create({
   playGlyph: {
     fontSize: 15,
     marginLeft: 3,
-  },
-  bottomScrim: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#05050822',
   },
   reelTopBar: {
     position: 'absolute',
@@ -480,7 +445,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#FFFFFF18',
-    backgroundColor: '#05050888',
+    backgroundColor: '#FFFFFF',
   },
   liveSignalDot: {
     width: 5,
@@ -489,7 +454,7 @@ const styles = StyleSheet.create({
     backgroundColor: m7Theme.colors.accentRed,
   },
   liveSignalLabel: {
-    color: '#E8E6EC',
+    color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 6,
     letterSpacing: 0.8,
@@ -505,11 +470,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: `${m7Theme.colors.accentRed}66`,
-    borderRadius: 8,
+    borderColor: m7Theme.colors.panelBorder,
+    borderRadius: 12,
     overflow: 'hidden',
     paddingHorizontal: 8,
     backgroundColor: m7Theme.tokens.colors.surface,
+  },
+  addReelContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   addReelText: {
     color: m7Theme.colors.accentRed,
@@ -531,7 +501,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 22,
     overflow: 'hidden',
-    backgroundColor: '#05050870',
+    backgroundColor: m7Theme.colors.surface,
   },
   creatorRow: {
     flexDirection: 'row',
@@ -563,7 +533,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
   },
   reelCaption: {
-    color: '#E0DFE5',
+    color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.body,
     fontSize: 13,
     lineHeight: 19,
@@ -574,7 +544,12 @@ const styles = StyleSheet.create({
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 9,
     letterSpacing: 0.6,
-    marginTop: 10,
+  },
+  soundInfo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   soundRow: {
     flexDirection: 'row',
@@ -621,7 +596,7 @@ const styles = StyleSheet.create({
   },
   likeButtonActive: {
     borderColor: m7Theme.colors.highlight,
-    backgroundColor: '#F3C9D022',
+    backgroundColor: '#C8AD7822',
   },
   likeGlyph: {
     color: m7Theme.colors.text,

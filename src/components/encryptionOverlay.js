@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import MenceIcon from './MenceIcon';
 import { ThemedText as Text } from './ThemedText';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 
@@ -20,7 +21,7 @@ export default function EncryptionOverlay({ compact = false, wallpaperScope }) {
       ]}
     >
       <View style={[styles.lockBox, { backgroundColor: `${theme.colors.accentRed}1A` }]}>
-        <Text style={[styles.lockGlyph, { color: theme.colors.accentRed }]}>⌑</Text>
+        <MenceIcon name="lock" size={14} color={theme.colors.accentRed} />
       </View>
       <View style={styles.copy}>
         <Text style={[styles.title, { color: theme.colors.accentRed }]}>
