@@ -194,8 +194,8 @@ export default function ChatsScreen({ navigation }) {
           <View style={[styles.securityDot, { backgroundColor: theme.colors.success }]} />
           <Text style={styles.securityMessage}>
             {preferences.ghostMode
-              ? 'GHOST MODE · PRESENCE HIDDEN IN THIS UI'
-              : 'PRIVATE CHANNELS · LOCAL OUTBOX AVAILABLE'}
+              ? 'MODO FANTASMA · PRESENÇA OCULTA'
+              : 'MENSAGENS PRIVADAS · FILA OFFLINE PRONTA'}
           </Text>
           <SignalSpectrum theme={theme} bars={[18, 30, 22, 38, 26, 34, 20, 32]} />
         </View>
@@ -213,7 +213,7 @@ export default function ChatsScreen({ navigation }) {
               accessibilityLabel="Search chats"
               maxLength={80}
               onChangeText={value => setQuery(sanitizeInput(value).slice(0, 80))}
-              placeholder="Search contacts or messages"
+              placeholder="Buscar conversas ou mensagens"
               placeholderTextColor={m7Theme.colors.mutedText}
               returnKeyType="search"
               style={styles.searchInput}
@@ -222,10 +222,10 @@ export default function ChatsScreen({ navigation }) {
           </GlassCard>
 
           <View style={styles.listHeading}>
-            <Text style={styles.listTitle}>CONVERSAS ATIVAS</Text>
+            <Text style={styles.listTitle}>MENSAGENS</Text>
             <Text style={[styles.onlineCount, { color: preferences.ghostMode ? theme.colors.accentRed : theme.colors.success }]}>
               {preferences.ghostMode
-                ? 'GHOST MODE'
+                ? 'MODO FANTASMA'
                 : `${conversations.filter(conversation => conversation.online).length} ONLINE`}
             </Text>
           </View>
@@ -269,10 +269,13 @@ const styles = StyleSheet.create({
   },
   header: {
     marginHorizontal: 16,
-    marginTop: 4,
-    paddingHorizontal: m7Theme.tokens.spacing[4],
-    paddingTop: 12,
-    paddingBottom: 12,
+    marginTop: 5,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   headerContent: {
     flexDirection: 'row',
@@ -313,11 +316,12 @@ const styles = StyleSheet.create({
   },
   securityBanner: {
     marginHorizontal: 18,
-    marginTop: 8,
-    padding: m7Theme.tokens.spacing[3],
+    marginTop: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   securityBannerContent: {
-    gap: m7Theme.tokens.spacing[3],
+    gap: 8,
   },
   securityBadgeRow: {
     flexDirection: 'row',
@@ -352,9 +356,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchBox: {
-    height: 44,
+    height: 48,
     marginHorizontal: 18,
-    marginTop: m7Theme.tokens.spacing[3],
+    marginTop: 9,
     paddingHorizontal: m7Theme.tokens.spacing[3],
     paddingVertical: 0,
   },
@@ -376,8 +380,8 @@ const styles = StyleSheet.create({
   },
   listHeading: {
     marginHorizontal: 20,
-    marginTop: m7Theme.tokens.spacing[4],
-    marginBottom: m7Theme.tokens.spacing[3],
+    marginTop: 13,
+    marginBottom: 8,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -397,12 +401,12 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 18,
     paddingBottom: m7Theme.tokens.spacing[3],
-    gap: 11,
+    gap: 8,
   },
   conversation: {
-    minHeight: 104,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    minHeight: 96,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
     backgroundColor: 'rgba(27,29,37,0.82)',
     borderColor: 'rgba(255,255,255,0.14)',
     shadowOpacity: 0.34,
@@ -413,13 +417,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   avatarWrap: {
-    width: 50,
-    height: 50,
+    width: 48,
+    height: 48,
     justifyContent: 'center',
   },
   conversationInfo: {
     flex: 1,
-    marginLeft: 12,
+    marginLeft: 10,
   },
   nameLine: {
     flexDirection: 'row',
@@ -459,7 +463,7 @@ const styles = StyleSheet.create({
   previewLine: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 5,
+    marginTop: 4,
   },
   preview: {
     color: '#F0F1F4',
@@ -472,7 +476,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 7,
+    marginTop: 5,
   },
   unreadBadge: {
     minWidth: 19,
@@ -500,8 +504,8 @@ const styles = StyleSheet.create({
   encryptedText: {
     color: '#B84D5E',
     fontFamily: m7Theme.fonts.bodyMedium,
-    fontSize: 8,
-    letterSpacing: 0.7,
+    fontSize: 7,
+    letterSpacing: 0.5,
   },
   emptyState: {
     color: m7Theme.colors.mutedText,

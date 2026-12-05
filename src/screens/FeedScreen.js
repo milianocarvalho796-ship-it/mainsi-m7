@@ -68,6 +68,21 @@ const initialStories = [
   { id: 'ghost', name: 'Ghost Unit', initials: 'GU', color: m7Theme.colors.crimson },
 ];
 
+function formatPostTime(createdAt) {
+  if (!createdAt) return 'AGORA';
+  const date = createdAt && typeof createdAt.toDate === 'function'
+    ? createdAt.toDate()
+    : new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return 'AGORA';
+
+  const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+  if (minutes < 1) return 'AGORA';
+  if (minutes < 60) return `${minutes} MIN`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} H`;
+  return `${Math.floor(hours / 24)} D`;
+}
+
 function AudioTrackPlayer({ uri, title, theme }) {
   const player = useAudioPlayer(uri);
   const status = useAudioPlayerStatus(player);
@@ -327,7 +342,7 @@ function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
         <Avatar initials={(post.authorName || 'ME').slice(0, 2).toUpperCase()} />
         <View style={styles.identity}>
           <Text style={styles.handle}>{post.authorName || 'Pessoa Mence'}</Text>
-          <Text style={styles.timestamp}>MENCE · PUBLICAÇÃO</Text>
+          <Text style={styles.timestamp}>{formatPostTime(post.createdAt)} · MENCE</Text>
         </View>
         <FollowButton targetUid={post.ownerUid} currentUid={currentUid} theme={theme} />
       </View>
@@ -624,7 +639,7 @@ export default function FeedScreen() {
             <Avatar initials="ME" size={38} />
             <View style={styles.identity}>
               <Text style={styles.handle}>@voce.mence</Text>
-              <Text style={styles.timestamp}>Agora · MENCE</Text>
+              <Text style={styles.timestamp}>AGORA · MENCE</Text>
             </View>
           </View>
           {post.text ? <Text style={styles.postText}>{post.text}</Text> : null}
@@ -688,7 +703,7 @@ export default function FeedScreen() {
       </View>
 
       <View style={styles.storiesSection}>
-        <Text style={[styles.storiesHeading, { color: theme.colors.mutedText }]}>STORIES · COMUNIDADE</Text>
+        <Text style={[styles.storiesHeading, { color: theme.colors.mutedText }]}>HISTÓRIAS DA COMUNIDADE</Text>
         <ScrollView
           horizontal
           contentContainerStyle={styles.storiesRow}
@@ -700,7 +715,7 @@ export default function FeedScreen() {
             onPress={addStory}
             style={styles.storyItem}
           >
-            <View style={[styles.storyRing, { borderColor: theme.colors.panelBorder }]}>
+            <View style={[styles.storyRing, styles.storyRingOwn, { borderColor: theme.colors.panelBorder }]}>
               <View style={[styles.storyAvatar, { backgroundColor: theme.colors.surface }]}>
                 <Text style={[styles.addStoryGlyph, { color: theme.colors.accentRed }]}>＋</Text>
               </View>
@@ -842,7 +857,7 @@ export default function FeedScreen() {
             ) : null}
           </>
         }
-        ListFooterComponent={<Text style={styles.endOfFeed}>VOCÊ ESTÁ EM DIA</Text>}
+        ListFooterComponent={        <Text style={styles.endOfFeed}>VOCÊ ESTÁ EM DIA</Text>}
       />
 
       <Modal
@@ -934,47 +949,52 @@ const styles = StyleSheet.create({
   },
   topBar: {
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 14,
+    paddingTop: 12,
+    paddingBottom: 11,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#FFFFFF12',
   },
   storiesSection: {
-    paddingTop: 1,
-    paddingBottom: 12,
+    paddingTop: 9,
+    paddingBottom: 11,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#27242E',
   },
   storiesHeading: {
     paddingHorizontal: 20,
-    paddingBottom: 7,
+    paddingBottom: 10,
     fontFamily: m7Theme.fonts.bodyBold,
-    fontSize: 7,
-    letterSpacing: 1,
+    fontSize: 8,
+    letterSpacing: 1.1,
   },
   storiesRow: {
     paddingHorizontal: 16,
-    gap: 12,
+    gap: 14,
   },
   storyItem: {
-    width: 58,
+    width: 66,
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
   },
   storyRing: {
-    width: 48,
-    height: 48,
-    padding: 2,
-    borderRadius: 16,
-    borderWidth: 1,
+    width: 60,
+    height: 60,
+    padding: 3,
+    borderRadius: 30,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  storyRingOwn: {
+    borderStyle: 'dashed',
+  },
   storyAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -985,17 +1005,17 @@ const styles = StyleSheet.create({
   },
   storyInitials: {
     fontFamily: m7Theme.fonts.display,
-    fontSize: 11,
+    fontSize: 13,
   },
   addStoryGlyph: {
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 20,
   },
   storyName: {
-    maxWidth: 58,
+    maxWidth: 66,
     color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.bodyMedium,
-    fontSize: 7,
+    fontSize: 8,
     textAlign: 'center',
   },
   composer: {
@@ -1238,7 +1258,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#27242E',
     paddingHorizontal: 20,
-    gap: 26,
+    gap: 32,
   },
   feedTab: {
     paddingBottom: 12,
@@ -1268,14 +1288,14 @@ const styles = StyleSheet.create({
   },
   feedContent: {
     paddingHorizontal: 18,
-    paddingTop: 16,
+    paddingTop: 10,
     paddingBottom: 28,
   },
   feedListHeader: {
-    paddingBottom: m7Theme.tokens.spacing[3],
+    paddingBottom: 10,
   },
   feedItemSeparator: {
-    height: 12,
+    height: 9,
   },
   sectionLabel: {
     color: m7Theme.colors.accentRed,
@@ -1290,14 +1310,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
   },
   postCard: {
-    backgroundColor: '#191B22',
+    backgroundColor: '#1A1D25',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.13)',
     borderRadius: m7Theme.tokens.radii.card,
     overflow: 'hidden',
-    padding: 17,
-    shadowColor: m7Theme.colors.accentRed,
-    shadowOpacity: 0.13,
+    padding: 15,
+    shadowColor: '#000000',
+    shadowOpacity: 0.32,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 10 },
     elevation: 7,
@@ -1305,6 +1325,7 @@ const styles = StyleSheet.create({
   postHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 42,
   },
   identity: {
     marginLeft: 10,
@@ -1317,8 +1338,9 @@ const styles = StyleSheet.create({
   },
   timestamp: {
     color: m7Theme.colors.mutedText,
-    fontFamily: m7Theme.fonts.body,
-    fontSize: 9,
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 8,
+    letterSpacing: 0.35,
     marginTop: 2,
   },
   more: {
@@ -1328,14 +1350,17 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   postText: {
-    color: '#F0F1F4',
+    color: '#F4F5F7',
     fontFamily: m7Theme.fonts.body,
-    fontSize: 15,
-    lineHeight: 23,
-    marginTop: m7Theme.tokens.spacing[3],
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: 11,
   },
   postFooter: {
-    marginTop: m7Theme.tokens.spacing[3],
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#FFFFFF14',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 22,

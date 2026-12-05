@@ -65,6 +65,57 @@ function VerificationBadge({ badge, theme }) {
   );
 }
 
+function ProgressionCard({ progression, theme }) {
+  return (
+    <View style={[styles.progressionCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+      <GlassBackground theme={theme} intensity={68} />
+      <View style={styles.progressionHeading}>
+        <Text style={styles.sectionTitle}>NÍVEIS & CONQUISTAS</Text>
+        <Text style={[styles.progressionLevel, { color: theme.colors.accentRed }]}>
+          NÍVEL {String(progression.level).padStart(2, '0')}
+        </Text>
+      </View>
+      <Text style={styles.progressionNote}>
+        Progressão demonstrativa local; os níveis ainda não são sincronizados com a conta.
+      </Text>
+      <View style={styles.rankList}>
+        {progression.ranks.map(rank => (
+          <View key={rank.id} style={[styles.rankRow, { borderColor: rank.current ? rank.color : theme.colors.panelBorder }]}>
+            <Text style={[styles.rankName, { color: rank.unlocked ? rank.color : theme.colors.mutedText }]}>
+              {rank.name}
+            </Text>
+            <Text style={[styles.rankStatus, { color: rank.unlocked ? theme.colors.accentRed : theme.colors.mutedText }]}>
+              {rank.current ? 'ATUAL' : rank.unlocked ? 'LIBERADO' : `BLOQUEADO · NÍVEL ${rank.requiredLevel}`}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Text style={styles.borderLabel}>BORDAS DE PERFIL</Text>
+      <View style={styles.borderList}>
+        {progression.borders.map(border => (
+          <View
+            key={border.id}
+            accessibilityLabel={`${border.name}, ${border.unlocked ? 'liberada' : `bloqueada até o nível ${border.requiredLevel}`}`}
+            style={[
+              styles.borderOption,
+              { borderColor: border.unlocked ? border.color : theme.colors.panelBorder },
+              !border.unlocked && styles.lockedBorder,
+            ]}
+          >
+            <View style={[styles.borderSwatch, { borderColor: border.color }]} />
+            <Text style={[styles.borderName, { color: border.unlocked ? theme.colors.text : theme.colors.mutedText }]}>
+              {border.name}
+            </Text>
+            <Text style={[styles.borderStatus, { color: border.unlocked ? theme.colors.accentRed : theme.colors.mutedText }]}>
+              {border.unlocked ? '✓' : 'LOCK'}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export default function ProfileScreen() {
   const { theme } = useM7Theme('profile');
   const progression = getProfileProgression();
@@ -139,8 +190,8 @@ export default function ProfileScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <View>
-            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE / IDENTIDADE</Text>
-            <Text style={styles.title}>Identidade</Text>
+            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE / PERFIL</Text>
+            <Text style={styles.title}>Perfil</Text>
           </View>
           <Text style={[styles.m7Mark, { color: theme.colors.accentRed }]}>MENCE</Text>
         </View>
@@ -163,7 +214,7 @@ export default function ProfileScreen() {
             />
             <View style={styles.identity}>
               <View style={styles.nameRow}>
-                <Text style={styles.name}>SEU PERFIL</Text>
+                <Text style={styles.name}>VOCÊ</Text>
               </View>
               <Text style={styles.handle}>@voce.mence</Text>
               {earnedBadges.length > 0 ? (
@@ -215,53 +266,6 @@ export default function ProfileScreen() {
         {mediaError ? <Text accessibilityRole="alert" style={styles.error}>{mediaError}</Text> : null}
         {badgeError ? <Text accessibilityRole="alert" style={styles.error}>{badgeError}</Text> : null}
 
-        <View style={[styles.progressionCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
-          <GlassBackground theme={theme} intensity={68} />
-          <View style={styles.progressionHeading}>
-            <Text style={styles.sectionTitle}>NÍVEIS & CONQUISTAS</Text>
-            <Text style={[styles.progressionLevel, { color: theme.colors.accentRed }]}>
-              NÍVEL {String(progression.level).padStart(2, '0')}
-            </Text>
-          </View>
-          <Text style={styles.progressionNote}>
-            Progressão demonstrativa local; os níveis ainda não são sincronizados com a conta.
-          </Text>
-          <View style={styles.rankList}>
-            {progression.ranks.map(rank => (
-              <View key={rank.id} style={[styles.rankRow, { borderColor: rank.current ? rank.color : theme.colors.panelBorder }]}>
-                <Text style={[styles.rankName, { color: rank.unlocked ? rank.color : theme.colors.mutedText }]}>
-                  {rank.name}
-                </Text>
-                <Text style={[styles.rankStatus, { color: rank.unlocked ? theme.colors.accentRed : theme.colors.mutedText }]}>
-                  {rank.current ? 'ATUAL' : rank.unlocked ? 'LIBERADO' : `BLOQUEADO · NÍVEL ${rank.requiredLevel}`}
-                </Text>
-              </View>
-            ))}
-          </View>
-          <Text style={styles.borderLabel}>BORDAS DE PERFIL</Text>
-          <View style={styles.borderList}>
-            {progression.borders.map(border => (
-              <View
-                key={border.id}
-                accessibilityLabel={`${border.name}, ${border.unlocked ? 'liberada' : `bloqueada até o nível ${border.requiredLevel}`}`}
-                style={[
-                  styles.borderOption,
-                  { borderColor: border.unlocked ? border.color : theme.colors.panelBorder },
-                  !border.unlocked && styles.lockedBorder,
-                ]}
-              >
-                <View style={[styles.borderSwatch, { borderColor: border.color }]} />
-                <Text style={[styles.borderName, { color: border.unlocked ? theme.colors.text : theme.colors.mutedText }]}>
-                  {border.name}
-                </Text>
-                <Text style={[styles.borderStatus, { color: border.unlocked ? theme.colors.accentRed : theme.colors.mutedText }]}>
-                  {border.unlocked ? '✓' : 'LOCK'}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </View>
-
         <View style={styles.sectionHeading}>
           <Text style={styles.sectionTitle}>DESTAQUES</Text>
           <Text style={styles.sectionHint}>SUA COLEÇÃO</Text>
@@ -307,6 +311,8 @@ export default function ProfileScreen() {
             </Pressable>
           ))}
         </View>
+
+        <ProgressionCard progression={progression} theme={theme} />
 
         <View style={[styles.linksCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <GlassBackground theme={theme} intensity={68} />
@@ -725,15 +731,15 @@ const styles = StyleSheet.create({
     gap: 17,
   },
   highlightItem: {
-    width: 58,
+    width: 64,
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   highlightRing: {
-    width: 51,
-    height: 51,
-    borderWidth: 1,
-    borderRadius: 17,
+    width: 58,
+    height: 58,
+    borderWidth: 2,
+    borderRadius: 29,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 3,
@@ -741,7 +747,7 @@ const styles = StyleSheet.create({
   highlightInner: {
     flex: 1,
     width: '100%',
-    borderRadius: 13,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -751,7 +757,7 @@ const styles = StyleSheet.create({
   highlightTitle: {
     color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.bodyBold,
-    fontSize: 7,
+    fontSize: 8,
     letterSpacing: 0.5,
   },
   postGrid: {

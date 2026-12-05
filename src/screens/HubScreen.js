@@ -13,7 +13,6 @@ import { ThemedText as Text } from '../components/ThemedText';
 import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import MediaSaver from '../components/MediaSaver';
-import ThemeControls from '../components/ThemeControls';
 import { BreathingAvatar } from '../components/VideoAvatar';
 import offlineQueue from '../services/storage/offlineQueue';
 import {
@@ -27,10 +26,10 @@ import { useM7Theme } from '../theme/M7ThemeProvider';
 import { getFriendlyErrorMessage } from '../utils/errorMessages';
 
 const stats = [
-  { label: 'APP MODES', value: '04', accent: m7Theme.colors.accentRed },
-  { label: 'CHAT THREADS', value: '04', accent: m7Theme.colors.highlight },
-  { label: 'FEED SIGNALS', value: '03', accent: m7Theme.colors.crimson },
-  { label: 'REEL CHANNELS', value: '03', accent: m7Theme.colors.accentRed },
+  { label: 'MENSAGENS', value: '04', accent: m7Theme.colors.accentRed },
+  { label: 'CONEXÕES', value: '04', accent: m7Theme.colors.highlight },
+  { label: 'SINAIS', value: '03', accent: m7Theme.colors.crimson },
+  { label: 'REELS', value: '03', accent: m7Theme.colors.accentRed },
 ];
 
 const shortcuts = [
@@ -276,21 +275,21 @@ export default function HubScreen({ navigation }) {
       >
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <View>
-            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE / SEU ESPAÇO</Text>
-            <Text style={styles.title}>Núcleo M7</Text>
+            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE / COMUNIDADE</Text>
+            <Text style={styles.title}>Seu espaço</Text>
           </View>
           <View style={styles.coreBadge}>
             <View style={styles.coreDot} />
-            <Text style={styles.coreBadgeText}>LOCAL CORE</Text>
+            <Text style={styles.coreBadgeText}>MEMBRO MENCE</Text>
           </View>
         </View>
 
         <View style={[styles.operationsStrip, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <GlassBackground theme={theme} intensity={82} />
           <View style={styles.operationsCopy}>
-            <Text style={styles.operationsLabel}>SYSTEM OVERVIEW</Text>
+            <Text style={styles.operationsLabel}>ATIVIDADE DA CONTA</Text>
             <Text style={[styles.operationsStatus, { color: queueMonitor.status === 'error' ? '#FF8B8B' : theme.colors.success }]}>
-              {queueMonitor.status === 'error' ? 'LOCAL STORAGE · ATTENTION' : 'LOCAL CORE · OPERATIONAL'}
+              {queueMonitor.status === 'error' ? 'ARMAZENAMENTO · ATENÇÃO' : 'PERFIL ATIVO · MENSAGENS LOCAIS'}
             </Text>
           </View>
           <View style={styles.operationsSignal}>
@@ -302,8 +301,8 @@ export default function HubScreen({ navigation }) {
         <View style={[styles.profileCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.crimson }]}>
           <GlassBackground theme={theme} intensity={68} />
           <View style={styles.profileTopLine}>
-            <Text style={styles.profileEyebrow}>OPERATIVE IDENTITY</Text>
-            <Text style={styles.profileSerial}>MENCE · PERFIL</Text>
+            <Text style={styles.profileEyebrow}>SEU PERFIL</Text>
+            <Text style={styles.profileSerial}>IDENTIDADE MENCE</Text>
           </View>
           <View style={styles.profileBody}>
             <BreathingAvatar
@@ -382,6 +381,49 @@ export default function HubScreen({ navigation }) {
           </View>
         </View>
 
+        <SectionHeading title="IR PARA" trailing="COMUNIDADE" />
+        <View style={styles.shortcutList}>
+          {shortcuts.map(shortcut => (
+            <Pressable
+              key={shortcut.route}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${shortcut.label}`}
+              onPress={() => {
+                try {
+                  navigation.navigate(shortcut.route);
+                } catch (error) {
+                  Alert.alert(
+                    'Ecrã indisponível',
+                    getFriendlyErrorMessage(error, 'Não foi possível abrir este ecrã.'),
+                  );
+                }
+              }}
+              style={({ pressed }) => [
+                styles.shortcut,
+                { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder },
+                pressed && styles.shortcutPressed,
+              ]}
+            >
+              <GlassBackground theme={theme} intensity={62} />
+              <View style={[styles.shortcutGlyphBox, { borderColor: `${shortcut.color}66` }]}>
+                <Text style={[styles.shortcutGlyph, { color: shortcut.color }]}>
+                  {shortcut.glyph}
+                </Text>
+              </View>
+              <View style={styles.shortcutText}>
+                <Text style={styles.shortcutLabel}>{shortcut.label}</Text>
+                <Text style={styles.shortcutHint}>{shortcut.hint}</Text>
+              </View>
+              <Text style={styles.shortcutArrow}>›</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <SectionHeading title="RESUMO" trailing="SUA CONTA" />
+        <View style={styles.statsGrid}>
+          {stats.map(stat => <StatCard key={stat.label} {...stat} theme={theme} />)}
+        </View>
+
         <SectionHeading title="SELOS E CONQUISTAS" trailing="COMUNIDADE" />
         <ScrollView
           horizontal
@@ -430,50 +472,7 @@ export default function HubScreen({ navigation }) {
           </Text>
         </View>
 
-        <SectionHeading title="SYSTEM SNAPSHOT" trailing="LOCAL PREVIEW" />
-        <View style={styles.statsGrid}>
-          {stats.map(stat => <StatCard key={stat.label} {...stat} theme={theme} />)}
-        </View>
-
-        <SectionHeading title="QUICK ACCESS" trailing="SWITCH MODES" />
-        <View style={styles.shortcutList}>
-          {shortcuts.map(shortcut => (
-            <Pressable
-              key={shortcut.route}
-              accessibilityRole="button"
-              accessibilityLabel={`Open ${shortcut.label}`}
-              onPress={() => {
-                try {
-                  navigation.navigate(shortcut.route);
-                } catch (error) {
-                  Alert.alert(
-                    'Ecrã indisponível',
-                    getFriendlyErrorMessage(error, 'Não foi possível abrir este ecrã.'),
-                  );
-                }
-              }}
-              style={({ pressed }) => [
-                styles.shortcut,
-                { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder },
-                pressed && styles.shortcutPressed,
-              ]}
-            >
-              <GlassBackground theme={theme} intensity={62} />
-              <View style={[styles.shortcutGlyphBox, { borderColor: `${shortcut.color}66` }]}>
-                <Text style={[styles.shortcutGlyph, { color: shortcut.color }]}>
-                  {shortcut.glyph}
-                </Text>
-              </View>
-              <View style={styles.shortcutText}>
-                <Text style={styles.shortcutLabel}>{shortcut.label}</Text>
-                <Text style={styles.shortcutHint}>{shortcut.hint}</Text>
-              </View>
-              <Text style={styles.shortcutArrow}>›</Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <SectionHeading title="PERSONALIZATION" trailing="LIVE PREVIEW" />
+        <SectionHeading title="PERSONALIZAR" trailing="APARÊNCIA" />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Abrir personalização total"
@@ -489,17 +488,15 @@ export default function HubScreen({ navigation }) {
             <Text style={[styles.shortcutGlyph, { color: theme.colors.accentRed }]}>✦</Text>
           </View>
           <View style={styles.shortcutText}>
-            <Text style={styles.shortcutLabel}>CUSTOMIZATION STUDIO</Text>
-            <Text style={styles.shortcutHint}>11 paletas · 15 headers · 8 navegações</Text>
+            <Text style={styles.shortcutLabel}>ESTÚDIO DE APARÊNCIA</Text>
+            <Text style={styles.shortcutHint}>Tema, navegação e identidade visual</Text>
           </View>
           <Text style={styles.shortcutArrow}>›</Text>
         </Pressable>
-        <ThemeControls />
-
-        <SectionHeading title="BAIXAR" trailing="LOCAL MEDIA SAVER" />
+        <SectionHeading title="MÍDIA GUARDADA" trailing="NO DISPOSITIVO" />
         <MediaSaver />
 
-        <SectionHeading title="OFFLINE QUEUE" trailing="DEVICE STORAGE" />
+        <SectionHeading title="MENSAGENS PENDENTES" trailing="FILA LOCAL" />
         <View style={[styles.queueCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <GlassBackground theme={theme} intensity={68} />
           <View style={styles.queueTopRow}>

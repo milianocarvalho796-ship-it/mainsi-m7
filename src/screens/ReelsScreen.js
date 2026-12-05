@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import { VideoView, useVideoPlayer } from 'expo-video';
@@ -33,7 +33,7 @@ const reels = [
     likes: '8.4K',
     accent: m7Theme.colors.highlight,
     backdrop: '#171317',
-    artwork: 'SIGNAL\nLOST',
+    artwork: 'NEON\nDISTRICT',
     index: '02 / 03',
     trackName: 'Mence Audio — Cyberpunk Ambient',
   },
@@ -51,7 +51,7 @@ const reels = [
   },
 ];
 
-function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
+function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShare, copied, theme }) {
   const player = useVideoPlayer(reel.videoUri || null, videoPlayer => {
     videoPlayer.loop = true;
     videoPlayer.muted = false;
@@ -68,6 +68,11 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
   }, [player, reel.videoUri]);
 
   function togglePlayback() {
+    if (!reel.videoUri) {
+      onAddVideo();
+      return;
+    }
+
     try {
       if (player.playing) {
         player.pause();
@@ -111,17 +116,20 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
         <Text style={[styles.artworkTitle, { color: reel.accent }]}>{reel.artwork}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={reel.videoUri ? 'Play or pause reel video' : 'Video preview unavailable'}
-          disabled={!reel.videoUri}
+          accessibilityLabel={reel.videoUri ? 'Play or pause reel video' : 'Choose a video for this reel'}
           onPress={togglePlayback}
-          style={[styles.playButton, { borderColor: reel.accent }, !reel.videoUri && styles.disabledPlay]}
+          style={[styles.playButton, { borderColor: reel.accent }]}
         >
           <GlassBackground theme={theme} intensity={68} />
           <Text style={[styles.playGlyph, { color: reel.accent }]}>{player.playing ? 'Ⅱ' : '▶'}</Text>
         </Pressable>
+        {!reel.videoUri ? (
+          <Text style={styles.previewPrompt}>TOQUE PARA ESCOLHER UM VÍDEO</Text>
+        ) : null}
         <LinearGradient
           colors={['#05050800', '#05050844', '#050508E8']}
           locations={[0.42, 0.7, 1]}
+          pointerEvents="none"
           style={styles.bottomScrim}
         />
       </View>
@@ -131,23 +139,19 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
           <Text style={styles.reelsHeading}>REELS</Text>
           <View style={styles.liveSignalBadge}>
             <View style={styles.liveSignalDot} />
-            <Text style={styles.liveSignalLabel}>LIVE SIGNAL</Text>
+            <Text style={styles.liveSignalLabel}>EM DESTAQUE</Text>
             <SignalSpectrum theme={theme} bars={[10, 15, 12, 18, 13]} />
           </View>
         </View>
-        {reel.id === 'reel-01' ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Add a short video from this device"
-            onPress={reel.onAddVideo}
-            style={styles.addReelButton}
-          >
-            <GlassBackground theme={theme} intensity={62} />
-            <Text style={styles.addReelText}>＋ ADD VIDEO</Text>
-          </Pressable>
-        ) : (
-          <Text style={styles.scrollHint}>SCROLL TO EXPLORE ↓</Text>
-        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add a short video from this device"
+          onPress={onAddVideo}
+          style={styles.addReelButton}
+        >
+          <GlassBackground theme={theme} intensity={62} />
+          <Text style={styles.addReelText}>＋ CRIAR REEL</Text>
+        </Pressable>
       </View>
 
       <View style={[styles.reelInfo, styles.glassReelInfo, { borderColor: theme.colors.panelBorder }]}>
@@ -216,13 +220,18 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
           </View>
           <Text style={styles.railCount}>{reel.likes}</Text>
         </Pressable>
-        <View style={styles.reelAction}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Share reel"
+          onPress={onShare}
+          style={styles.reelAction}
+        >
           <View style={[styles.railIcon, { backgroundColor: theme.tokens.colors.surface }]}>
             <GlassBackground theme={theme} intensity={68} />
             <Text style={styles.railGlyph}>↗</Text>
           </View>
           <Text style={styles.railCount}>SHARE</Text>
-        </View>
+        </Pressable>
       </View>
     </View>
   );
@@ -256,6 +265,17 @@ export default function ReelsScreen() {
     }
   }
 
+  async function shareReel(reel) {
+    try {
+      await Share.share({ message: `${reel.title} — ${reel.caption}` });
+    } catch (error) {
+      Alert.alert(
+        'Não foi possível partilhar',
+        getFriendlyErrorMessage(error, 'Tente novamente mais tarde.'),
+      );
+    }
+  }
+
   async function addVideo() {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -276,16 +296,15 @@ export default function ReelsScreen() {
       setUserReels(current => [{
         id: `user-reel-${Date.now()}`,
         creator: '@voce.mence',
-        title: 'SEU VÍDEO',
-        caption: 'Local video preview.',
+        title: 'SEU REEL',
+        caption: 'Vídeo guardado neste dispositivo.',
         likes: '0',
         accent: m7Theme.colors.accentRed,
         backdrop: '#101018',
         artwork: 'YOUR\nREEL',
         index: 'MENCE / VOCÊ',
         videoUri: asset.uri,
-        trackName: asset.fileName || 'Local video',
-        onAddVideo: addVideo,
+        trackName: asset.fileName || 'Vídeo local',
       }, ...current]);
     } catch (error) {
       Alert.alert(
@@ -295,11 +314,7 @@ export default function ReelsScreen() {
     }
   }
 
-  const visibleReels = [
-    { ...reels[0], onAddVideo: addVideo },
-    ...userReels,
-    ...reels.slice(1),
-  ];
+  const visibleReels = [reels[0], ...userReels, ...reels.slice(1)];
 
   return (
     <View
@@ -323,6 +338,8 @@ export default function ReelsScreen() {
               onLike={() => toggleLike(reel.id)}
               copied={copiedReel === reel.id}
               onCopyTrack={() => copyTrackName(reel)}
+              onAddVideo={addVideo}
+              onShare={() => shareReel(reel)}
             />
           ))}
         </ScrollView>
@@ -411,6 +428,16 @@ const styles = StyleSheet.create({
     textShadowColor: '#00000099',
     textShadowRadius: 16,
   },
+  previewPrompt: {
+    position: 'absolute',
+    top: '53%',
+    color: '#E8E6EC',
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 8,
+    letterSpacing: 1.1,
+    textShadowColor: '#000000CC',
+    textShadowRadius: 8,
+  },
   playButton: {
     position: 'absolute',
     top: '43%',
@@ -422,9 +449,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  disabledPlay: {
-    opacity: 0.6,
   },
   playGlyph: {
     fontSize: 15,
@@ -476,12 +500,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     letterSpacing: 1,
   },
-  scrollHint: {
-    color: '#C2C2C8',
-    fontFamily: m7Theme.fonts.bodyMedium,
-    fontSize: 8,
-    letterSpacing: 1.1,
-  },
   addReelButton: {
     minHeight: 28,
     alignItems: 'center',
@@ -508,7 +526,7 @@ const styles = StyleSheet.create({
   glassReelInfo: {
     left: 14,
     right: 72,
-    bottom: 22,
+    bottom: 118,
     padding: 14,
     borderWidth: 1,
     borderRadius: 22,
@@ -582,7 +600,7 @@ const styles = StyleSheet.create({
   actionRail: {
     position: 'absolute',
     right: 16,
-    bottom: 38,
+    bottom: 132,
     alignItems: 'center',
     gap: 20,
   },
