@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   isValidConversationId,
   validateTextInput,
+  validateLocalUri,
 } from '../../utils/validators';
 
 const QUEUE_STORAGE_KEY = '@mainsi/m7/offline-queue';
@@ -87,13 +88,22 @@ function normalizeQueueItem(item) {
   if (!isValidConversationId(item.conversationId)) {
     throw userError('Esta conversa não tem um identificador válido.');
   }
-  const textResult = validateTextInput(item.text, {
+  const textResult = validateTextInput(item.text || '', {
     label: 'A mensagem',
-    required: true,
     maxLength: 4000,
     multiline: true,
   });
-  if (textResult.error) {
+  const attachment = item.attachment;
+  const attachmentError = attachment
+    ? ['audio', 'image'].includes(attachment.type)
+      ? validateLocalUri(attachment.uri)
+      : 'O anexo da mensagem não é suportado.'
+    : null;
+  if (textResult.error || attachmentError || (!textResult.value && !attachment)) {
+    if (!textResult.value && !attachment) {
+      throw userError('A mensagem precisa ter texto ou um áudio gravado.');
+    }
+    if (attachmentError) throw userError(attachmentError);
     throw userError(textResult.error);
   }
   if (
@@ -105,7 +115,7 @@ function normalizeQueueItem(item) {
     throw userError('Os dados da mensagem offline estão incompletos.');
   }
 
-  return { ...item, text: textResult.value };
+  return { ...item, text: textResult.value, ...(attachment ? { attachment } : {}) };
 }
 
 const offlineQueue = {
@@ -121,6 +131,12 @@ const offlineQueue = {
       const queue = await readQueue();
       if (queue.length >= 500) {
         throw userError('A fila offline está cheia. Envie ou remova mensagens pendentes antes de continuar.');
+      }
+      if (
+        normalizedItem.attachment &&
+        queue.filter(queuedItem => queuedItem?.kind === 'chat-message' && queuedItem.attachment).length >= 20
+      ) {
+        throw userError('A fila local já contém 20 anexos. Envie ou remova anexos pendentes antes de continuar.');
       }
       const nextQueue = [...queue, normalizedItem];
       if (JSON.stringify(nextQueue).length > 2000000) {

@@ -1,6 +1,7 @@
 import m7Theme from '../theme/m7Theme';
 
-const PROFILE_LEVEL = 7;
+const PROFILE_LEVEL = 1;
+const PROFILE_POINTS_PER_LEVEL = 10;
 
 const PROFILE_RANKS = [
   { id: 'uncommon', name: 'Incomum', requiredLevel: 1, color: '#A8A5AE' },
@@ -9,10 +10,19 @@ const PROFILE_RANKS = [
 ];
 
 const PROFILE_BORDERS = [
-  { id: 'core', name: 'Mence Core', requiredLevel: 1, color: m7Theme.colors.accentRed },
-  { id: 'electric', name: 'Electric Ring', requiredLevel: 7, color: m7Theme.colors.highlight },
-  { id: 'visionary', name: 'Visionary Halo', requiredLevel: 15, color: m7Theme.colors.crimson },
+  { id: 'core', name: 'Clássica', requiredLevel: 1, color: m7Theme.colors.accentRed },
+  { id: 'electric', name: 'Dourada', requiredLevel: 7, color: m7Theme.colors.highlight },
+  { id: 'visionary', name: 'Grafite', requiredLevel: 15, color: m7Theme.colors.crimson },
 ];
+
+function getProfileLevel({ postCount = 0, engagementCount = 0 } = {}) {
+  const safePostCount = Number.isSafeInteger(postCount) ? Math.max(0, postCount) : 0;
+  const safeEngagementCount = Number.isSafeInteger(engagementCount) ? Math.max(0, engagementCount) : 0;
+  return Math.min(
+    15,
+    1 + Math.floor((safePostCount + safeEngagementCount) / PROFILE_POINTS_PER_LEVEL),
+  );
+}
 
 function getProfileProgression(level = PROFILE_LEVEL) {
   const safeLevel = Number.isFinite(level) ? Math.max(1, Math.floor(level)) : 1;
@@ -34,6 +44,8 @@ function getProfileProgression(level = PROFILE_LEVEL) {
 export {
   PROFILE_BORDERS,
   PROFILE_LEVEL,
+  PROFILE_POINTS_PER_LEVEL,
   PROFILE_RANKS,
+  getProfileLevel,
   getProfileProgression,
 };

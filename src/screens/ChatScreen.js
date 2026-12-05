@@ -16,22 +16,15 @@ import { MencePressable as Pressable } from '../components/MencePressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientButton } from '../components/Atmosphere';
 import {
-  addDoc,
   collection,
   doc,
+  limitToLast,
   onSnapshot,
   orderBy,
   query,
   setDoc,
   serverTimestamp,
 } from 'firebase/firestore';
-import {
-  deleteObject,
-  getDownloadURL,
-  ref as storageRef,
-  uploadBytes,
-} from 'firebase/storage';
-import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import {
   RecordingPresets,
@@ -47,7 +40,11 @@ import { BreathingAvatar } from '../components/VideoAvatar';
 import offlineQueue from '../services/storage/offlineQueue';
 import { loadChatCache, saveChatCache } from '../services/storage/socialCache';
 import { auth } from '../services/firebaseAuth';
-import { db, firebaseDataError, mediaStorage } from '../services/firebaseData';
+import { db, firebaseDataError } from '../services/firebaseData';
+import {
+  removeLocalChatMedia,
+  saveLocalChatMedia,
+} from '../services/storage/localChatMediaStorage';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 import { getFriendlyErrorMessage } from '../utils/errorMessages';
@@ -57,6 +54,8 @@ import {
   validateLocalUri,
   validateTextInput,
 } from '../utils/validators';
+
+const MAX_CHAT_RECORDING_MS = 60_000;
 
 function messageTime(timestamp) {
   try {
@@ -71,18 +70,13 @@ function messageTime(timestamp) {
   }
 }
 
-function getFileName(file, fallback) {
-  const name = file.name || fallback;
-  return name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || fallback;
-}
-
 function AudioAttachment({ uri, theme }) {
   const player = useAudioPlayer(uri);
   const status = useAudioPlayerStatus(player);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={status.playing ? 'Pause voice message' : 'Play voice message'}
+      accessibilityLabel={status.playing ? 'Pausar áudio' : 'Reproduzir áudio'}
       onPress={() => {
         try {
           if (status.playing) {
@@ -101,7 +95,7 @@ function AudioAttachment({ uri, theme }) {
         color={theme.colors.accentRed}
         size={16}
       />
-      <Text style={styles.audioLabel}>AUDIO MESSAGE</Text>
+      <Text style={styles.audioLabel}>ÁUDIO</Text>
     </Pressable>
   );
 }
@@ -119,12 +113,15 @@ function ChatMessage({ message, currentUserId, theme, onOpenAttachment }) {
         ]}
       >
         {message.attachment?.type === 'image' ? (
-          <Pressable onPress={() => onOpenAttachment(message.attachment.url)}>
-            <Image source={{ uri: message.attachment.url }} style={styles.messageImage} />
+          <Pressable
+            disabled={Boolean(message.attachment.uri)}
+            onPress={() => onOpenAttachment(message.attachment.url)}
+          >
+            <Image source={{ uri: message.attachment.uri || message.attachment.url }} style={styles.messageImage} />
           </Pressable>
         ) : null}
         {message.attachment?.type === 'audio' ? (
-          <AudioAttachment uri={message.attachment.url} theme={theme} />
+          <AudioAttachment uri={message.attachment.uri || message.attachment.url} theme={theme} />
         ) : null}
         {message.attachment?.type === 'text' ? (
           <Pressable
@@ -144,7 +141,9 @@ function ChatMessage({ message, currentUserId, theme, onOpenAttachment }) {
           </Text>
         ) : null}
         <Text style={styles.messageTime}>
-          {message.status === 'queued' ? 'PENDING LOCAL · ' : ''}{messageTime(message.createdAt)}
+          {message.status === 'queued'
+            ? `${message.attachment ? 'LOCAL · ' : 'AGUARDANDO · '}`
+            : ''}{messageTime(message.createdAt)}
         </Text>
       </View>
     </View>
@@ -170,12 +169,26 @@ export default function ChatScreen({ navigation, route }) {
   const recorder = useAudioRecorder(RecordingPresets.LOW_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
   const scrollRef = useRef(null);
+  const isRecordingRef = useRef(false);
 
   const messagesRef = useMemo(() => (
     currentUser && db && isValidConversationId(conversation.id)
       ? collection(db, 'rooms', conversation.id, 'messages')
       : null
   ), [conversation.id, currentUser]);
+
+  useEffect(() => () => {
+    if (!isRecordingRef.current) return;
+    recorder.stop().catch(error => console.warn('Unable to stop chat recording:', error));
+    setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true })
+      .catch(error => console.warn('Unable to restore audio playback mode:', error));
+  }, [recorder]);
+
+  useEffect(() => {
+    if (recorderState.isRecording && recorderState.durationMillis >= MAX_CHAT_RECORDING_MS) {
+      toggleAudioRecording();
+    }
+  }, [recorderState.durationMillis, recorderState.isRecording]);
 
   useEffect(() => {
     let active = true;
@@ -200,7 +213,7 @@ export default function ChatScreen({ navigation, route }) {
     let unsubscribe;
     try {
       unsubscribe = onSnapshot(
-        query(messagesRef, orderBy('createdAt', 'asc')),
+        query(messagesRef, orderBy('createdAt', 'asc'), limitToLast(100)),
         snapshot => {
           if (!active) {
             return;
@@ -364,15 +377,11 @@ export default function ChatScreen({ navigation, route }) {
 
   async function sendAttachment(uri, name, type, mimeType) {
     if (!currentUser) {
-      setError('Entre na sua conta para enviar arquivos.');
+      setError('Entre na sua conta para guardar uma mídia na conversa.');
       return;
     }
     if (!isValidConversationId(conversation.id)) {
       setError('Esta conversa não tem um identificador válido.');
-      return;
-    }
-    if (!messagesRef || !mediaStorage) {
-      setError(firebaseDataError || 'O envio de anexos está temporariamente indisponível.');
       return;
     }
     if (sending) {
@@ -387,50 +396,37 @@ export default function ChatScreen({ navigation, route }) {
     if (
       uriError ||
       nameResult.error ||
-      !['image', 'audio', 'text'].includes(type) ||
-      (type === 'text' && !nameResult.value.toLowerCase().endsWith('.txt'))
+      !['image', 'audio'].includes(type)
     ) {
-      setError(uriError || nameResult.error || 'O tipo de anexo selecionado não é válido.');
+      setError(uriError || nameResult.error || 'Apenas imagens e áudios podem ser guardados na conversa.');
       return;
     }
 
     setSending(true);
     setError('');
-    let uploadedRef;
+    let savedMedia;
     try {
-      const sourceFile = new File(uri);
-      if (!sourceFile.exists) {
-        throw new Error('O arquivo selecionado não está mais disponível.');
-      }
-
-      const safeName = getFileName({ name: nameResult.value }, `${type}-${Date.now()}`);
-      const path = `rooms/${conversation.id}/${currentUser.uid}/${Date.now()}-${safeName}`;
-      uploadedRef = storageRef(mediaStorage, path);
-      const bytes = new Uint8Array(await sourceFile.arrayBuffer());
-      await uploadBytes(uploadedRef, bytes, {
-        contentType: mimeType || 'application/octet-stream',
-      });
-      const url = await getDownloadURL(uploadedRef);
-      await addDoc(messagesRef, {
+      savedMedia = await saveLocalChatMedia(uri, nameResult.value, mimeType, type);
+      const localMessage = {
+        id: `${conversation.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        kind: 'chat-message',
+        conversationId: conversation.id,
+        sender: 'me',
         senderId: currentUser.uid,
-        senderName: sanitizeInput(currentUser.displayName || currentUser.email || 'Pessoa Mence').slice(0, 80),
         text: '',
-        attachment: { type, name: safeName, mimeType: mimeType || null, url },
-        createdAt: serverTimestamp(),
-      });
-    } catch (uploadError) {
-      let cleanupDetail = '';
-      if (uploadedRef) {
-        try {
-          await deleteObject(uploadedRef);
-        } catch (cleanupError) {
-          cleanupDetail = ` ${getFriendlyErrorMessage(cleanupError, 'O ficheiro temporário não pôde ser removido.')}`;
-        }
-      }
-      setError(`${getFriendlyErrorMessage(
-        uploadError,
-        'O ficheiro não foi enviado. Verifique a ligação e as permissões do Firebase.',
-      )}${cleanupDetail}`);
+        attachment: { type, ...savedMedia },
+        status: 'queued',
+        createdAt: new Date().toISOString(),
+        time: messageTime(new Date()),
+      };
+      await offlineQueue.enqueue(localMessage);
+      setQueuedMessages(current => [...current, localMessage]);
+    } catch (attachmentError) {
+      if (savedMedia?.uri) removeLocalChatMedia(savedMedia.uri);
+      setError(getFriendlyErrorMessage(
+        attachmentError,
+        'A mídia não foi guardada. Verifique o espaço disponível neste dispositivo.',
+      ));
     } finally {
       setSending(false);
     }
@@ -440,41 +436,25 @@ export default function ChatScreen({ navigation, route }) {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        setError('Permissão da galeria necessária para enviar uma foto.');
+        setError('Permita o acesso à galeria para escolher uma foto.');
         return;
       }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
-        quality: 0.85,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.65,
       });
-      if (result.canceled || !result.assets?.[0]) {
-        return;
-      }
+      if (result.canceled || !result.assets?.[0]) return;
       const asset = result.assets[0];
       await sendAttachment(
         asset.uri,
-        asset.fileName || `photo-${Date.now()}.jpg`,
+        asset.fileName || `foto-${Date.now()}.jpg`,
         'image',
         asset.mimeType || 'image/jpeg',
       );
     } catch (pickerError) {
-      setError(getFriendlyErrorMessage(pickerError, 'Não foi possível selecionar a foto. Verifique as permissões da galeria.'));
-    }
-  }
-
-  async function selectTextFile() {
-    try {
-      const result = await File.pickFileAsync({ mimeTypes: ['text/plain'] });
-      if (result.canceled) {
-        return;
-      }
-      if (!result.result.name?.toLowerCase().endsWith('.txt')) {
-        setError('Selecione um arquivo com extensão .txt.');
-        return;
-      }
-      await sendAttachment(result.result.uri, result.result.name, 'text', 'text/plain');
-    } catch (pickerError) {
-      setError(getFriendlyErrorMessage(pickerError, 'Não foi possível selecionar o ficheiro TXT.'));
+      setError(getFriendlyErrorMessage(pickerError, 'Não foi possível escolher a foto.'));
     }
   }
 
@@ -483,6 +463,7 @@ export default function ChatScreen({ navigation, route }) {
     try {
       if (recorderState.isRecording) {
         await recorder.stop();
+        isRecordingRef.current = false;
         await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
         if (recorder.uri) {
           await sendAttachment(recorder.uri, `voice-${Date.now()}.m4a`, 'audio', 'audio/mp4');
@@ -500,6 +481,7 @@ export default function ChatScreen({ navigation, route }) {
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
+      isRecordingRef.current = true;
     } catch (recordError) {
       setRecordingError(getFriendlyErrorMessage(recordError, 'Não foi possível gravar áudio. Verifique a permissão do microfone e tente novamente.'));
       try {
@@ -547,7 +529,7 @@ export default function ChatScreen({ navigation, route }) {
           <View style={styles.headerCopy}>
             <Text style={styles.title}>{conversation.name || 'Mence'}</Text>
             <Text style={[styles.connection, { color: connectionState === 'connected' ? theme.colors.accentRed : theme.colors.highlight }]}>
-              {connectionState === 'connected' ? 'FIREBASE · LIVE' : connectionState === 'connecting' ? 'CONNECTING…' : connectionState === 'signedOut' ? 'SIGN IN REQUIRED' : 'CONNECTION ISSUE'}
+              {connectionState === 'connected' ? 'CONECTADO' : connectionState === 'connecting' ? 'CONECTANDO…' : connectionState === 'signedOut' ? 'ENTRE NA SUA CONTA' : 'SEM CONEXÃO'}
             </Text>
           </View>
           <Text style={[styles.brandMark, { color: theme.colors.accentRed }]}>MENCE</Text>
@@ -555,7 +537,7 @@ export default function ChatScreen({ navigation, route }) {
 
         <View style={[styles.notice, { borderColor: theme.colors.panelBorder, backgroundColor: theme.tokens.colors.surface }]}>
           <GlassBackground theme={theme} intensity={64} />
-          <Text style={styles.noticeText}>MENSAGENS EM TEMPO REAL</Text>
+          <Text style={styles.noticeText}>MENSAGENS SINCRONIZADAS · FOTOS E ÁUDIOS NESTE DISPOSITIVO</Text>
         </View>
 
         <FlatList
@@ -598,22 +580,19 @@ export default function ChatScreen({ navigation, route }) {
         <View style={[styles.composer, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <GlassBackground theme={theme} intensity={66} />
           <View style={styles.attachmentActions}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Send photo" disabled={sending} onPress={selectPhoto} style={styles.attachmentButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Guardar foto nesta conversa" disabled={sending} onPress={selectPhoto} style={styles.attachmentButton}>
               <MenceIcon name="image" color={theme.colors.accentRed} size={19} />
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Record or send audio" disabled={sending} onPress={toggleAudioRecording} style={styles.attachmentButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel={recorderState.isRecording ? 'Parar gravação' : 'Gravar áudio nesta conversa'} disabled={sending} onPress={toggleAudioRecording} style={styles.attachmentButton}>
               <MenceIcon
                 name={recorderState.isRecording ? 'stop' : 'mic'}
                 color={recorderState.isRecording ? theme.colors.highlight : theme.colors.accentRed}
                 size={18}
               />
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Send TXT file" disabled={sending} onPress={selectTextFile} style={styles.attachmentButton}>
-              <MenceIcon name="file" color={theme.colors.highlight} size={18} />
-            </Pressable>
           </View>
           <TextInput
-            accessibilityLabel="Write a chat message"
+            accessibilityLabel="Escrever mensagem"
             editable={!sending && !recorderState.isRecording}
             multiline
             maxLength={4000}
@@ -628,7 +607,7 @@ export default function ChatScreen({ navigation, route }) {
             value={draft}
           />
           <GradientButton
-            accessibilityLabel={sending ? 'Sending' : 'Send message'}
+            accessibilityLabel={sending ? 'Enviando' : 'Enviar mensagem'}
             disabled={sending || !draft.trim()}
             theme={theme}
             onPress={sendText}

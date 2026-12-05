@@ -26,11 +26,11 @@ const conversations = [
     online: true,
     unread: 2,
     time: 'now',
-    preview: 'The signal is clean. Meet you at the east gate.',
+    preview: 'Está tudo certo. Encontro você na entrada leste.',
     messages: [
-      { id: 'nova-1', sender: 'them', text: 'You seeing this light over the district?', time: '9:40 PM' },
-      { id: 'nova-2', sender: 'me', text: 'Signal is clean on my end. Where are you?', time: '9:41 PM' },
-      { id: 'nova-3', sender: 'them', text: 'The east gate. Meet you there.', time: '9:42 PM' },
+      { id: 'nova-1', sender: 'them', text: 'Você viu as luzes no centro?', time: '9:40 PM' },
+      { id: 'nova-2', sender: 'me', text: 'Vi sim. Onde você está?', time: '9:41 PM' },
+      { id: 'nova-3', sender: 'them', text: 'Na entrada leste. Te encontro aqui.', time: '9:42 PM' },
     ],
   },
   {
@@ -41,10 +41,10 @@ const conversations = [
     online: true,
     unread: 0,
     time: '4m',
-    preview: 'Keys rotated. Channel is yours.',
+    preview: 'Pronto, pode falar por aqui.',
     messages: [
-      { id: 'kai-1', sender: 'them', text: 'Keys rotated. Channel is yours.', time: '9:36 PM' },
-      { id: 'kai-2', sender: 'me', text: 'Copy. Keeping this channel private.', time: '9:37 PM' },
+      { id: 'kai-1', sender: 'them', text: 'Pronto, pode falar por aqui.', time: '9:36 PM' },
+      { id: 'kai-2', sender: 'me', text: 'Certo. Esta conversa é privada.', time: '9:37 PM' },
     ],
   },
   {
@@ -121,7 +121,7 @@ function ConversationRow({ conversation, onPress, theme }) {
           <Text style={styles.handle}>{conversation.handle}</Text>
           <View style={styles.encryptedLabel}>
             <MenceIcon name="lock" size={12} color={theme.colors.accentRed} />
-            <Text style={styles.encryptedText}>PRIVATE THREAD</Text>
+            <Text style={styles.encryptedText}>CONVERSA PRIVADA</Text>
           </View>
         </View>
       </View>
@@ -196,7 +196,7 @@ export default function ChatsScreen({ navigation }) {
           <Text style={styles.securityMessage}>
             {preferences.ghostMode
               ? 'MODO FANTASMA · PRESENÇA OCULTA'
-              : 'MENSAGENS PRIVADAS · FILA OFFLINE PRONTA'}
+              : 'MENSAGENS GUARDADAS NESTE DISPOSITIVO'}
           </Text>
           <SignalSpectrum theme={theme} bars={[18, 30, 22, 38, 26, 34, 20, 32]} />
         </View>
@@ -249,13 +249,13 @@ export default function ChatsScreen({ navigation }) {
             windowSize={7}
             removeClippedSubviews
             ListEmptyComponent={(
-              <Text style={styles.emptyState}>NO SIGNALS MATCH THAT SEARCH</Text>
+              <Text style={styles.emptyState}>Nenhuma conversa encontrada.</Text>
             )}
           />
 
           <View style={styles.queueFooter}>
             <View style={styles.queueDot} />
-            <Text style={styles.queueFooterText}>OFFLINE MESSAGE QUEUE READY</Text>
+            <Text style={styles.queueFooterText}>MENSAGENS PENDENTES NESTE DISPOSITIVO</Text>
           </View>
         </>
       </GhostMode>

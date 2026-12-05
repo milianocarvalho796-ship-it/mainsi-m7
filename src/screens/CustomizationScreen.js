@@ -280,7 +280,7 @@ export default function CustomizationScreen({ navigation }) {
               </Animated.View>
             </Pressable>
             <View style={styles.interactionCopy}>
-              <Text style={styles.interactionTitle}>Ícone com pulso e quique</Text>
+              <Text style={styles.interactionTitle}>Ícone com animação suave</Text>
               <Text style={styles.previewNote}>Toque no ícone para testar o quique.</Text>
             </View>
           </View>

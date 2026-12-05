@@ -43,20 +43,20 @@ import { loadFeedCache, saveFeedCache } from '../services/storage/socialCache';
 
 const microPosts = [
   {
-    id: 'signal-01',
+    id: 'community-post-01',
     initials: 'NV',
     handle: '@nova.exe',
     time: '2m',
-    text: 'City lights hit different when the whole grid is yours. Stay electric. ⚡',
+    text: 'As luzes da cidade ficam ainda mais bonitas à noite. ✨',
     likes: 128,
     replies: 14,
   },
   {
-    id: 'signal-02',
+    id: 'community-post-02',
     initials: 'K7',
     handle: '@kairo_7',
     time: '18m',
-    text: 'Reminder from the underground: protect your peace like it is encrypted.',
+    text: 'Lembrete: cuide da sua tranquilidade e dos seus limites.',
     likes: 86,
     replies: 9,
   },
@@ -68,6 +68,7 @@ const initialStories = [
   { id: 'kairo', name: 'Kai Mori', initials: 'KM', color: m7Theme.colors.highlight },
   { id: 'ghost', name: 'Ghost Unit', initials: 'GU', color: m7Theme.colors.crimson },
 ];
+const MAX_FEED_IMAGE_BYTES = 512 * 1024;
 
 function formatPostTime(createdAt) {
   if (!createdAt) return 'AGORA';
@@ -93,7 +94,7 @@ function AudioTrackPlayer({ uri, title, theme }) {
       <GlassBackground theme={theme} intensity={58} />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={status.playing ? `Pause ${title}` : `Play ${title}`}
+        accessibilityLabel={status.playing ? `Pausar ${title}` : `Reproduzir ${title}`}
         onPress={() => {
           try {
             if (status.playing) {
@@ -115,7 +116,7 @@ function AudioTrackPlayer({ uri, title, theme }) {
       </Pressable>
       <View style={styles.trackDetails}>
         <Text numberOfLines={1} style={styles.trackTitle}>{title}</Text>
-        <Text style={styles.trackSubtitle}>LOCAL AUDIO · DEVICE PLAYBACK</Text>
+        <Text style={styles.trackSubtitle}>ÁUDIO LOCAL · REPRODUÇÃO NO DISPOSITIVO</Text>
       </View>
       <MenceIcon name="music" color={theme.colors.accentRed} size={18} />
     </View>
@@ -159,12 +160,21 @@ function PostVideo({ uri, style }) {
   );
 }
 
-function Avatar({ initials, variant = 'green', size = 38 }) {
+function getBorderColor(theme, borderId) {
+  const colors = {
+    core: theme.colors.accentRed,
+    electric: theme.colors.highlight,
+    visionary: theme.colors.crimson,
+  };
+  return colors[borderId] || null;
+}
+
+function Avatar({ initials, variant = 'green', size = 38, borderId }) {
   const { theme } = useM7Theme('feed');
   return (
     <BreathingAvatar
       initials={initials}
-      accentColor={variant === 'purple' ? theme.colors.crimson : theme.colors.accentRed}
+      accentColor={getBorderColor(theme, borderId) || (variant === 'purple' ? theme.colors.crimson : theme.colors.accentRed)}
       neonIntensity={theme.effects.neonIntensity}
       wallpaperScope="feed"
       size={size}
@@ -176,7 +186,7 @@ function LikeButton({ liked, count, onPress, disabled = false }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={liked ? 'Unlike post' : 'Like post'}
+      accessibilityLabel={liked ? 'Remover curtida' : 'Curtir publicação'}
       accessibilityState={{ selected: liked, disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -205,13 +215,16 @@ function FeedCard({ children, style }) {
 
 function MicroPost({ post, liked, onLike, theme }) {
   return (
-    <FeedCard style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <FeedCard style={[styles.postCard, {
+      backgroundColor: theme.tokens.colors.surface,
+      borderColor: getBorderColor(theme, post.authorBorderId) || theme.colors.panelBorder,
+    }]}>
       <GlassBackground theme={theme} intensity={68} />
       <View style={styles.postHeader}>
         <Avatar initials={post.initials} />
         <View style={styles.identity}>
           <Text style={styles.handle}>{post.handle}</Text>
-          <Text style={styles.timestamp}>{post.time} ago · SIGNAL</Text>
+          <Text style={styles.timestamp}>há {post.time} · COMUNIDADE</Text>
         </View>
         <MenceIcon name="more" color={theme.colors.mutedText} size={20} />
       </View>
@@ -222,7 +235,7 @@ function MicroPost({ post, liked, onLike, theme }) {
           <MenceIcon name="comment" color={theme.colors.mutedText} size={17} />
           <Text style={styles.actionCount}>{post.replies}</Text>
         </View>
-        <Text style={styles.signalTag}>#CYBERNOTES</Text>
+        <Text style={styles.signalTag}>#COMUNIDADE</Text>
       </View>
     </FeedCard>
   );
@@ -236,7 +249,7 @@ function FeaturedPost({ liked, onLike, theme }) {
         <Avatar initials="NX" variant="purple" />
         <View style={styles.identity}>
           <Text style={styles.handle}>@neon.archive</Text>
-          <Text style={styles.timestamp}>Yesterday · NIGHT TRANSMISSION</Text>
+          <Text style={styles.timestamp}>Ontem · VIDA NA CIDADE</Text>
         </View>
         <MenceIcon name="more" color={theme.colors.mutedText} size={20} />
       </View>
@@ -256,7 +269,7 @@ function FeaturedPost({ liked, onLike, theme }) {
       </View>
 
       <Text style={styles.featuredText}>
-        Last train, first light. A little transmission from the edge of the city.
+        Último comboio, primeiras luzes. Um registo da cidade ao anoitecer.
       </Text>
       <View style={styles.featuredFooter}>
         <LikeButton liked={liked} count={342} onPress={onLike} />
@@ -272,6 +285,7 @@ function FeaturedPost({ liked, onLike, theme }) {
 
 function FollowButton({ targetUid, currentUid, theme }) {
   const [following, setFollowing] = useState(false);
+  const [requested, setRequested] = useState(false);
   const [busy, setBusy] = useState(false);
   const [followError, setFollowError] = useState('');
 
@@ -285,13 +299,22 @@ function FollowButton({ targetUid, currentUid, theme }) {
     error => setFollowError(getFriendlyErrorMessage(error, 'Não foi possível carregar o estado de seguimento.')),
   ), [targetUid, currentUid]);
 
+  useEffect(() => subscribeToFollowRequest(
+    targetUid,
+    currentUid,
+    setRequested,
+    error => setFollowError(getFriendlyErrorMessage(error, 'Não foi possível carregar o pedido de seguimento.')),
+  ), [targetUid, currentUid]);
+
   if (!targetUid || targetUid === currentUid) return null;
 
   async function toggleFollow() {
     if (busy) return;
     setBusy(true);
     try {
-      await setProfileFollow(targetUid, !following);
+      const result = await setProfileFollow(targetUid, !following && !requested);
+      setFollowing(result.following);
+      setRequested(result.requested);
     } catch (error) {
       Alert.alert('Não foi possível atualizar', getFriendlyErrorMessage(error, 'Tente seguir novamente mais tarde.'));
     } finally {
@@ -303,13 +326,13 @@ function FollowButton({ targetUid, currentUid, theme }) {
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ selected: following, disabled: busy }}
+        accessibilityState={{ selected: following || requested, disabled: busy }}
         disabled={busy}
         onPress={toggleFollow}
-        style={[styles.followButton, { borderColor: following ? theme.colors.panelBorder : theme.colors.accentRed }]}
+        style={[styles.followButton, { borderColor: following || requested ? theme.colors.panelBorder : theme.colors.accentRed }]}
       >
-        <Text style={[styles.followText, { color: following ? theme.colors.mutedText : theme.colors.accentRed }]}>
-          {following ? 'SEGUINDO' : '+ SEGUIR'}
+        <Text style={[styles.followText, { color: following || requested ? theme.colors.mutedText : theme.colors.accentRed }]}>
+          {following ? 'SEGUINDO' : requested ? 'SOLICITADO' : '+ SEGUIR'}
         </Text>
       </Pressable>
       {followError ? (
@@ -321,10 +344,12 @@ function FollowButton({ targetUid, currentUid, theme }) {
   );
 }
 
-function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
+function NetworkPost({ post, currentUid, theme, onComment, onShare, onRepost }) {
   const [liked, setLiked] = useState(false);
+  const [reposted, setReposted] = useState(false);
   const [interactionError, setInteractionError] = useState('');
   const [likeBusy, setLikeBusy] = useState(false);
+  const [repostBusy, setRepostBusy] = useState(false);
 
   useEffect(() => subscribeToPostInteraction(
     post.id,
@@ -332,6 +357,14 @@ function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
     currentUid,
     setLiked,
     error => setInteractionError(getFriendlyErrorMessage(error, 'Não foi possível carregar as interações.')),
+  ), [post.id, currentUid]);
+
+  useEffect(() => subscribeToPostInteraction(
+    post.id,
+    'reposts',
+    currentUid,
+    setReposted,
+    error => setInteractionError(getFriendlyErrorMessage(error, 'Não foi possível carregar os reposts.')),
   ), [post.id, currentUid]);
 
   async function toggleLike() {
@@ -351,14 +384,39 @@ function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
     }
   }
 
+  async function toggleRepost() {
+    if (repostBusy) return;
+    const nextReposted = !reposted;
+    setReposted(nextReposted);
+    setRepostBusy(true);
+    try {
+      await onRepost(post, nextReposted);
+    } catch (error) {
+      setReposted(!nextReposted);
+      setInteractionError(getFriendlyErrorMessage(error, 'Não foi possível atualizar o repost.'));
+    } finally {
+      setRepostBusy(false);
+    }
+  }
+
   return (
-    <FeedCard style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+    <FeedCard style={[styles.postCard, {
+      backgroundColor: theme.tokens.colors.surface,
+      borderColor: getBorderColor(theme, post.authorBorderId) || theme.colors.panelBorder,
+    }]}>
       <GlassBackground theme={theme} intensity={68} />
       <View style={styles.postHeader}>
-        <Avatar initials={(post.authorName || 'ME').slice(0, 2).toUpperCase()} />
+        <Avatar
+          initials={(post.authorName || 'ME').slice(0, 2).toUpperCase()}
+          borderId={post.authorBorderId}
+        />
         <View style={styles.identity}>
           <Text style={styles.handle}>{post.authorName || 'Pessoa Mence'}</Text>
-          <Text style={styles.timestamp}>{formatPostTime(post.createdAt)} · MENCE</Text>
+          <Text style={styles.timestamp}>
+            {formatPostTime(post.createdAt)} · {post.type === 'repost'
+              ? `REPOSTADO DE ${post.originalAuthorName || 'OUTRO PERFIL'}`
+              : 'MENCE'}
+          </Text>
         </View>
         <FollowButton targetUid={post.ownerUid} currentUid={currentUid} theme={theme} />
       </View>
@@ -369,7 +427,34 @@ function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
           <MenceIcon name="comment" color={theme.colors.mutedText} size={17} />
           <Text style={styles.actionCount}>{post.commentCount || 0}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => onShare(post)} style={styles.action}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={post.visibility === 'followers'
+            ? 'Publicações privadas não podem ser repostadas'
+            : reposted ? 'Remover repost' : 'Repostar publicação'}
+          accessibilityState={{
+            selected: reposted,
+            disabled: repostBusy || post.ownerUid === currentUid || post.visibility === 'followers',
+          }}
+          disabled={repostBusy || post.ownerUid === currentUid || post.visibility === 'followers'}
+          onPress={toggleRepost}
+          style={styles.action}
+        >
+          <MenceIcon name="sync" color={reposted ? theme.colors.accentRed : theme.colors.mutedText} size={17} />
+          <Text style={[styles.actionCount, reposted && { color: theme.colors.accentRed }]}>
+            {post.repostCount || 0}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={post.visibility === 'followers'
+            ? 'Publicações privadas não podem ser partilhadas fora do Mence'
+            : 'Partilhar publicação'}
+          accessibilityState={{ disabled: post.visibility === 'followers' }}
+          disabled={post.visibility === 'followers'}
+          onPress={() => onShare(post)}
+          style={styles.action}
+        >
           <MenceIcon name="share" color={theme.colors.mutedText} size={17} />
           <Text style={styles.actionCount}>{post.shareCount || 0}</Text>
         </Pressable>
@@ -466,18 +551,20 @@ export default function FeedScreen() {
         return;
       }
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images', 'videos'],
-        allowsEditing: false,
-        quality: 0.9,
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.65,
       });
       if (!result.canceled && result.assets?.[0]) {
         const asset = result.assets[0];
         const uriError = validateLocalUri(asset.uri);
-        if (uriError) {
-          setDraftError(uriError);
+        const imageSize = uriError ? 0 : asset.fileSize ?? new File(asset.uri).size;
+        if (uriError || imageSize > MAX_FEED_IMAGE_BYTES) {
+          setDraftError(uriError || 'A imagem deve ter até 512 KB para manter o carregamento leve.');
           return;
         }
-        setDraftMedia({ uri: asset.uri, type: asset.type === 'video' ? 'video' : 'image' });
+        setDraftMedia({ uri: asset.uri, type: 'image' });
         setDraftError('');
       }
     } catch (error) {
@@ -586,14 +673,22 @@ export default function FeedScreen() {
   }
 
   async function sharePost(post) {
+    if (post.visibility === 'followers') {
+      Alert.alert('Publicação privada', 'Esta publicação não pode ser partilhada fora do Mence.');
+      return;
+    }
     try {
       const result = await Share.share({ message: post.text });
-      if (result.action !== Share.dismissedAction) {
+      if (result.action !== Share.dismissedAction && post.ownerUid !== currentUid) {
         await setPostInteraction(post.id, 'shares', true);
       }
     } catch (error) {
       Alert.alert('Não foi possível partilhar', getFriendlyErrorMessage(error, 'Tente novamente mais tarde.'));
     }
+  }
+
+  async function updateRepost(post, active) {
+    await setPostInteraction(post.id, 'reposts', active);
   }
 
   const feedItems = activeStream === 'notes'
@@ -633,6 +728,7 @@ export default function FeedScreen() {
             setCommentError('');
           }}
           onShare={sharePost}
+          onRepost={updateRepost}
         />
       );
     }
@@ -666,6 +762,9 @@ export default function FeedScreen() {
           ) : null}
           {post.track ? (
             <AudioTrackPlayer uri={post.track.uri} title={post.track.title} theme={theme} />
+          ) : null}
+          {(post.media || post.track) ? (
+            <Text style={styles.localMediaNotice}>A mídia desta publicação fica apenas neste dispositivo.</Text>
           ) : null}
         </FeedCard>
       );
@@ -709,8 +808,8 @@ export default function FeedScreen() {
     <View style={[styles.screen, { backgroundColor: 'transparent' }]}>
       <View style={[styles.topBar, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
         <View>
-          <Text style={[styles.eyebrow, { color: theme.colors.mutedText }]}>MENCE / SINAL DA COMUNIDADE</Text>
-          <Text style={styles.screenTitle}>Sinal</Text>
+          <Text style={[styles.eyebrow, { color: theme.colors.mutedText }]}>MENCE / PUBLICAÇÕES</Text>
+          <Text style={styles.screenTitle}>Feed</Text>
         </View>
         <View style={styles.liveBadge}>
           <View style={[styles.liveDot, { backgroundColor: theme.colors.success }]} />
@@ -719,7 +818,7 @@ export default function FeedScreen() {
       </View>
 
       <View style={styles.storiesSection}>
-        <Text style={[styles.storiesHeading, { color: theme.colors.mutedText }]}>HISTÓRIAS DA COMUNIDADE</Text>
+        <Text style={[styles.storiesHeading, { color: theme.colors.mutedText }]}>STORIES</Text>
         <ScrollView
           horizontal
           contentContainerStyle={styles.storiesRow}
@@ -812,8 +911,8 @@ export default function FeedScreen() {
               <View style={styles.composerIdentity}>
                 <Avatar initials="ME" size={34} />
                 <View style={styles.composerIdentityCopy}>
-                  <Text style={styles.composerIdentityTitle}>SEU CANAL</Text>
-                  <Text style={styles.composerIdentityStatus}>TRANSMISSÃO PRONTA</Text>
+                  <Text style={styles.composerIdentityTitle}>NOVA PUBLICAÇÃO</Text>
+                  <Text style={styles.composerIdentityStatus}>COMPARTILHE COM SEUS SEGUIDORES</Text>
                 </View>
                 <SignalSpectrum theme={theme} bars={[12, 19, 14, 25, 16, 22, 13]} />
               </View>
@@ -825,11 +924,14 @@ export default function FeedScreen() {
                   setDraft(sanitizeInput(value, { multiline: true }));
                   setDraftError('');
                 }}
-                placeholder="Share a signal with your circle..."
+                placeholder="O que você quer compartilhar? Use @ para mencionar e # para marcar."
                 placeholderTextColor={theme.colors.mutedText}
                 style={[styles.composerInput, { color: theme.colors.text }]}
                 value={draft}
               />
+              <Text style={styles.composerHint}>
+                Use @ para mencionar e # para categorizar. Publicações com mídia não são sincronizadas; anexos permanecem locais.
+              </Text>
               {draftMedia ? (
                 <View style={styles.draftPreview}>
                   {draftMedia.type === 'video' ? (
@@ -850,7 +952,7 @@ export default function FeedScreen() {
               ) : null}
               <View style={styles.composerActions}>
                 <View style={styles.attachActions}>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Attach photo or video to post" onPress={choosePostMedia} style={styles.attachButton}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Anexar imagem local de até 512 KB" onPress={choosePostMedia} style={styles.attachButton}>
                     <MenceIcon name="image" color={theme.colors.accentRed} size={18} />
                   </Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel="Choose audio track" onPress={chooseAudioTrack} style={styles.attachButton}>
@@ -898,7 +1000,7 @@ export default function FeedScreen() {
             ) : activeStory?.uri && activeStory.type === 'video' ? (
               <StoryVideo uri={activeStory.uri} />
             ) : (
-              <Text style={styles.storyModalCopy}>STORY SIGNAL</Text>
+              <Text style={styles.storyModalCopy}>SEU STORY</Text>
             )}
             <Text style={styles.storyModalHint}>STORY VIEW · LOCAL PREVIEW</Text>
           </View>
@@ -1073,6 +1175,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
     textAlignVertical: 'top',
   },
+  composerHint: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.body,
+    fontSize: 8,
+    lineHeight: 12,
+    marginBottom: 8,
+  },
   composerActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1144,6 +1253,12 @@ const styles = StyleSheet.create({
     color: '#E2D1A5',
     fontFamily: m7Theme.fonts.body,
     fontSize: 8,
+  },
+  localMediaNotice: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 8,
+    marginTop: 8,
   },
   selectedTrack: {
     fontFamily: m7Theme.fonts.bodyMedium,

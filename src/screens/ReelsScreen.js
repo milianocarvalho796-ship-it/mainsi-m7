@@ -16,38 +16,38 @@ const reels = [
   {
     id: 'reel-01',
     creator: '@zero.afterhours',
-    title: 'THE LAST TRAIN',
-    caption: 'Somewhere between the city and the signal.',
+    title: 'ÚLTIMO TREM',
+    caption: 'Entre a cidade e a noite, cada caminho vira história.',
     likes: '12.8K',
     accent: m7Theme.colors.accentRed,
     backdrop: '#F6F7F9',
-    artwork: 'NIGHT\nRUNNER',
+    artwork: 'NOITE\nADENTRO',
     index: '01 / 03',
-    trackName: 'Mence Audio — Cyberpunk Ambient',
+    trackName: 'Mence Áudio — Ambiente',
   },
   {
     id: 'reel-02',
     creator: '@pixel.ghost',
-    title: 'GHOST IN THE GRID',
-    caption: 'A new frequency just entered the district.',
+    title: 'LUZES DA CIDADE',
+    caption: 'Um novo olhar para os lugares de sempre.',
     likes: '8.4K',
     accent: m7Theme.colors.highlight,
     backdrop: '#F6F7F9',
-    artwork: 'NEON\nDISTRICT',
+    artwork: 'CIDADE\nÀ NOITE',
     index: '02 / 03',
-    trackName: 'Mence Audio — Cyberpunk Ambient',
+    trackName: 'Mence Áudio — Cidade',
   },
   {
     id: 'reel-03',
     creator: '@neon.archive',
-    title: 'PURPLE HOUR',
-    caption: 'For the ones still awake when the world goes quiet.',
+    title: 'HORA DOURADA',
+    caption: 'Para quem encontra beleza nos momentos tranquilos.',
     likes: '21.1K',
     accent: m7Theme.colors.crimson,
     backdrop: '#F6F7F9',
-    artwork: 'AFTER\nLIGHT',
+    artwork: 'LUZ\nSERENA',
     index: '03 / 03',
-    trackName: 'Mence Audio — Cyberpunk Ambient',
+    trackName: 'Mence Áudio — Serenidade',
   },
 ];
 
@@ -184,7 +184,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShar
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Copy track name ${reel.trackName}`}
+            accessibilityLabel={`Copiar o nome da faixa ${reel.trackName}`}
             onPress={onCopyTrack}
             style={[
               styles.copyTrackButton,
@@ -196,7 +196,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShar
           >
             <GlassBackground theme={theme} intensity={62} />
             <Text style={[styles.copyTrackText, { color: reel.accent }]}>
-              {copied ? 'COPIED' : 'COPY TRACK'}
+              {copied ? 'COPIADA' : 'COPIAR FAIXA'}
             </Text>
           </Pressable>
         </View>
@@ -205,7 +205,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, onAddVideo, onShar
       <View style={styles.actionRail}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={liked ? 'Unlike reel' : 'Like reel'}
+          accessibilityLabel={liked ? 'Remover curtida do Reel' : 'Curtir Reel'}
           accessibilityState={{ selected: liked }}
           onPress={onLike}
           style={styles.reelAction}

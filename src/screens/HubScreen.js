@@ -15,63 +15,23 @@ import MenceIcon from '../components/MenceIcon';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import MediaSaver from '../components/MediaSaver';
 import { BreathingAvatar } from '../components/VideoAvatar';
+import { auth } from '../services/firebaseAuth';
 import offlineQueue from '../services/storage/offlineQueue';
 import {
   clearProfileMedia,
   loadProfileMedia,
   saveProfileMedia,
 } from '../services/storage/profileMediaStorage';
-import { getProfileProgression } from '../services/profileProgression';
+import { getProfileLevel, getProfileProgression } from '../services/profileProgression';
+import { loadProfileSocialData } from '../services/profileBadges';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 import { getFriendlyErrorMessage } from '../utils/errorMessages';
 
-const stats = [
-  { label: 'MENSAGENS', value: '04', accent: m7Theme.colors.accentRed },
-  { label: 'CONEXÕES', value: '04', accent: m7Theme.colors.highlight },
-  { label: 'SINAIS', value: '03', accent: m7Theme.colors.crimson },
-  { label: 'REELS', value: '03', accent: m7Theme.colors.accentRed },
-];
-
 const shortcuts = [
-  { label: 'CHATS', hint: 'Private messages', route: 'Chats', glyph: 'chats', color: m7Theme.colors.accentRed },
-  { label: 'FEED', hint: 'Signal stream', route: 'Feed', glyph: 'feed', color: m7Theme.colors.highlight },
-  { label: 'REELS', hint: 'Vertical media', route: 'Reels', glyph: 'reels', color: m7Theme.colors.crimson },
-];
-
-const badges = [
-  {
-    id: 'legendary',
-    name: 'Lendário',
-    title: 'ELITE RANK',
-    detail: 'Um símbolo para quem cria novos caminhos.',
-    glyph: 'award',
-    color: m7Theme.colors.highlight,
-  },
-  {
-    id: 'signal-keeper',
-    name: 'Signal Keeper',
-    title: 'COMMUNITY',
-    detail: 'Keeps the city connected, one signal at a time.',
-    glyph: 'radio',
-    color: m7Theme.colors.accentRed,
-  },
-  {
-    id: 'neon-architect',
-    name: 'Neon Architect',
-    title: 'CREATOR',
-    detail: 'Builds new paths through the neon district.',
-    glyph: 'blocks',
-    color: m7Theme.colors.crimson,
-  },
-  {
-    id: 'first-wave',
-    name: 'First Wave',
-    title: 'FOUNDING MEMBER',
-    detail: 'Um dos primeiros perfis da comunidade.',
-    glyph: 'zap',
-    color: m7Theme.colors.accentRed,
-  },
+  { label: 'CHATS', hint: 'Conversas', route: 'Chats', glyph: 'chats', color: m7Theme.colors.accentRed },
+  { label: 'FEED', hint: 'Publicações', route: 'Feed', glyph: 'feed', color: m7Theme.colors.highlight },
+  { label: 'REELS', hint: 'Vídeos curtos', route: 'Reels', glyph: 'reels', color: m7Theme.colors.crimson },
 ];
 
 function SectionHeading({ title, trailing }) {
@@ -120,23 +80,87 @@ function QuickAction({ icon, label, onPress, active, theme }) {
 
 export default function HubScreen({ navigation }) {
   const { theme } = useM7Theme('profile');
-  const progression = getProfileProgression();
-  const currentRank = progression.ranks.find(rank => rank.current);
+  const uid = auth?.currentUser?.uid || '';
   const avatarRef = useRef(null);
   const recorder = useAudioRecorder(RecordingPresets.LOW_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
   const [refreshKey, setRefreshKey] = useState(0);
   const [profileMedia, setProfileMedia] = useState(null);
+  const [profileActivity, setProfileActivity] = useState({
+    postCount: 0,
+    engagementCount: 0,
+    followerCount: 0,
+    followingCount: 0,
+  });
+  const [progressionError, setProgressionError] = useState('');
   const [profileMediaError, setProfileMediaError] = useState('');
   const [voiceNoteUri, setVoiceNoteUri] = useState(null);
   const [voiceError, setVoiceError] = useState('');
-  const [activeBadge, setActiveBadge] = useState('legendary');
+  const [activeBadge, setActiveBadge] = useState('rank-uncommon');
   const [queueMonitor, setQueueMonitor] = useState({
     status: 'checking',
     count: null,
     checkedAt: null,
     error: '',
   });
+  const progression = getProfileProgression(getProfileLevel(profileActivity));
+  const currentRank = progression.ranks.find(rank => rank.current);
+  const currentBorder = progression.borders.filter(border => border.unlocked).slice(-1)[0];
+  const stats = [
+    { label: 'PUBLICAÇÕES', value: profileActivity.postCount, accent: theme.colors.accentRed },
+    { label: 'SEGUIDORES', value: profileActivity.followerCount, accent: theme.colors.highlight },
+    { label: 'INTERAÇÕES', value: profileActivity.engagementCount, accent: theme.colors.crimson },
+    { label: 'SEGUINDO', value: profileActivity.followingCount, accent: theme.colors.accentRed },
+  ];
+  const badges = [
+    ...progression.ranks.map(rank => ({
+      id: `rank-${rank.id}`,
+      name: rank.name,
+      title: rank.current ? 'NÍVEL ATUAL' : rank.unlocked ? 'CONQUISTADO' : `NÍVEL ${rank.requiredLevel}`,
+      detail: rank.unlocked
+        ? `Conquista liberada no nível ${rank.requiredLevel}.`
+        : `Continue publicando e interagindo para alcançar o nível ${rank.requiredLevel}.`,
+      glyph: 'award',
+      color: rank.color,
+      unlocked: rank.unlocked,
+    })),
+    ...progression.borders.map(border => ({
+      id: `border-${border.id}`,
+      name: `Borda ${border.name}`,
+      title: border.unlocked ? 'BORDA LIBERADA' : `NÍVEL ${border.requiredLevel}`,
+      detail: border.unlocked
+        ? 'Borda de perfil disponível para personalização.'
+        : `Continue publicando e interagindo para liberar no nível ${border.requiredLevel}.`,
+      glyph: 'badge',
+      color: border.color,
+      unlocked: border.unlocked,
+    })),
+  ];
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    if (!uid) return () => { active = false; };
+    loadProfileSocialData(uid)
+      .then(data => {
+        if (active) {
+          setProfileActivity({
+            postCount: data.postCount,
+            engagementCount: data.engagementCount,
+            followerCount: data.followerCount,
+            followingCount: data.followingCount,
+          });
+          setProgressionError('');
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setProgressionError(getFriendlyErrorMessage(error, 'Não foi possível carregar a evolução do perfil.'));
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [uid]));
 
   useEffect(() => {
     let active = true;
@@ -297,7 +321,7 @@ export default function HubScreen({ navigation }) {
           </View>
           <View style={styles.operationsSignal}>
             <SignalSpectrum theme={theme} bars={[12, 22, 16, 29, 19, 25, 14]} />
-            <Text style={styles.operationsLevel}>LVL {String(progression.level).padStart(2, '0')}</Text>
+            <Text style={styles.operationsLevel}>NÍVEL {String(progression.level).padStart(2, '0')}</Text>
           </View>
         </View>
 
@@ -311,7 +335,7 @@ export default function HubScreen({ navigation }) {
             <BreathingAvatar
               ref={avatarRef}
               accessibilityLabel="Avatar do perfil Mence"
-              accentColor={theme.colors.accentRed}
+              accentColor={currentBorder?.color || theme.colors.accentRed}
               editable
               initials="ME"
               media={profileMedia}
@@ -326,16 +350,19 @@ export default function HubScreen({ navigation }) {
                 <Text style={styles.profileHandle}>@voce.mence</Text>
                 <View style={styles.verifiedBadge}>
                   <Text style={styles.verifiedCheck}>✓</Text>
-                  <Text style={styles.verifiedLabel}>VERIFIED</Text>
+                  <Text style={styles.verifiedLabel}>VERIFICADO</Text>
                 </View>
               </View>
               <View style={styles.rankBadge}>
                 <Text style={styles.rankText}>
-                  {currentRank?.name.toUpperCase() || 'INCOMUM'} · LEVEL {String(progression.level).padStart(2, '0')}
+                  {currentRank?.name.toUpperCase() || 'INCOMUM'} · NÍVEL {String(progression.level).padStart(2, '0')}
                 </Text>
               </View>
             </View>
           </View>
+          {progressionError ? (
+            <Text accessibilityRole="alert" style={styles.progressionError}>{progressionError}</Text>
+          ) : null}
           <View style={styles.quickActions}>
             <QuickAction
               icon="camera"
@@ -458,16 +485,16 @@ export default function HubScreen({ navigation }) {
                 <Text style={styles.badgeRank}>{badge.title}</Text>
                 <View style={styles.badgeNameRow}>
                   <Text style={styles.badgeName}>{badge.name}</Text>
-                  <MenceIcon name="check" color={theme.colors.accentRed} size={13} />
+                  <MenceIcon name={badge.unlocked ? 'check' : 'lock'} color={badge.unlocked ? theme.colors.accentRed : theme.colors.mutedText} size={13} />
                 </View>
-                <Text style={styles.badgeTapHint}>{selected ? 'SELECTED' : 'VIEW TROPHY'}</Text>
+                <Text style={styles.badgeTapHint}>{selected ? 'SELECIONADO' : 'VER CONQUISTA'}</Text>
               </Pressable>
             );
           })}
         </ScrollView>
         <View style={[styles.badgeDetail, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <GlassBackground theme={theme} intensity={64} />
-          <Text style={styles.badgeDetailLabel}>FEATURED TROPHY</Text>
+          <Text style={styles.badgeDetailLabel}>CONQUISTA EM DESTAQUE</Text>
           <Text style={styles.badgeDetailText}>
             {badges.find(badge => badge.id === activeBadge)?.detail}
           </Text>
@@ -738,6 +765,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   profileMediaError: {
+    color: '#E2D1A5',
+    fontFamily: m7Theme.fonts.body,
+    fontSize: 9,
+    lineHeight: 14,
+    marginTop: 7,
+  },
+  progressionError: {
     color: '#E2D1A5',
     fontFamily: m7Theme.fonts.body,
     fontSize: 9,

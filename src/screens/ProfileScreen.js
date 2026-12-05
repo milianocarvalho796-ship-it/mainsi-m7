@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Image, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Image, Modal, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText as Text } from '../components/ThemedText';
 import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
@@ -7,16 +8,21 @@ import { MencePressable as Pressable } from '../components/MencePressable';
 import MenceIcon from '../components/MenceIcon';
 import { BreathingAvatar } from '../components/VideoAvatar';
 import { loadProfileMedia } from '../services/storage/profileMediaStorage';
-import { getProfileProgression } from '../services/profileProgression';
+import { getProfileLevel, getProfileProgression } from '../services/profileProgression';
 import { auth } from '../services/firebaseAuth';
-import { subscribeToProfile } from '../services/profileBadges';
+import {
+  loadProfileSocialData,
+  respondToFollowRequest,
+  setProfilePrivacy,
+  subscribeToProfile,
+} from '../services/profileBadges';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 import { getFriendlyErrorMessage } from '../utils/errorMessages';
 
 const profilePosts = [
   { id: 'grid-01', title: 'NIGHT STUDY', color: '#202227' },
-  { id: 'grid-02', title: 'SIGNAL 07', color: '#1B1D22' },
+  { id: 'grid-02', title: 'PUBLICAÇÃO 07', color: '#1B1D22' },
   { id: 'grid-03', title: 'ARQUIVO', color: '#24262B' },
   { id: 'grid-04', title: 'AFTER HOURS', color: '#191B20' },
   { id: 'grid-05', title: 'CITY LIGHTS', color: '#22242A' },
@@ -59,7 +65,7 @@ function VerificationBadge({ badge, theme }) {
       <View style={styles.verificationCopy}>
         <Text style={[styles.verificationName, { color }]}>{badge.name}</Text>
         <Text style={[styles.verificationMeta, { color: theme.colors.mutedText }]}>
-          {founder ? 'SHARINGAN · FUNDADOR PERMANENTE' : 'ELITE · META ATIVA'}
+          {founder ? 'MEMBRO FUNDADOR · PERMANENTE' : 'DESTAQUE · META ATIVA'}
         </Text>
       </View>
     </View>
@@ -77,7 +83,7 @@ function ProgressionCard({ progression, theme }) {
         </Text>
       </View>
       <Text style={styles.progressionNote}>
-        Progressão demonstrativa local; os níveis ainda não são sincronizados com a conta.
+        Níveis e bordas acompanham as publicações e interações da conta.
       </Text>
       <View style={styles.rankList}>
         {progression.ranks.map(rank => (
@@ -108,7 +114,7 @@ function ProgressionCard({ progression, theme }) {
               {border.name}
             </Text>
             <Text style={[styles.borderStatus, { color: border.unlocked ? theme.colors.accentRed : theme.colors.mutedText }]}>
-              {border.unlocked ? '✓' : 'LOCK'}
+                {border.unlocked ? '✓' : 'BLOQUEADA'}
             </Text>
           </View>
         ))}
@@ -119,8 +125,7 @@ function ProgressionCard({ progression, theme }) {
 
 export default function ProfileScreen() {
   const { theme } = useM7Theme('profile');
-  const progression = getProfileProgression();
-  const currentRank = progression.ranks.find(rank => rank.current);
+  const uid = auth?.currentUser?.uid || '';
   const [profileMedia, setProfileMedia] = useState(null);
   const [activeHighlight, setActiveHighlight] = useState(null);
   const [legalPage, setLegalPage] = useState(null);
@@ -128,18 +133,35 @@ export default function ProfileScreen() {
   const [badgeProfile, setBadgeProfile] = useState(null);
   const [badgeLoading, setBadgeLoading] = useState(true);
   const [badgeError, setBadgeError] = useState('');
-  const followerCount = Number.isSafeInteger(badgeProfile?.followerCount) ? badgeProfile.followerCount : 0;
-  const engagementCount = Number.isSafeInteger(badgeProfile?.engagementCount) ? badgeProfile.engagementCount : 0;
+  const [socialData, setSocialData] = useState({
+    followerCount: 0,
+    followingCount: 0,
+    requestCount: 0,
+    postCount: 0,
+    engagementCount: 0,
+    requests: [],
+  });
+  const [privacyBusy, setPrivacyBusy] = useState(false);
+  const followerCount = socialData.followerCount;
+  const engagementCount = socialData.engagementCount;
+  const progression = getProfileProgression(getProfileLevel({
+    postCount: socialData.postCount,
+    engagementCount,
+  }));
+  const currentRank = progression.ranks.find(rank => rank.current);
+  const currentBorder = progression.borders.filter(border => border.unlocked).slice(-1)[0];
+  const profileBadges = badgeProfile?.badges;
+  const hasFounderBadge = Array.isArray(profileBadges)
+    ? profileBadges.includes('ancestralFounder')
+    : Boolean(profileBadges?.ancestralFounder);
   const earnedBadges = [
-    badgeProfile?.badges?.ancestralFounder && {
-      ...badgeProfile.badges.ancestralFounder,
+    hasFounderBadge && {
       id: 'ancestralFounder',
-      name: 'Escarlate Ancestral',
+      name: 'Membro fundador',
     },
-    badgeProfile?.badges?.luminousElite && {
-      ...badgeProfile.badges.luminousElite,
+    followerCount >= ELITE_FOLLOWER_GOAL && engagementCount >= ELITE_ENGAGEMENT_GOAL && {
       id: 'luminousElite',
-      name: 'Dourado Luminescente',
+      name: 'Destaque da comunidade',
     },
   ].filter(Boolean);
   const followerProgress = Math.min(followerCount / ELITE_FOLLOWER_GOAL, 1);
@@ -167,7 +189,6 @@ export default function ProfileScreen() {
   }, []);
 
   useEffect(() => {
-    const uid = auth?.currentUser?.uid;
     if (!uid) {
       setBadgeLoading(false);
       return undefined;
@@ -184,7 +205,48 @@ export default function ProfileScreen() {
         setBadgeError(getFriendlyErrorMessage(error, 'Não foi possível carregar a verificação do perfil.'));
       },
     );
-  }, []);
+  }, [uid]);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    if (!uid) return () => { active = false; };
+    loadProfileSocialData(uid)
+      .then(data => {
+        if (active) setSocialData(data);
+      })
+      .catch(error => {
+        if (active) setBadgeError(getFriendlyErrorMessage(error, 'Não foi possível carregar os dados sociais.'));
+      });
+    return () => {
+      active = false;
+    };
+  }, [uid]));
+
+  async function refreshSocialData() {
+    const data = await loadProfileSocialData(uid);
+    setSocialData(data);
+  }
+
+  async function changePrivacy(value) {
+    if (!uid || privacyBusy) return;
+    setPrivacyBusy(true);
+    try {
+      await setProfilePrivacy(uid, value);
+    } catch (error) {
+      setBadgeError(getFriendlyErrorMessage(error, 'Não foi possível atualizar a privacidade da conta.'));
+    } finally {
+      setPrivacyBusy(false);
+    }
+  }
+
+  async function handleFollowRequest(requesterUid, accept) {
+    try {
+      await respondToFollowRequest(requesterUid, accept);
+      await refreshSocialData();
+    } catch (error) {
+      setBadgeError(getFriendlyErrorMessage(error, 'Não foi possível responder ao pedido de seguimento.'));
+    }
+  }
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]} edges={['top']}>
@@ -207,6 +269,7 @@ export default function ProfileScreen() {
           <View style={styles.identityRow}>
             <BreathingAvatar
               accessibilityLabel="Avatar do perfil Mence"
+              accentColor={currentBorder?.color || theme.colors.accentRed}
               initials="ME"
               media={profileMedia}
               neonIntensity={theme.effects.neonIntensity}
@@ -224,28 +287,72 @@ export default function ProfileScreen() {
                 </View>
               ) : null}
               <Text style={[styles.rank, { color: currentRank?.color || theme.colors.highlight }]}>
-                {currentRank?.name.toUpperCase() || 'INCOMUM'} · LEVEL {String(progression.level).padStart(2, '0')}
+                {currentRank?.name.toUpperCase() || 'INCOMUM'} · NÍVEL {String(progression.level).padStart(2, '0')}
               </Text>
             </View>
           </View>
-          <Text style={styles.bio}>Seu sinal, sua presença. Uma identidade construída por você.</Text>
+          <Text style={styles.bio}>Seu espaço, seu jeito. Compartilhe o que importa para você.</Text>
           <View style={styles.profileTelemetry}>
             <View>
-              <Text style={styles.telemetryLabel}>PROFILE SIGNATURE</Text>
-              <Text style={[styles.telemetryValue, { color: theme.colors.highlight }]}>CHANNEL · PERSONAL</Text>
+              <Text style={styles.telemetryLabel}>SOBRE O PERFIL</Text>
+              <Text style={[styles.telemetryValue, { color: theme.colors.highlight }]}>CONTA PESSOAL</Text>
             </View>
             <SignalSpectrum theme={theme} bars={[14, 22, 17, 29, 19, 26, 15, 23]} />
           </View>
           <View style={styles.stats}>
             <ProfileStat value={displayMetric(followerCount)} label="SEGUIDORES" theme={theme} />
-            <ProfileStat value={displayMetric(engagementCount)} label="INTERAÇÕES" theme={theme} />
-            <ProfileStat value={String(earnedBadges.length).padStart(2, '0')} label="SELOS" theme={theme} />
+            <ProfileStat value={displayMetric(socialData.followingCount)} label="SEGUINDO" theme={theme} />
+            <ProfileStat value={displayMetric(socialData.requestCount)} label="PEDIDOS" theme={theme} />
           </View>
+          <View style={styles.privacyRow}>
+            <View style={styles.privacyCopy}>
+              <Text style={styles.privacyTitle}>Conta privada</Text>
+              <Text style={styles.privacyHint}>
+                Novas publicações ficam visíveis apenas para seguidores aprovados. Publicações antigas não são alteradas automaticamente.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Tornar a conta privada"
+              disabled={privacyBusy || !uid}
+              value={badgeProfile?.privateAccount === true}
+              onValueChange={changePrivacy}
+              trackColor={{ false: '#4A4651', true: `${theme.colors.accentRed}88` }}
+              thumbColor={badgeProfile?.privateAccount ? theme.colors.accentRed : '#B9B6C0'}
+            />
+          </View>
+          {socialData.requests.length > 0 ? (
+            <View style={styles.requestsSection}>
+              <Text style={styles.borderLabel}>PEDIDOS DE SEGUIMENTO</Text>
+              {socialData.requests.map(request => (
+                <View key={request.id} style={styles.requestRow}>
+                  <Text numberOfLines={1} style={styles.requesterName}>
+                    {request.requesterName || 'Novo perfil'}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Aceitar pedido de ${request.requesterName || 'perfil'}`}
+                    onPress={() => handleFollowRequest(request.requesterUid, true)}
+                    style={[styles.requestAction, { backgroundColor: theme.colors.accentRed }]}
+                  >
+                    <Text style={[styles.requestActionText, { color: theme.colors.background }]}>ACEITAR</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Recusar pedido de ${request.requesterName || 'perfil'}`}
+                    onPress={() => handleFollowRequest(request.requesterUid, false)}
+                    style={[styles.requestAction, { borderColor: theme.colors.panelBorder }]}
+                  >
+                    <Text style={[styles.requestActionText, { color: theme.colors.mutedText }]}>RECUSAR</Text>
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          ) : null}
           <View style={[styles.eliteProgress, { borderColor: `${theme.colors.rareGold}55` }]}>
             <View style={styles.eliteHeading}>
               <Text style={[styles.eliteTitle, { color: theme.colors.rareGold }]}>DOURADO LUMINESCENTE</Text>
               <Text style={[styles.eliteHint, { color: theme.colors.mutedText }]}>
-                {badgeLoading ? 'SINCRONIZANDO' : earnedBadges.some(badge => badge.id === 'luminousElite') ? 'ATIVO' : 'META ELITE'}
+                {badgeLoading ? 'ATUALIZANDO' : earnedBadges.some(badge => badge.id === 'luminousElite') ? 'CONQUISTADO' : 'META'}
               </Text>
             </View>
             <View style={styles.eliteMetric}>
@@ -694,6 +801,60 @@ const styles = StyleSheet.create({
     paddingTop: m7Theme.tokens.spacing[3],
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: '#34313C',
+  },
+  privacyRow: {
+    marginTop: m7Theme.tokens.spacing[3],
+    paddingTop: m7Theme.tokens.spacing[3],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#34313C',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  privacyCopy: {
+    flex: 1,
+  },
+  privacyTitle: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 10,
+  },
+  privacyHint: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.body,
+    fontSize: 8,
+    lineHeight: 12,
+    marginTop: 3,
+  },
+  requestsSection: {
+    marginTop: m7Theme.tokens.spacing[3],
+    paddingTop: m7Theme.tokens.spacing[3],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#34313C',
+    gap: 7,
+  },
+  requestRow: {
+    minHeight: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  requesterName: {
+    color: m7Theme.colors.text,
+    flex: 1,
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 9,
+  },
+  requestAction: {
+    minHeight: 27,
+    borderRadius: 7,
+    borderWidth: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  requestActionText: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
   },
   stat: {
     alignItems: 'center',

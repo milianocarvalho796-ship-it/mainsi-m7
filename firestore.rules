@@ -20,29 +20,107 @@ service cloud.firestore {
         && get(postPath).data.ownerUid != request.auth.uid;
     }
 
-    function validPostCounterUpdate() {
+    function canReadPostData(postData) {
+      let ownerUid = postData.ownerUid;
+      let followerPath = /databases/$(database)/documents/profiles/$(ownerUid)/followers/$(request.auth.uid);
+      return signedIn()
+        && (
+          ownerUid == request.auth.uid
+          || postData.get('visibility', 'public') == 'public'
+          || exists(followerPath)
+        );
+    }
+
+    function canReadPost(postId) {
+      let postPath = /databases/$(database)/documents/posts/$(postId);
+      return canReadPostData(get(postPath).data);
+    }
+
+    function ownsPostInteraction(postId) {
+      let postPath = /databases/$(database)/documents/posts/$(postId);
+      return signedIn()
+        && resource.data.get('ownerUid', '') == request.auth.uid
+        && get(postPath).data.ownerUid == request.auth.uid;
+    }
+
+    function interactionPath(postId, interactionType, uid) {
+      return /databases/$(database)/documents/posts/$(postId)/$(interactionType)/$(uid);
+    }
+
+    function validInteractionCounterUpdate(postId, field, interactionType) {
       let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
-      let oldLikeCount = resource.data.get('likeCount', 0);
-      let newLikeCount = request.resource.data.get('likeCount', 0);
-      let oldCommentCount = resource.data.get('commentCount', 0);
-      let newCommentCount = request.resource.data.get('commentCount', 0);
-      return changedKeys.hasOnly(['likeCount', 'commentCount'])
+      let oldCount = resource.data.get(field, 0);
+      let newCount = request.resource.data.get(field, 0);
+      let interaction = interactionPath(postId, interactionType, request.auth.uid);
+      return signedIn()
+        && changedKeys.hasOnly([field])
+        && oldCount is int
+        && newCount is int
+        && newCount >= 0
+        && (
+          (
+            newCount == oldCount + 1
+            && !exists(interaction)
+            && existsAfter(interaction)
+          )
+          || (
+            newCount == oldCount - 1
+            && exists(interaction)
+            && !existsAfter(interaction)
+          )
+        );
+    }
+
+    function validPostCounterUpdate(postId) {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+      return changedKeys.hasOnly([
+        'likeCount', 'commentCount', 'shareCount', 'repostCount', 'lastCommentId'
+      ])
         && (
           (
             changedKeys.hasAny(['likeCount'])
-            && changedKeys.hasOnly(['likeCount'])
-            && oldLikeCount is int
-            && newLikeCount is int
-            && newLikeCount >= 0
-            && (newLikeCount == oldLikeCount + 1 || newLikeCount == oldLikeCount - 1)
+            && validInteractionCounterUpdate(postId, 'likeCount', 'likes')
           )
           || (
             changedKeys.hasAny(['commentCount'])
-            && changedKeys.hasOnly(['commentCount'])
-            && oldCommentCount is int
-            && newCommentCount is int
-            && newCommentCount >= 0
-            && (newCommentCount == oldCommentCount + 1 || newCommentCount == oldCommentCount - 1)
+            && validCommentCounterUpdate(postId)
+          )
+          || (
+            changedKeys.hasAny(['shareCount'])
+            && validInteractionCounterUpdate(postId, 'shareCount', 'shares')
+          )
+          || (
+            changedKeys.hasAny(['repostCount'])
+            && validInteractionCounterUpdate(postId, 'repostCount', 'reposts')
+          )
+        );
+    }
+
+    function validCommentCounterUpdate(postId) {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+      let oldCount = resource.data.get('commentCount', 0);
+      let newCount = request.resource.data.get('commentCount', 0);
+      let commentId = request.resource.data.get('lastCommentId', '');
+      let commentPath = /databases/$(database)/documents/posts/$(postId)/comments/$(commentId);
+      return signedIn()
+        && changedKeys.hasOnly(['commentCount', 'lastCommentId'])
+        && changedKeys.hasAll(['commentCount', 'lastCommentId'])
+        && oldCount is int
+        && newCount is int
+        && newCount >= 0
+        && commentId is string
+        && commentId.size() > 0
+        && (
+          (
+            newCount == oldCount + 1
+            && !exists(commentPath)
+            && existsAfter(commentPath)
+          )
+          || (
+            newCount == oldCount - 1
+            && exists(commentPath)
+            && !existsAfter(commentPath)
+            && get(commentPath).data.authorUid == request.auth.uid
           )
         );
     }
@@ -83,49 +161,134 @@ service cloud.firestore {
         && request.resource.data.engagementCount == 0
         && request.resource.data.badges is list
         && request.resource.data.badges.size() == 0;
-      allow update, delete: if false;
+      allow update: if signedIn()
+        && request.auth.uid == profileUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['privateAccount'])
+        && request.resource.data.privateAccount is bool;
+      allow delete: if false;
 
       match /followers/{followerUid} {
-        allow read: if signedIn();
-        allow create, update, delete: if false;
+        allow read: if signedIn()
+          && (request.auth.uid == profileUid || request.auth.uid == followerUid);
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['followerUid', 'createdAt'])
+          && request.resource.data.followerUid == followerUid
+          && request.resource.data.createdAt == request.time
+          && (
+            (
+              request.auth.uid == followerUid
+              && get(/databases/$(database)/documents/profiles/$(profileUid)).data.get('privateAccount', false) != true
+            )
+            || (
+              request.auth.uid == profileUid
+              && exists(/databases/$(database)/documents/profiles/$(profileUid)/followRequests/$(followerUid))
+              && !existsAfter(/databases/$(database)/documents/profiles/$(profileUid)/followRequests/$(followerUid))
+            )
+          );
+        allow update: if false;
+        allow delete: if signedIn() && (request.auth.uid == followerUid || request.auth.uid == profileUid);
+      }
+
+      match /followRequests/{requesterUid} {
+        allow read: if signedIn()
+          && (request.auth.uid == profileUid || request.auth.uid == requesterUid);
+        allow create: if signedIn()
+          && request.auth.uid == requesterUid
+          && get(/databases/$(database)/documents/profiles/$(profileUid)).data.get('privateAccount', false) == true
+          && !exists(/databases/$(database)/documents/profiles/$(profileUid)/followers/$(requesterUid))
+          && request.resource.data.keys().hasOnly(['requesterUid', 'requesterName', 'createdAt'])
+          && request.resource.data.requesterUid == requesterUid
+          && request.resource.data.requesterName is string
+          && request.resource.data.requesterName.size() <= 80
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && (request.auth.uid == profileUid || request.auth.uid == requesterUid);
+        allow update: if false;
       }
     }
 
     match /posts/{postId} {
-      allow read: if signedIn();
+      allow read: if canReadPostData(resource.data);
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['ownerUid', 'authorName', 'text', 'createdAt'])
-        && request.resource.data.keys().hasAll(['ownerUid', 'authorName', 'text', 'createdAt'])
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'authorName', 'text', 'visibility', 'authorBorderId', 'createdAt',
+          'type', 'originalPostId', 'originalOwnerUid', 'originalAuthorName'
+        ])
+        && request.resource.data.keys().hasAll([
+          'ownerUid', 'authorName', 'text', 'visibility', 'authorBorderId', 'createdAt'
+        ])
         && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.authorName
+          == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.displayName
         && request.resource.data.authorName is string
         && request.resource.data.authorName.size() > 0
         && request.resource.data.authorName.size() <= 80
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 2000
+        && request.resource.data.visibility in ['public', 'followers']
+        && request.resource.data.authorBorderId in ['core', 'electric', 'visionary']
+        && request.resource.data.visibility == (
+          get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.get('privateAccount', false) == true
+            ? 'followers'
+            : 'public'
+        )
+        && (
+          (
+            !request.resource.data.keys().hasAny([
+              'type', 'originalPostId', 'originalOwnerUid', 'originalAuthorName'
+            ])
+          )
+          || (
+            request.resource.data.type == 'repost'
+            && request.resource.data.originalPostId is string
+            && request.resource.data.originalOwnerUid is string
+            && request.resource.data.originalAuthorName is string
+            && exists(/databases/$(database)/documents/posts/$(request.resource.data.originalPostId))
+            && get(/databases/$(database)/documents/posts/$(request.resource.data.originalPostId)).data.ownerUid
+              == request.resource.data.originalOwnerUid
+            && get(/databases/$(database)/documents/posts/$(request.resource.data.originalPostId)).data.get('authorName', 'Pessoa Mence')
+              == request.resource.data.originalAuthorName
+            && get(/databases/$(database)/documents/posts/$(request.resource.data.originalPostId)).data.get('visibility', 'public') == 'public'
+            && canReadPost(request.resource.data.originalPostId)
+            && existsAfter(/databases/$(database)/documents/posts/$(request.resource.data.originalPostId)/reposts/$(request.auth.uid))
+            && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.originalPostId)/reposts/$(request.auth.uid)).data.repostPostId == postId
+          )
+        )
         && request.resource.data.createdAt == request.time;
-      allow update: if signedIn() && validPostCounterUpdate();
-      allow delete: if false;
+      allow update: if signedIn() && validPostCounterUpdate(postId);
+      allow delete: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && resource.data.type == 'repost'
+        && exists(/databases/$(database)/documents/posts/$(resource.data.originalPostId)/reposts/$(request.auth.uid))
+        && get(/databases/$(database)/documents/posts/$(resource.data.originalPostId)/reposts/$(request.auth.uid)).data.repostPostId == postId
+        && !existsAfter(/databases/$(database)/documents/posts/$(resource.data.originalPostId)/reposts/$(request.auth.uid));
 
       match /likes/{uid} {
-        allow read: if signedIn();
-        allow create, delete: if isNotOwnPost(postId) && request.auth.uid == uid;
+        allow read: if canReadPost(postId) || ownsPostInteraction(postId);
+        allow create: if canReadPost(postId)
+          && isNotOwnPost(postId)
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'ownerUid'])
+          && request.resource.data.uid == uid
+          && request.resource.data.ownerUid == get(/databases/$(database)/documents/posts/$(postId)).data.ownerUid;
+        allow delete: if canReadPost(postId) && isNotOwnPost(postId) && request.auth.uid == uid;
         allow update: if false;
       }
 
       match /comments/{commentId} {
-        allow read: if signedIn();
-        allow create: if signedIn()
+        allow read: if canReadPost(postId) || ownsPostInteraction(postId);
+        allow create: if canReadPost(postId)
           && request.resource.data.keys().hasOnly([
-            'authorUid', 'authorName', 'text', 'createdAt'
+            'authorUid', 'authorName', 'ownerUid', 'text', 'createdAt'
           ])
           && request.resource.data.keys().hasAll([
-            'authorUid', 'authorName', 'text', 'createdAt'
+            'authorUid', 'authorName', 'ownerUid', 'text', 'createdAt'
           ])
           && request.resource.data.authorUid == request.auth.uid
           && request.resource.data.authorName is string
           && request.resource.data.authorName.size() > 0
           && request.resource.data.authorName.size() <= 80
+          && request.resource.data.ownerUid == get(/databases/$(database)/documents/posts/$(postId)).data.ownerUid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 1000
@@ -135,8 +298,41 @@ service cloud.firestore {
       }
 
       match /shares/{actorUid} {
-        allow read: if signedIn();
-        allow create, update, delete: if false;
+        allow read: if canReadPost(postId) || ownsPostInteraction(postId);
+        allow create: if canReadPost(postId)
+          && isNotOwnPost(postId)
+          && request.auth.uid == actorUid
+          && request.resource.data.keys().hasOnly(['uid', 'ownerUid', 'text', 'createdAt'])
+          && request.resource.data.keys().hasAll(['uid', 'ownerUid', 'createdAt'])
+          && request.resource.data.uid == actorUid
+          && request.resource.data.ownerUid == get(/databases/$(database)/documents/posts/$(postId)).data.ownerUid
+          && get(/databases/$(database)/documents/posts/$(postId)).data.get('visibility', 'public') == 'public'
+          && request.resource.data.createdAt == request.time
+          && (!('text' in request.resource.data)
+            || (request.resource.data.text is string && request.resource.data.text.size() <= 2000));
+        allow delete: if canReadPost(postId) && isNotOwnPost(postId) && request.auth.uid == actorUid;
+        allow update: if false;
+      }
+
+      match /reposts/{actorUid} {
+        allow read: if canReadPost(postId) || ownsPostInteraction(postId);
+        allow create: if canReadPost(postId)
+          && isNotOwnPost(postId)
+          && request.auth.uid == actorUid
+          && request.resource.data.keys().hasOnly(['uid', 'ownerUid', 'repostPostId', 'text', 'createdAt'])
+          && request.resource.data.keys().hasAll(['uid', 'ownerUid', 'repostPostId', 'createdAt'])
+          && request.resource.data.uid == actorUid
+          && request.resource.data.ownerUid == get(/databases/$(database)/documents/posts/$(postId)).data.ownerUid
+          && request.resource.data.repostPostId is string
+          && existsAfter(/databases/$(database)/documents/posts/$(request.resource.data.repostPostId))
+          && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.repostPostId)).data.ownerUid == actorUid
+          && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.repostPostId)).data.originalPostId == postId
+          && get(/databases/$(database)/documents/posts/$(postId)).data.get('visibility', 'public') == 'public'
+          && request.resource.data.createdAt == request.time
+          && (!('text' in request.resource.data)
+            || (request.resource.data.text is string && request.resource.data.text.size() <= 2000));
+        allow delete: if canReadPost(postId) && isNotOwnPost(postId) && request.auth.uid == actorUid;
+        allow update: if false;
       }
     }
 

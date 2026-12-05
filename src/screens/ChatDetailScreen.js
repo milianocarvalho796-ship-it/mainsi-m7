@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioPlayer,
+  useAudioPlayerStatus,
+  useAudioRecorder,
+  useAudioRecorderState,
+} from 'expo-audio';
+import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
@@ -54,32 +63,60 @@ function MessageBubble({ message, theme, onLongPress }) {
     <View style={[styles.messageRow, outgoing ? styles.outgoingRow : styles.incomingRow]}>
       <Pressable
         accessibilityRole={onLongPress ? 'button' : undefined}
-        accessibilityLabel={onLongPress ? 'Long press to simulate local message removal' : undefined}
+        accessibilityLabel={onLongPress ? 'Toque e segure para remover a mensagem demonstrativa' : undefined}
         delayLongPress={450}
         disabled={!onLongPress}
         onLongPress={onLongPress}
         style={[styles.messageBubble, outgoing ? styles.outgoingBubble : styles.incomingBubble, outgoingThemeStyle]}
       >
-        <Text
-          style={[
-            styles.messageText,
-            outgoing && styles.outgoingText,
-            outgoing && { color: theme.colors.chatBubbleText },
-          ]}
-        >
-          {message.text}
-        </Text>
+        {message.text ? (
+          <Text
+            style={[
+              styles.messageText,
+              outgoing && styles.outgoingText,
+              outgoing && { color: theme.colors.chatBubbleText },
+            ]}
+          >
+            {message.text}
+          </Text>
+        ) : null}
+        {message.attachment?.type === 'audio' ? (
+          <AudioMessageControl uri={message.attachment.uri} theme={theme} />
+        ) : null}
         <View style={styles.messageMeta}>
           {message.status === 'retained' && (
-            <Text style={styles.retainedLabel}>RETAINED · </Text>
+            <Text style={styles.retainedLabel}>MANTIDA · </Text>
           )}
           {message.status === 'queued' && (
-            <Text style={styles.queuedLabel}>QUEUED · </Text>
+            <Text style={styles.queuedLabel}>AGUARDANDO · </Text>
           )}
           <Text style={[styles.messageTime, outgoing && styles.outgoingTime]}>{message.time}</Text>
         </View>
       </Pressable>
     </View>
+  );
+}
+
+function AudioMessageControl({ uri, theme }) {
+  const player = useAudioPlayer(uri);
+  const status = useAudioPlayerStatus(player);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={status.playing ? 'Pausar áudio' : 'Reproduzir áudio'}
+      onPress={() => {
+        try {
+          if (status.playing) player.pause();
+          else player.play();
+        } catch (error) {
+          Alert.alert('Áudio indisponível', getFriendlyErrorMessage(error, 'Não foi possível reproduzir este áudio.'));
+        }
+      }}
+      style={[styles.audioMessage, { borderColor: theme.colors.panelBorder }]}
+    >
+      <MenceIcon name={status.playing ? 'pause' : 'play'} color={theme.colors.accentRed} size={16} />
+      <Text style={styles.audioMessageLabel}>ÁUDIO GRAVADO</Text>
+    </Pressable>
   );
 }
 
@@ -97,7 +134,10 @@ export default function ChatDetailScreen({ navigation, route }) {
   const [queueError, setQueueError] = useState('');
   const [sending, setSending] = useState(false);
   const [showThemeControls, setShowThemeControls] = useState(false);
+  const [recordedAudioUri, setRecordedAudioUri] = useState(null);
   const scrollViewRef = useRef(null);
+  const audioRecorder = useAudioRecorder(RecordingPresets.LOW_QUALITY);
+  const recorderState = useAudioRecorderState(audioRecorder);
 
   useEffect(() => {
     let active = true;
@@ -135,15 +175,51 @@ export default function ChatDetailScreen({ navigation, route }) {
     };
   }, [conversation.id]);
 
+  async function toggleAudioRecording() {
+    setQueueError('');
+    try {
+      if (recorderState.isRecording) {
+        await audioRecorder.stop();
+        await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+        if (!audioRecorder.uri) throw new Error('A gravação não gerou um ficheiro de áudio.');
+        setRecordedAudioUri(audioRecorder.uri);
+        return;
+      }
+
+      const permission = await requestRecordingPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert(
+          'Permissão do microfone necessária',
+          'Permita o acesso ao microfone para gravar uma mensagem de voz local.',
+        );
+        return;
+      }
+      setRecordedAudioUri(null);
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await audioRecorder.prepareToRecordAsync();
+      audioRecorder.record();
+    } catch (error) {
+      setQueueError(getFriendlyErrorMessage(error, 'Não foi possível gravar o áudio neste dispositivo.'));
+      try {
+        await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+      } catch (audioModeError) {
+        console.warn('Unable to restore audio playback mode:', audioModeError);
+      }
+    }
+  }
+
   async function sendMessage() {
     const { value: text, error: validationError } = validateTextInput(draft, {
       label: 'A mensagem',
-      required: true,
       maxLength: 4000,
       multiline: true,
     });
-    if (validationError) {
-      setQueueError(validationError);
+    if (validationError || (!text && !recordedAudioUri)) {
+      setQueueError(validationError || 'Escreva uma mensagem ou grave um áudio.');
+      return;
+    }
+    if (recorderState.isRecording) {
+      setQueueError('Pare a gravação antes de enviar a mensagem.');
       return;
     }
     if (!isValidConversationId(conversation.id)) {
@@ -161,6 +237,9 @@ export default function ChatDetailScreen({ navigation, route }) {
       conversationId: conversation.id,
       sender: 'me',
       text,
+      ...(recordedAudioUri
+        ? { attachment: { type: 'audio', uri: recordedAudioUri } }
+        : {}),
       time: formatTime(createdAt),
       createdAt: createdAt.toISOString(),
       status: 'queued',
@@ -172,6 +251,7 @@ export default function ChatDetailScreen({ navigation, route }) {
       await offlineQueue.enqueue(message);
       setMessages(currentMessages => [...currentMessages, message]);
       setDraft('');
+      setRecordedAudioUri(null);
     } catch (error) {
       setQueueError(getFriendlyErrorMessage(
         error,
@@ -246,10 +326,10 @@ export default function ChatDetailScreen({ navigation, route }) {
             <Text style={styles.name}>{conversation.name}</Text>
             <Text style={styles.handle}>
               {preferences.ghostMode
-                ? 'GHOST MODE · PRESENCE HIDDEN'
+                ? 'MODO FANTASMA · PRESENÇA OCULTA'
                 : conversation.online
-                  ? 'ONLINE · PRIVATE CHANNEL'
-                  : 'PRIVATE CHANNEL · OFFLINE READY'}
+                ? 'ONLINE · CONVERSA PRIVADA'
+                : 'CONVERSA GUARDADA NESTE DISPOSITIVO'}
             </Text>
           </View>
           <Pressable
@@ -271,7 +351,7 @@ export default function ChatDetailScreen({ navigation, route }) {
             <EncryptionOverlay compact wallpaperScope="chatDetail" />
             <GhostModeToggle compact wallpaperScope="chatDetail" />
           </View>
-          <Text style={styles.encryptionText}>LOCAL OUTBOX · SYNC SERVICE NOT CONNECTED</Text>
+          <Text style={styles.encryptionText}>MENSAGENS E ÁUDIOS GUARDADOS NESTE DISPOSITIVO</Text>
         </View>
 
         {showThemeControls ? <ThemeControls wallpaperScope="chatDetail" /> : null}
@@ -286,7 +366,7 @@ export default function ChatDetailScreen({ navigation, route }) {
               onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
               showsVerticalScrollIndicator={false}
             >
-              <Text style={styles.dayDivider}>TODAY · PRIVATE TRANSMISSION</Text>
+              <Text style={styles.dayDivider}>HOJE</Text>
               {messages.map(message => (
                 <MessageBubble
                   key={message.id}
@@ -316,9 +396,26 @@ export default function ChatDetailScreen({ navigation, route }) {
                 },
               ]}
             >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={recorderState.isRecording ? 'Parar gravação' : 'Gravar áudio'}
+                accessibilityState={{ selected: recorderState.isRecording }}
+                disabled={sending}
+                onPress={toggleAudioRecording}
+                style={[
+                  styles.audioRecordButton,
+                  { backgroundColor: recorderState.isRecording ? theme.colors.highlight : theme.colors.surface },
+                ]}
+              >
+                <MenceIcon
+                  name={recorderState.isRecording ? 'stop' : 'mic'}
+                  color={recorderState.isRecording ? theme.colors.background : theme.colors.accentRed}
+                  size={17}
+                />
+              </Pressable>
               <TextInput
-                accessibilityLabel="Write a secure message"
-                editable={!sending}
+                accessibilityLabel="Escrever mensagem"
+                editable={!sending && !recorderState.isRecording}
                 multiline
                 maxLength={4000}
                 onChangeText={value => {
@@ -326,15 +423,15 @@ export default function ChatDetailScreen({ navigation, route }) {
                   setQueueError('');
                 }}
                 onSubmitEditing={sendMessage}
-                placeholder="Write a message..."
+                placeholder="Escreva uma mensagem..."
                 placeholderTextColor={m7Theme.colors.mutedText}
                 returnKeyType="send"
                 style={styles.input}
                 value={draft}
               />
               <GradientButton
-                accessibilityLabel="Queue message"
-                disabled={!draft.trim() || sending}
+                accessibilityLabel="Guardar mensagem"
+                disabled={(!draft.trim() && !recordedAudioUri) || sending || recorderState.isRecording}
                 theme={theme}
                 onPress={sendMessage}
                 style={styles.sendButton}
@@ -345,7 +442,25 @@ export default function ChatDetailScreen({ navigation, route }) {
                   : <MenceIcon name="send" color="#000000" size={18} />}
               </GradientButton>
             </View>
-            <Text style={styles.composerHint}>SAVED TO THIS DEVICE · SYNC SERVICE NOT CONNECTED</Text>
+            {recorderState.isRecording ? (
+              <Text style={styles.composerHint}>
+                GRAVANDO ÁUDIO · {Math.floor(recorderState.durationMillis / 1000)} s · TOQUE PARA PARAR
+              </Text>
+            ) : recordedAudioUri ? (
+              <View style={styles.recordedAudioRow}>
+                <Text style={styles.composerHint}>ÁUDIO PRONTO PARA ENVIO LOCAL</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Remover áudio gravado"
+                  onPress={() => setRecordedAudioUri(null)}
+                  style={styles.removeAudioButton}
+                >
+                  <MenceIcon name="close" color={theme.colors.mutedText} size={15} />
+                </Pressable>
+              </View>
+            ) : (
+              <Text style={styles.composerHint}>MENSAGENS E ÁUDIOS FICAM NESTE DISPOSITIVO</Text>
+            )}
             {preferences.antiDelete ? (
               <Text style={styles.localOnlyHint}>ANTI-DELETE · LOCAL DEMO THREAD ONLY</Text>
             ) : null}
@@ -503,6 +618,22 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
+  audioMessage: {
+    minHeight: 34,
+    minWidth: 140,
+    borderWidth: 1,
+    borderRadius: 9,
+    marginTop: 7,
+    paddingHorizontal: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  audioMessageLabel: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 8,
+  },
   outgoingText: {
     color: '#17140A',
   },
@@ -561,6 +692,14 @@ const styles = StyleSheet.create({
     fontFamily: m7Theme.fonts.body,
     fontSize: 13,
   },
+  audioRecordButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 7,
+  },
   sendButton: {
     width: 36,
     height: 36,
@@ -589,6 +728,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingTop: 7,
     paddingBottom: 6,
+  },
+  recordedAudioRow: {
+    minHeight: 28,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  removeAudioButton: {
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   localOnlyHint: {
     color: m7Theme.colors.crimson,

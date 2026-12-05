@@ -226,7 +226,7 @@ export default function LoginScreen({ onAuthSuccess }) {
             </Text>
             <Text style={styles.subtitle}>
               {creatingAccount
-                ? 'Seu próximo sinal começa aqui.'
+                ? 'Seu próximo capítulo começa aqui.'
                 : 'Seu espaço, no seu ritmo.'}
             </Text>
 
