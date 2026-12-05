@@ -678,12 +678,12 @@ export default function FeedScreen() {
     <View style={[styles.screen, { backgroundColor: 'transparent' }]}>
       <View style={[styles.topBar, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
         <View>
-          <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>Mence. / @voce.mence</Text>
-          <Text style={styles.screenTitle}>Feed</Text>
+          <Text style={[styles.eyebrow, { color: theme.colors.mutedText }]}>MENCE / SINAL DA COMUNIDADE</Text>
+          <Text style={styles.screenTitle}>Sinal</Text>
         </View>
         <View style={styles.liveBadge}>
-          <View style={styles.liveDot} />
-          <Text style={styles.liveText}>LIVE</Text>
+          <View style={[styles.liveDot, { backgroundColor: theme.colors.success }]} />
+          <Text style={[styles.liveText, { color: theme.colors.success }]}>AO VIVO</Text>
         </View>
       </View>
 
@@ -942,7 +942,7 @@ const styles = StyleSheet.create({
   },
   storiesSection: {
     paddingTop: 1,
-    paddingBottom: 10,
+    paddingBottom: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#27242E',
   },
@@ -1267,15 +1267,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   feedContent: {
-    paddingHorizontal: 16,
-    paddingTop: m7Theme.tokens.spacing[4],
+    paddingHorizontal: 18,
+    paddingTop: 16,
     paddingBottom: 28,
   },
   feedListHeader: {
     paddingBottom: m7Theme.tokens.spacing[3],
   },
   feedItemSeparator: {
-    height: m7Theme.tokens.spacing[3],
+    height: 12,
   },
   sectionLabel: {
     color: m7Theme.colors.accentRed,
@@ -1290,17 +1290,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
   },
   postCard: {
-    backgroundColor: m7Theme.tokens.colors.surface,
+    backgroundColor: '#191B22',
     borderWidth: 1,
-    borderColor: '#24232C',
+    borderColor: 'rgba(255,255,255,0.13)',
     borderRadius: m7Theme.tokens.radii.card,
     overflow: 'hidden',
-    padding: m7Theme.tokens.spacing[3],
-    shadowColor: '#000000',
-    shadowOpacity: 0.24,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 6,
+    padding: 17,
+    shadowColor: m7Theme.colors.accentRed,
+    shadowOpacity: 0.13,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 7,
   },
   postHeader: {
     flexDirection: 'row',
@@ -1313,12 +1313,12 @@ const styles = StyleSheet.create({
   handle: {
     color: m7Theme.colors.text,
     fontFamily: m7Theme.fonts.bodyBold,
-    fontSize: 13,
+    fontSize: 14,
   },
   timestamp: {
     color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.body,
-    fontSize: 10,
+    fontSize: 9,
     marginTop: 2,
   },
   more: {
@@ -1328,10 +1328,10 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   postText: {
-    color: '#E8E8EC',
+    color: '#F0F1F4',
     fontFamily: m7Theme.fonts.body,
-    fontSize: 14,
-    lineHeight: 21,
+    fontSize: 15,
+    lineHeight: 23,
     marginTop: m7Theme.tokens.spacing[3],
   },
   postFooter: {

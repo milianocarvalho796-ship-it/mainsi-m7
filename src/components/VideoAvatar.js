@@ -197,6 +197,10 @@ const VideoAvatar = forwardRef(function VideoAvatar({
     opacity: interpolate(animation.value, [0, 1], [0.08, 0.42 * intensity]),
     transform: [{ translateY: interpolate(animation.value, [0, 1], [-size * 0.28, size * 0.28]) }],
   }));
+  const activeStatusStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(animation.value, [0, 1], [0.72, 1]),
+    transform: [{ scale: interpolate(animation.value, [0, 1], [0.88, 1.18]) }],
+  }));
   const AvatarContent = (
     <>
       <Animated.View
@@ -268,7 +272,15 @@ const VideoAvatar = forwardRef(function VideoAvatar({
             </>
           )}
           <View pointerEvents="none" style={[styles.innerRing, { borderColor: `${accentColor}55` }]} />
-          {isActive && <View style={[styles.activeDot, { backgroundColor: theme.colors.accentRed }]} />}
+          {isActive && (
+            <Animated.View
+              style={[
+                styles.activeDot,
+                { backgroundColor: accentColor, borderColor: theme.colors.background, shadowColor: accentColor },
+                activeStatusStyle,
+              ]}
+            />
+          )}
         </View>
       </View>
       {editable && (
@@ -388,6 +400,10 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     borderWidth: 2,
     borderColor: m7Theme.colors.background,
+    shadowOpacity: 0.9,
+    shadowRadius: 7,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 5,
   },
   editBadge: {
     position: 'absolute',

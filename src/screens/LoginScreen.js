@@ -215,10 +215,10 @@ export default function LoginScreen({ onAuthSuccess }) {
             </View>
 
             <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>
-              MENCE
+              ACESSO PRIVADO · MENCE NETWORK
             </Text>
             <Text style={[styles.slogan, { color: theme.colors.mutedText }]}>
-              Suas redes, seu estilo.
+              UM ESPAÇO SÓ SEU
             </Text>
             <Text style={styles.title}>
               {creatingAccount ? 'Crie sua conta.' : 'Entre no seu mundo.'}
@@ -231,9 +231,14 @@ export default function LoginScreen({ onAuthSuccess }) {
 
             <GlassPanel
               theme={theme}
-              intensity={30}
-              style={[styles.form, { borderColor: theme.colors.panelBorder }]}
+              intensity={88}
+              style={[styles.form, { borderColor: `${theme.colors.accentRed}4A` }]}
             >
+              <View style={[styles.formTelemetry, { borderColor: theme.colors.panelBorder }]}>
+                <View style={[styles.formTelemetryDot, { backgroundColor: theme.colors.success }]} />
+                <Text style={styles.formTelemetryLabel}>MENCE ID</Text>
+                <Text style={styles.formTelemetryStatus}>PORTAL DE ACESSO</Text>
+              </View>
               <Text style={styles.fieldLabel}>E-MAIL</Text>
               <View style={[styles.inputShell, { borderColor: theme.colors.panelBorder }]}>
                 <Text style={[styles.inputGlyph, { color: theme.colors.accentRed }]}>✉</Text>
@@ -441,8 +446,8 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 28,
+    paddingHorizontal: 22,
+    paddingVertical: 32,
   },
   content: {
     width: '100%',
@@ -451,94 +456,127 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   brandMark: {
-    width: 94,
-    height: 94,
+    width: 156,
+    height: 92,
     borderWidth: 1.5,
-    borderRadius: 47,
+    borderRadius: 26,
     padding: 5,
     ...Platform.select({
-      android: { elevation: 8 },
+      android: { elevation: 12 },
       default: {
         shadowColor: m7Theme.colors.accentRed,
-        shadowOpacity: 0.35,
-        shadowRadius: 18,
+        shadowOpacity: 0.48,
+        shadowRadius: 24,
       },
     }),
   },
   brandStage: {
-    width: 120,
-    height: 120,
+    width: 190,
+    height: 132,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 5,
+    marginBottom: 9,
   },
   orbitRing: {
     position: 'absolute',
-    width: 116,
-    height: 42,
+    width: 188,
+    height: 70,
     borderWidth: 1,
-    borderRadius: 58,
+    borderRadius: 94,
     borderStyle: 'dashed',
   },
   brandInner: {
     flex: 1,
-    borderRadius: 42,
+    width: '100%',
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
   brandWordmark: {
     fontFamily: m7Theme.fonts.display,
-    fontSize: 13,
-    letterSpacing: 2,
+    fontSize: 24,
+    letterSpacing: 5,
   },
   brandCore: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginTop: 6,
+    width: 34,
+    height: 2,
+    borderRadius: 2,
+    marginTop: 9,
   },
   slogan: {
     fontFamily: m7Theme.fonts.bodyMedium,
-    fontSize: 11,
-    letterSpacing: 0.2,
-    marginTop: 4,
+    fontSize: 10,
+    letterSpacing: 2.2,
+    marginTop: 8,
   },
   eyebrow: {
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 8,
-    letterSpacing: 1.8,
+    letterSpacing: 1.5,
   },
   title: {
     color: m7Theme.colors.text,
     fontFamily: m7Theme.fonts.display,
-    fontSize: 24,
+    fontSize: 29,
     textAlign: 'center',
-    marginTop: 10,
+    marginTop: 12,
   },
   subtitle: {
     color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.body,
-    fontSize: 11,
+    fontSize: 12,
     textAlign: 'center',
     marginTop: 7,
-    marginBottom: 24,
+    marginBottom: 21,
   },
   form: {
     width: '100%',
     borderWidth: 1,
-    borderRadius: m7Theme.tokens.radii.card,
-    padding: m7Theme.tokens.spacing[3],
-    gap: m7Theme.tokens.spacing[3],
+    borderRadius: 26,
+    padding: 19,
+    gap: 13,
+  },
+  formTelemetry: {
+    minHeight: 36,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 2,
+    paddingBottom: 10,
+  },
+  formTelemetryDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    shadowColor: m7Theme.colors.success,
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  formTelemetryLabel: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 9,
+    letterSpacing: 1.2,
+  },
+  formTelemetryStatus: {
+    flex: 1,
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyMedium,
+    fontSize: 7,
+    letterSpacing: 0.7,
+    textAlign: 'right',
   },
   fieldLabel: {
     color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.bodyBold,
-    fontSize: 8,
-    letterSpacing: 1.1,
+    fontSize: 9,
+    letterSpacing: 1.3,
     marginTop: 2,
   },
   inputShell: {
-    minHeight: 50,
+    minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
@@ -557,7 +595,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 0,
     fontFamily: m7Theme.fonts.body,
-    fontSize: 11,
+    fontSize: 12,
   },
   passwordInput: {
     paddingRight: 3,
@@ -584,7 +622,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     width: '100%',
-    minHeight: 50,
+    minHeight: 56,
     borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
@@ -593,7 +631,7 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 10,
-    letterSpacing: 1.2,
+    letterSpacing: 1.5,
   },
   pressed: {
     opacity: 0.78,

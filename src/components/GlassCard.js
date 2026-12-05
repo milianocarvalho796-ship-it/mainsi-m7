@@ -32,8 +32,8 @@ function GlassCard({
       ['rgba(255,255,255,0.12)', `${theme.colors.accentRed}D9`],
     ),
     shadowColor: theme.colors.accentRed,
-    shadowOpacity: 0.28 + (pressProgress.value * 0.28),
-    shadowRadius: 18 + (pressProgress.value * 8),
+    shadowOpacity: 0.16 + (pressProgress.value * 0.38),
+    shadowRadius: 16 + (pressProgress.value * 9),
   }), [theme.colors.accentRed]);
   const Component = onPress ? AnimatedPressable : Animated.View;
   const pressHandlers = onPress

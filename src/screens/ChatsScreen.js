@@ -397,12 +397,16 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 18,
     paddingBottom: m7Theme.tokens.spacing[3],
-    gap: m7Theme.tokens.spacing[3],
+    gap: 11,
   },
   conversation: {
-    minHeight: 108,
-    paddingHorizontal: 15,
-    paddingVertical: 14,
+    minHeight: 104,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    backgroundColor: 'rgba(27,29,37,0.82)',
+    borderColor: 'rgba(255,255,255,0.14)',
+    shadowOpacity: 0.34,
+    shadowRadius: 20,
   },
   conversationContent: {
     flexDirection: 'row',
@@ -425,7 +429,7 @@ const styles = StyleSheet.create({
   name: {
     color: m7Theme.colors.text,
     fontFamily: m7Theme.fonts.bodyBold,
-    fontSize: 14,
+    fontSize: 15,
   },
   time: {
     color: m7Theme.colors.mutedText,
@@ -458,7 +462,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   preview: {
-    color: '#E2E3E9',
+    color: '#F0F1F4',
     fontFamily: m7Theme.fonts.body,
     fontSize: 12,
     flex: 1,

@@ -1,5 +1,6 @@
 import React, { forwardRef, useState } from 'react';
 import { Pressable } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -27,6 +28,9 @@ const MencePressable = forwardRef(function MencePressable({
     setPressed(true);
     if (pressScale && !disabled) {
       scale.value = withSpring(0.985, { damping: 18, stiffness: 320 });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(error => {
+        console.warn('Press haptic feedback unavailable:', error);
+      });
     }
     onPressIn?.(event);
   }

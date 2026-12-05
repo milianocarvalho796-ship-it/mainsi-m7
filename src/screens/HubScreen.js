@@ -277,11 +277,25 @@ export default function HubScreen({ navigation }) {
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <View>
             <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE / SEU ESPAÇO</Text>
-            <Text style={styles.title}>GB Custom Hub</Text>
+            <Text style={styles.title}>Núcleo M7</Text>
           </View>
           <View style={styles.coreBadge}>
             <View style={styles.coreDot} />
             <Text style={styles.coreBadgeText}>LOCAL CORE</Text>
+          </View>
+        </View>
+
+        <View style={[styles.operationsStrip, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <GlassBackground theme={theme} intensity={82} />
+          <View style={styles.operationsCopy}>
+            <Text style={styles.operationsLabel}>SYSTEM OVERVIEW</Text>
+            <Text style={[styles.operationsStatus, { color: queueMonitor.status === 'error' ? '#FF8B8B' : theme.colors.success }]}>
+              {queueMonitor.status === 'error' ? 'LOCAL STORAGE · ATTENTION' : 'LOCAL CORE · OPERATIONAL'}
+            </Text>
+          </View>
+          <View style={styles.operationsSignal}>
+            <SignalSpectrum theme={theme} bars={[12, 22, 16, 29, 19, 25, 14]} />
+            <Text style={styles.operationsLevel}>LVL {String(progression.level).padStart(2, '0')}</Text>
           </View>
         </View>
 
@@ -539,7 +553,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: m7Theme.tokens.spacing[4],
     paddingTop: m7Theme.tokens.spacing[3],
     paddingBottom: m7Theme.tokens.spacing[4],
-    gap: m7Theme.tokens.spacing[3],
+    gap: 12,
   },
   header: {
     flexDirection: 'row',
@@ -581,6 +595,41 @@ const styles = StyleSheet.create({
     fontSize: 8,
     letterSpacing: 0.8,
   },
+  operationsStrip: {
+    minHeight: 62,
+    borderWidth: 1,
+    borderRadius: 18,
+    overflow: 'hidden',
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  operationsCopy: {
+    gap: 5,
+  },
+  operationsLabel: {
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 1.2,
+  },
+  operationsStatus: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 9,
+    letterSpacing: 0.5,
+  },
+  operationsSignal: {
+    alignItems: 'flex-end',
+    gap: 2,
+  },
+  operationsLevel: {
+    color: m7Theme.colors.text,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.8,
+  },
   profileCard: {
     borderRadius: m7Theme.tokens.radii.card,
     borderWidth: 1,
@@ -590,8 +639,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     elevation: 8,
     shadowColor: '#000000',
-    shadowOpacity: 0.3,
-    shadowRadius: 24,
+    shadowOpacity: 0.42,
+    shadowRadius: 28,
     shadowOffset: { width: 0, height: 12 },
   },
   profileTopLine: {
@@ -882,7 +931,8 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   shortcutPressed: {
-    opacity: 0.7,
+    opacity: 0.86,
+    transform: [{ scale: 0.98 }],
   },
   shortcutGlyphBox: {
     width: 38,

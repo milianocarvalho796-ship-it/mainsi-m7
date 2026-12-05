@@ -139,14 +139,19 @@ export default function ProfileScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <View>
-            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE. / PROFILE</Text>
-            <Text style={styles.title}>Perfil</Text>
+            <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE / IDENTIDADE</Text>
+            <Text style={styles.title}>Identidade</Text>
           </View>
           <Text style={[styles.m7Mark, { color: theme.colors.accentRed }]}>MENCE</Text>
         </View>
 
         <View style={[styles.profileCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <GlassBackground theme={theme} intensity={68} />
+          <View style={styles.identityFlag}>
+            <View style={[styles.identityFlagDot, { backgroundColor: theme.colors.success }]} />
+            <Text style={styles.identityFlagLabel}>IDENTIDADE DIGITAL</Text>
+            <Text style={[styles.identityFlagState, { color: theme.colors.success }]}>ATIVA</Text>
+          </View>
           <View style={styles.identityRow}>
             <BreathingAvatar
               accessibilityLabel="Avatar do perfil Mence"
@@ -171,7 +176,7 @@ export default function ProfileScreen() {
               </Text>
             </View>
           </View>
-          <Text style={styles.bio}>A city of signals. A profile of your own.</Text>
+          <Text style={styles.bio}>Seu sinal, sua presença. Uma identidade construída por você.</Text>
           <View style={styles.profileTelemetry}>
             <View>
               <Text style={styles.telemetryLabel}>PROFILE SIGNATURE</Text>
@@ -415,8 +420,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     padding: m7Theme.tokens.spacing[3],
     shadowColor: '#000000',
-    shadowOpacity: 0.18,
-    shadowRadius: 20,
+    shadowOpacity: 0.34,
+    shadowRadius: 26,
     shadowOffset: { width: 0, height: 10 },
     elevation: 4,
   },
@@ -427,8 +432,8 @@ const styles = StyleSheet.create({
     padding: m7Theme.tokens.spacing[3],
     gap: m7Theme.tokens.spacing[3],
     shadowColor: '#000000',
-    shadowOpacity: 0.16,
-    shadowRadius: 18,
+    shadowOpacity: 0.3,
+    shadowRadius: 24,
     shadowOffset: { width: 0, height: 9 },
     elevation: 3,
   },
@@ -510,6 +515,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    marginTop: 12,
+  },
+  identityFlag: {
+    minHeight: 28,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#FFFFFF18',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingBottom: 8,
+  },
+  identityFlagDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    shadowColor: m7Theme.colors.success,
+    shadowOpacity: 0.8,
+    shadowRadius: 5,
+    elevation: 3,
+  },
+  identityFlagLabel: {
+    flex: 1,
+    color: m7Theme.colors.mutedText,
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 1,
+  },
+  identityFlagState: {
+    fontFamily: m7Theme.fonts.bodyBold,
+    fontSize: 7,
+    letterSpacing: 0.8,
   },
   identity: {
     flex: 1,
@@ -627,7 +663,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FFFFFF12',
     borderRadius: 16,
-    backgroundColor: '#FFFFFF05',
+    backgroundColor: '#FFFFFF08',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

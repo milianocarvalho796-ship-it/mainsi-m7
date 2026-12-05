@@ -50,7 +50,7 @@ function GlassPanel({ children, theme, intensity = 68, style }) {
     <View
       style={[
         styles.glassPanel,
-        { borderColor: theme.colors.panelBorder },
+        { borderColor: `${theme.colors.accentRed}38` },
         style,
       ]}
     >
@@ -59,8 +59,8 @@ function GlassPanel({ children, theme, intensity = 68, style }) {
         style={[
           styles.glassBackplate,
           {
-            borderColor: `${theme.colors.highlight}20`,
-            backgroundColor: `${theme.colors.crimson}14`,
+            borderColor: `${theme.colors.accentRed}24`,
+            backgroundColor: `${theme.colors.crimson}22`,
           },
         ]}
       />
@@ -74,23 +74,23 @@ function GlassBackground({ theme, intensity = 68 }) {
   return (
     <View pointerEvents="none" style={styles.glassBackground}>
       <BlurView
-        intensity={intensity}
+        intensity={Math.max(78, intensity)}
         tint={theme.isLight ? 'light' : 'dark'}
         blurMethod="dimezisBlurView"
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
         colors={[
-          theme.isLight ? '#FFFFFFC7' : '#FFFFFF10',
-          theme.isLight ? '#FFFFFF8C' : '#FFFFFF04',
-          `${theme.colors.crimson}12`,
+          theme.isLight ? '#FFFFFFD9' : '#FFFFFF18',
+          theme.isLight ? '#FFFFFFA8' : '#FFFFFF08',
+          `${theme.colors.crimson}20`,
         ]}
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
         colors={[
-          `${theme.colors.highlight}38`,
-          `${theme.colors.highlight}08`,
+          `${theme.colors.accentRed}45`,
+          `${theme.colors.accentRed}10`,
           'transparent',
         ]}
         start={{ x: 0, y: 0 }}
@@ -100,7 +100,7 @@ function GlassBackground({ theme, intensity = 68 }) {
       <View
         style={[
           styles.glassRim,
-          { borderColor: `${theme.colors.highlight}18` },
+          { borderColor: `${theme.colors.accentRed}20` },
         ]}
       />
     </View>
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: 'transparent',
     shadowColor: '#000000',
-    shadowOpacity: 0.32,
+    shadowOpacity: 0.42,
     shadowRadius: 28,
     shadowOffset: { width: 0, height: 14 },
     elevation: 8,
@@ -234,6 +234,11 @@ const styles = StyleSheet.create({
     width: '100%',
     overflow: 'hidden',
     borderRadius: 18,
+    shadowColor: '#FF3B5C',
+    shadowOpacity: 0.36,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 7 },
+    elevation: 8,
   },
   gradientButtonFill: {
     minHeight: 52,
@@ -242,7 +247,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     paddingHorizontal: 18,
     borderWidth: 1,
-    borderColor: '#FFFFFF40',
+    borderColor: '#FFFFFF55',
   },
 });
 
