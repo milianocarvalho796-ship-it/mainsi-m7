@@ -1,15 +1,15 @@
 import React from 'react';
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   DevSettings,
 } from 'react-native';
+import { MencePressable as Pressable } from './MencePressable';
 
-const BACKGROUND = '#050406';
-const RED = '#FF2944';
+const BACKGROUND = '#050508';
+const RED = '#C68EF2';
 const HIGHLIGHT = '#F3C9D0';
 
 class ErrorBoundary extends React.Component {

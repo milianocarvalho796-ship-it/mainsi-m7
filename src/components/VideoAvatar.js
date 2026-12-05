@@ -12,10 +12,10 @@ import {
   Image,
   Modal,
   Platform,
-  Pressable,
   StyleSheet,
   View,
 } from 'react-native';
+import { MencePressable as Pressable } from './MencePressable';
 import * as ImagePicker from 'expo-image-picker';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import m7Theme from '../theme/m7Theme';

@@ -5,11 +5,11 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import { MencePressable as Pressable } from '../components/MencePressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GlassPanel, GradientButton } from '../components/Atmosphere';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';

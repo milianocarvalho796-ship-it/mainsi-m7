@@ -3,11 +3,11 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import { MencePressable as Pressable } from '../components/MencePressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientButton } from '../components/Atmosphere';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   },
   themeToggleActive: {
     borderColor: m7Theme.colors.accentRed,
-    backgroundColor: '#FF294418',
+    backgroundColor: `${m7Theme.colors.accentRed}18`,
   },
   themeToggleText: {
     color: m7Theme.colors.accentRed,

@@ -3,13 +3,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
-  Pressable,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Switch,
   View,
 } from 'react-native';
+import { MencePressable as Pressable } from '../components/MencePressable';
 import { ThemedText as Text } from '../components/ThemedText';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 import { themeOptions } from '../theme/m7Theme';

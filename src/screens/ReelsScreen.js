@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedText as Text } from '../components/ThemedText';
+import { GlassBackground } from '../components/Atmosphere';
+import { MencePressable as Pressable } from '../components/MencePressable';
 import VideoAvatar from '../components/VideoAvatar';
 import m7Theme from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
@@ -18,7 +20,7 @@ const reels = [
     caption: 'Somewhere between the city and the signal.',
     likes: '12.8K',
     accent: m7Theme.colors.accentRed,
-    backdrop: '#10070A',
+    backdrop: '#101018',
     artwork: 'NIGHT\nRUNNER',
     index: '01 / 03',
     trackName: 'Mence Audio — Cyberpunk Ambient',
@@ -42,7 +44,7 @@ const reels = [
     caption: 'For the ones still awake when the world goes quiet.',
     likes: '21.1K',
     accent: m7Theme.colors.crimson,
-    backdrop: '#17090C',
+    backdrop: '#12121A',
     artwork: 'AFTER\nLIGHT',
     index: '03 / 03',
     trackName: 'Mence Audio — Cyberpunk Ambient',
@@ -84,7 +86,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
     <View style={[styles.reel, { height }]}>
       <View style={[styles.artwork, { backgroundColor: reel.backdrop }]}>
         <LinearGradient
-          colors={[reel.backdrop, `${reel.accent}18`, '#050406']}
+          colors={[reel.backdrop, `${reel.accent}18`, '#050508']}
           locations={[0, 0.54, 1]}
           start={{ x: 0.2, y: 0 }}
           end={{ x: 0.8, y: 1 }}
@@ -114,10 +116,11 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
           onPress={togglePlayback}
           style={[styles.playButton, { borderColor: reel.accent }, !reel.videoUri && styles.disabledPlay]}
         >
+          <GlassBackground theme={theme} intensity={68} />
           <Text style={[styles.playGlyph, { color: reel.accent }]}>{player.playing ? 'Ⅱ' : '▶'}</Text>
         </Pressable>
         <LinearGradient
-          colors={['#05040600', '#05040644', '#050406E8']}
+          colors={['#05050800', '#05050844', '#050508E8']}
           locations={[0.42, 0.7, 1]}
           style={styles.bottomScrim}
         />
@@ -132,6 +135,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
             onPress={reel.onAddVideo}
             style={styles.addReelButton}
           >
+            <GlassBackground theme={theme} intensity={62} />
             <Text style={styles.addReelText}>＋ ADD VIDEO</Text>
           </Pressable>
         ) : (
@@ -139,7 +143,8 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
         )}
       </View>
 
-      <View style={styles.reelInfo}>
+      <View style={[styles.reelInfo, styles.glassReelInfo, { borderColor: theme.colors.panelBorder }]}>
+        <GlassBackground theme={theme} intensity={72} />
         <View style={styles.creatorRow}>
           <VideoAvatar
             accessibilityLabel={`${reel.creator} looping creator avatar`}
@@ -176,6 +181,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
               },
             ]}
           >
+            <GlassBackground theme={theme} intensity={62} />
             <Text style={[styles.copyTrackText, { color: reel.accent }]}>
               {copied ? 'COPIED' : 'COPY TRACK'}
             </Text>
@@ -198,12 +204,14 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
               liked && styles.likeButtonActive,
             ]}
           >
+            <GlassBackground theme={theme} intensity={68} />
             <Text style={[styles.likeGlyph, liked && styles.likeGlyphActive]}>♥</Text>
           </View>
           <Text style={styles.railCount}>{reel.likes}</Text>
         </Pressable>
         <View style={styles.reelAction}>
           <View style={[styles.railIcon, { backgroundColor: theme.tokens.colors.surface }]}>
+            <GlassBackground theme={theme} intensity={68} />
             <Text style={styles.railGlyph}>↗</Text>
           </View>
           <Text style={styles.railCount}>SHARE</Text>
@@ -265,7 +273,7 @@ export default function ReelsScreen() {
         caption: 'Local video preview.',
         likes: '0',
         accent: m7Theme.colors.accentRed,
-        backdrop: '#10070A',
+        backdrop: '#101018',
         artwork: 'YOUR\nREEL',
         index: 'MENCE / VOCÊ',
         videoUri: asset.uri,
@@ -403,7 +411,8 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     borderWidth: 1,
-    backgroundColor: '#05040699',
+    backgroundColor: '#05050899',
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -416,7 +425,7 @@ const styles = StyleSheet.create({
   },
   bottomScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#05040622',
+    backgroundColor: '#05050822',
   },
   reelTopBar: {
     position: 'absolute',
@@ -444,8 +453,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#FF294466',
+    borderColor: `${m7Theme.colors.accentRed}66`,
     borderRadius: 8,
+    overflow: 'hidden',
     paddingHorizontal: 8,
     backgroundColor: m7Theme.tokens.colors.surface,
   },
@@ -460,6 +470,16 @@ const styles = StyleSheet.create({
     left: 20,
     right: 82,
     bottom: 30,
+  },
+  glassReelInfo: {
+    left: 14,
+    right: 72,
+    bottom: 22,
+    padding: 14,
+    borderWidth: 1,
+    borderRadius: 22,
+    overflow: 'hidden',
+    backgroundColor: '#05050870',
   },
   creatorRow: {
     flexDirection: 'row',
@@ -515,6 +535,7 @@ const styles = StyleSheet.create({
     minHeight: 27,
     borderWidth: 1,
     borderRadius: 7,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 7,
@@ -539,6 +560,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -560,6 +582,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

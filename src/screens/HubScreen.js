@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -10,6 +10,8 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { ThemedText as Text } from '../components/ThemedText';
+import { GlassBackground } from '../components/Atmosphere';
+import { MencePressable as Pressable } from '../components/MencePressable';
 import MediaSaver from '../components/MediaSaver';
 import ThemeControls from '../components/ThemeControls';
 import VideoAvatar from '../components/VideoAvatar';
@@ -84,6 +86,7 @@ function SectionHeading({ title, trailing }) {
 function StatCard({ label, value, accent, theme }) {
   return (
     <View style={[styles.statCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+      <GlassBackground theme={theme} intensity={64} />
       <View style={[styles.statAccent, { backgroundColor: accent }]} />
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
@@ -104,6 +107,7 @@ function QuickAction({ icon, label, onPress, active, theme }) {
         pressed && styles.shortcutPressed,
       ]}
     >
+      <GlassBackground theme={theme} intensity={62} />
       <Text style={[styles.quickActionIcon, { color: active ? theme.colors.highlight : theme.colors.accentRed }]}>
         {icon}
       </Text>
@@ -282,6 +286,7 @@ export default function HubScreen({ navigation }) {
         </View>
 
         <View style={[styles.profileCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.crimson }]}>
+          <GlassBackground theme={theme} intensity={68} />
           <View style={styles.profileTopLine}>
             <Text style={styles.profileEyebrow}>OPERATIVE IDENTITY</Text>
             <Text style={styles.profileSerial}>MENCE · PERFIL</Text>
@@ -390,6 +395,7 @@ export default function HubScreen({ navigation }) {
                   }),
                 ]}
               >
+                <GlassBackground theme={theme} intensity={62} />
                 <Text style={[styles.badgeGlyph, { color: badge.color }]}>{badge.glyph}</Text>
                 <Text style={styles.badgeRank}>{badge.title}</Text>
                 <View style={styles.badgeNameRow}>
@@ -402,6 +408,7 @@ export default function HubScreen({ navigation }) {
           })}
         </ScrollView>
         <View style={[styles.badgeDetail, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <GlassBackground theme={theme} intensity={64} />
           <Text style={styles.badgeDetailLabel}>FEATURED TROPHY</Text>
           <Text style={styles.badgeDetailText}>
             {badges.find(badge => badge.id === activeBadge)?.detail}
@@ -436,6 +443,7 @@ export default function HubScreen({ navigation }) {
                 pressed && styles.shortcutPressed,
               ]}
             >
+              <GlassBackground theme={theme} intensity={62} />
               <View style={[styles.shortcutGlyphBox, { borderColor: `${shortcut.color}66` }]}>
                 <Text style={[styles.shortcutGlyph, { color: shortcut.color }]}>
                   {shortcut.glyph}
@@ -461,6 +469,7 @@ export default function HubScreen({ navigation }) {
             pressed && styles.shortcutPressed,
           ]}
         >
+          <GlassBackground theme={theme} intensity={62} />
           <View style={[styles.shortcutGlyphBox, { borderColor: `${theme.colors.accentRed}66` }]}>
             <Text style={[styles.shortcutGlyph, { color: theme.colors.accentRed }]}>✦</Text>
           </View>
@@ -477,6 +486,7 @@ export default function HubScreen({ navigation }) {
 
         <SectionHeading title="OFFLINE QUEUE" trailing="DEVICE STORAGE" />
         <View style={[styles.queueCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <GlassBackground theme={theme} intensity={68} />
           <View style={styles.queueTopRow}>
             <View style={styles.queueIcon}>
               <Text style={styles.queueIconText}>⇄</Text>
@@ -577,7 +587,11 @@ const styles = StyleSheet.create({
     padding: m7Theme.tokens.spacing[3],
     backgroundColor: m7Theme.tokens.colors.surface,
     overflow: 'hidden',
-    elevation: 5,
+    elevation: 8,
+    shadowColor: '#000000',
+    shadowOpacity: 0.3,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
   },
   profileTopLine: {
     flexDirection: 'row',
@@ -629,7 +643,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 5,
-    backgroundColor: '#850D2218',
+    backgroundColor: `${m7Theme.colors.crimson}18`,
   },
   verifiedCheck: {
     color: m7Theme.colors.accentRed,
@@ -652,6 +666,7 @@ const styles = StyleSheet.create({
     minHeight: 50,
     borderWidth: 1,
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
@@ -691,6 +706,7 @@ const styles = StyleSheet.create({
     padding: m7Theme.tokens.spacing[3],
     borderWidth: 1,
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     justifyContent: 'space-between',
   },
   badgeGlyph: {
@@ -730,6 +746,7 @@ const styles = StyleSheet.create({
   badgeDetail: {
     borderWidth: 1,
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     padding: m7Theme.tokens.spacing[3],
   },
   badgeDetailLabel: {
@@ -855,6 +872,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#292631',
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     backgroundColor: m7Theme.tokens.colors.surface,
     shadowColor: '#000000',
     shadowOpacity: 0.16,
@@ -903,6 +921,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#292631',
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     padding: m7Theme.tokens.spacing[3],
     backgroundColor: m7Theme.tokens.colors.surface,
     shadowColor: '#000000',
@@ -921,7 +940,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#17090C',
+    backgroundColor: '#12121A',
     borderWidth: 1,
     borderColor: '#4A1A22',
   },

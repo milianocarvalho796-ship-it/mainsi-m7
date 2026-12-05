@@ -1,12 +1,11 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import {
-  Animated,
-  Pressable,
   StyleSheet,
   View,
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import { MencePressable } from './MencePressable';
 
 function MenceBackdrop({ theme }) {
   return (
@@ -14,10 +13,11 @@ function MenceBackdrop({ theme }) {
       <LinearGradient
         colors={[
           theme.colors.background,
-          `${theme.colors.crimson}35`,
+          `${theme.colors.surface}F0`,
+          `${theme.colors.crimson}22`,
           theme.colors.background,
         ]}
-        locations={[0, 0.48, 1]}
+        locations={[0, 0.32, 0.68, 1]}
         start={{ x: 0.08, y: 0 }}
         end={{ x: 0.92, y: 1 }}
         style={StyleSheet.absoluteFill}
@@ -45,7 +45,7 @@ function MenceBackdrop({ theme }) {
   );
 }
 
-function GlassPanel({ children, theme, intensity = 24, style }) {
+function GlassPanel({ children, theme, intensity = 68, style }) {
   return (
     <View
       style={[
@@ -54,20 +54,29 @@ function GlassPanel({ children, theme, intensity = 24, style }) {
         style,
       ]}
     >
+      <GlassBackground theme={theme} intensity={intensity} />
+      {children}
+    </View>
+  );
+}
+
+function GlassBackground({ theme, intensity = 68 }) {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <BlurView
         intensity={intensity}
         tint={theme.isLight ? 'light' : 'dark'}
+        blurMethod="dimezisBlurView"
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
         colors={[
-          theme.isLight ? '#FFFFFFC7' : '#FFFFFF12',
+          theme.isLight ? '#FFFFFFC7' : '#FFFFFF10',
           theme.isLight ? '#FFFFFF8C' : '#FFFFFF04',
-          `${theme.colors.crimson}18`,
+          `${theme.colors.crimson}12`,
         ]}
         style={StyleSheet.absoluteFill}
       />
-      {children}
     </View>
   );
 }
@@ -81,26 +90,13 @@ function GradientButton({
   onPress,
   style,
 }) {
-  const scale = useRef(new Animated.Value(1)).current;
-
-  function animateTo(value) {
-    Animated.spring(scale, {
-      toValue: value,
-      speed: 28,
-      bounciness: 2,
-      useNativeDriver: true,
-    }).start();
-  }
-
   return (
-    <Animated.View style={[style, { transform: [{ scale }] }]}>
-      <Pressable
+    <View style={style}>
+      <MencePressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         disabled={disabled}
         onPress={onPress}
-        onPressIn={() => animateTo(0.98)}
-        onPressOut={() => animateTo(1)}
         style={styles.gradientButton}
       >
         <LinearGradient
@@ -113,8 +109,8 @@ function GradientButton({
         >
           {children}
         </LinearGradient>
-      </Pressable>
-    </Animated.View>
+      </MencePressable>
+    </View>
   );
 }
 
@@ -138,11 +134,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderRadius: 24,
-    backgroundColor: '#FFFFFF08',
+    backgroundColor: '#FFFFFF09',
     shadowColor: '#000000',
-    shadowOpacity: 0.2,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.32,
+    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 14 },
     elevation: 8,
   },
   gradientButton: {
@@ -161,4 +157,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export { GlassPanel, GradientButton, MenceBackdrop };
+export { GlassBackground, GlassPanel, GradientButton, MenceBackdrop };

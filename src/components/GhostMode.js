@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { MencePressable as Pressable } from './MencePressable';
 import { GradientButton } from './Atmosphere';
 import { ThemedText as Text } from './ThemedText';
 import { useM7Theme } from '../theme/M7ThemeProvider';

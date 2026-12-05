@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { MencePressable } from '../components/MencePressable';
 import ChatScreen from '../screens/ChatScreen';
 import ChatsScreen from '../screens/ChatsScreen';
 import CustomizationScreen from '../screens/CustomizationScreen';
@@ -17,11 +18,11 @@ const Tab = createBottomTabNavigator();
 const ChatsStack = createNativeStackNavigator();
 const HubStack = createNativeStackNavigator();
 const tabGlyphs = {
-  Chats: ['◇', '◆'],
-  Feed: ['○', '●'],
-  Reels: ['▷', '▶'],
-  HubM7: ['✧', '✦'],
-  Profile: ['◯', '●'],
+  Chats: '◇',
+  Feed: '⌁',
+  Reels: '▷',
+  HubM7: '✧',
+  Profile: '◯',
 };
 
 function ChatsStackNavigator() {
@@ -74,27 +75,30 @@ export default function BottomTabNavigator() {
           {
             backgroundColor: 'transparent',
             borderTopColor: theme.colors.panelBorder,
+            borderColor: theme.colors.panelBorder,
           },
         ],
         tabBarBackground: () => (
           <View style={StyleSheet.absoluteFill}>
             <BlurView
-              intensity={42}
+              intensity={84}
               tint={theme.isLight ? 'light' : 'dark'}
+              blurMethod="dimezisBlurView"
               style={StyleSheet.absoluteFill}
             />
             <View
               pointerEvents="none"
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: `${theme.colors.background}B8` },
+                { backgroundColor: `${theme.colors.background}A8` },
               ]}
             />
           </View>
         ),
+        tabBarButton: props => <MencePressable {...props} />,
         tabBarIcon: ({ focused, color }) => (
-          <Text style={[styles.tabIcon, { color }]}>
-            {tabGlyphs[route.name]?.[focused ? 1 : 0] || '○'}
+          <Text style={[styles.tabIcon, { color, opacity: focused ? 1 : 0.72 }]}>
+            {tabGlyphs[route.name] || '○'}
           </Text>
         ),
         tabBarLabelStyle: {
@@ -119,15 +123,23 @@ export default function BottomTabNavigator() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    height: 72,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    elevation: 0,
-    shadowOpacity: 0,
+    height: 78,
+    borderTopWidth: 1,
+    borderWidth: 1,
+    borderRadius: 24,
+    marginHorizontal: 10,
+    marginBottom: 8,
+    overflow: 'hidden',
+    elevation: 12,
+    shadowColor: '#000000',
+    shadowOpacity: 0.28,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
   },
   tabLabel: {},
   tabIcon: {
     fontSize: 18,
     lineHeight: 21,
-    fontWeight: '700',
+    fontWeight: '300',
   },
 });

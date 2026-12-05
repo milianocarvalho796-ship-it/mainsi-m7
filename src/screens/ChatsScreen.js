@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { GlassBackground } from '../components/Atmosphere';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
+import { MencePressable as Pressable } from '../components/MencePressable';
 import VideoAvatar from '../components/VideoAvatar';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import EncryptionOverlay from '../components/encryptionOverlay';
@@ -79,6 +81,7 @@ function ConversationRow({ conversation, onPress, theme }) {
         pressed && styles.conversationPressed,
       ]}
     >
+      <GlassBackground theme={theme} />
       <View style={styles.avatarWrap}>
         <VideoAvatar
           accessibilityLabel={`${conversation.name} looping avatar`}
@@ -149,6 +152,7 @@ export default function ChatsScreen({ navigation }) {
       </View>
 
       <View style={styles.securityBanner}>
+        <GlassBackground theme={theme} intensity={66} />
         <View style={styles.securityBadgeRow}>
           <EncryptionOverlay compact wallpaperScope="chats" />
           <GhostModeToggle compact wallpaperScope="chats" />
@@ -166,6 +170,7 @@ export default function ChatsScreen({ navigation }) {
       <GhostMode style={styles.chatArea} wallpaperScope="chats">
         <>
           <View style={[styles.searchBox, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <GlassBackground theme={theme} intensity={58} />
             <Text style={styles.searchGlyph}>⌕</Text>
             <TextInput
               accessibilityLabel="Search chats"
@@ -270,6 +275,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#3A1018',
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     padding: m7Theme.tokens.spacing[3],
     backgroundColor: m7Theme.tokens.colors.surface,
     gap: m7Theme.tokens.spacing[3],
@@ -305,6 +311,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: m7Theme.tokens.spacing[3],
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#292731',
     backgroundColor: m7Theme.tokens.colors.surface,
@@ -353,6 +360,7 @@ const styles = StyleSheet.create({
     minHeight: 98,
     padding: m7Theme.tokens.spacing[3],
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'flex-start',

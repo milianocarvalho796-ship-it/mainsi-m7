@@ -7,10 +7,11 @@ import {
   KeyboardAvoidingView,
   Linking,
   Platform,
-  Pressable,
   StyleSheet,
   View,
 } from 'react-native';
+import { GlassBackground } from '../components/Atmosphere';
+import { MencePressable as Pressable } from '../components/MencePressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientButton } from '../components/Atmosphere';
 import {
@@ -550,6 +551,7 @@ export default function ChatScreen({ navigation, route }) {
         </View>
 
         <View style={[styles.notice, { borderColor: theme.colors.panelBorder, backgroundColor: theme.tokens.colors.surface }]}>
+          <GlassBackground theme={theme} intensity={64} />
           <Text style={styles.noticeText}>MENSAGENS EM TEMPO REAL</Text>
         </View>
 
@@ -591,6 +593,7 @@ export default function ChatScreen({ navigation, route }) {
         ) : null}
 
         <View style={[styles.composer, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <GlassBackground theme={theme} intensity={66} />
           <View style={styles.attachmentActions}>
             <Pressable accessibilityRole="button" accessibilityLabel="Send photo" disabled={sending} onPress={selectPhoto} style={styles.attachmentButton}>
               <Text style={[styles.attachmentGlyph, { color: theme.colors.crimson }]}>▧</Text>
@@ -684,7 +687,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderRadius: 9,
+    borderRadius: 18,
+    overflow: 'hidden',
   },
   noticeText: {
     color: m7Theme.colors.mutedText,
@@ -814,7 +818,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     paddingHorizontal: 8,
     borderWidth: 1,
-    borderRadius: 17,
+    borderRadius: 20,
+    overflow: 'hidden',
     gap: 5,
   },
   attachmentActions: {

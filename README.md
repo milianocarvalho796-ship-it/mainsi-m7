@@ -19,6 +19,13 @@ appropriate API restrictions, authentication, and security rules.
 - `src/theme/`: visual theme and provider
 - `src/utils/`: shared helpers
 
+## Interface visual
+
+O tema escuro usa superfícies em camadas sobre um fundo grafite profundo,
+com painéis de vidro desfocado e bordas translúcidas. Os controles táteis
+compartilham microanimações de mola via Reanimated, compatível com a versão
+instalada pelo Expo SDK do projeto.
+
 ## Personalização e consentimento
 
 O M7 guarda paleta, estilo de cabeçalho, navegação e restantes preferências

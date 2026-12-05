@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText as Text } from '../components/ThemedText';
+import { GlassBackground } from '../components/Atmosphere';
+import { MencePressable as Pressable } from '../components/MencePressable';
 import VideoAvatar from '../components/VideoAvatar';
 import { loadProfileMedia } from '../services/storage/profileMediaStorage';
 import { getProfileProgression } from '../services/profileProgression';
@@ -144,6 +146,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={[styles.profileCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <GlassBackground theme={theme} intensity={68} />
           <View style={styles.identityRow}>
             <VideoAvatar
               accessibilityLabel="Avatar do perfil Mence"
@@ -201,6 +204,7 @@ export default function ProfileScreen() {
         {badgeError ? <Text accessibilityRole="alert" style={styles.error}>{badgeError}</Text> : null}
 
         <View style={[styles.progressionCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <GlassBackground theme={theme} intensity={68} />
           <View style={styles.progressionHeading}>
             <Text style={styles.sectionTitle}>NÍVEIS & CONQUISTAS</Text>
             <Text style={[styles.progressionLevel, { color: theme.colors.accentRed }]}>
@@ -282,6 +286,7 @@ export default function ProfileScreen() {
               onPress={() => setActiveHighlight({ title: post.title, glyph: '◈' })}
               style={[styles.gridTile, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}
             >
+              <GlassBackground theme={theme} intensity={60} />
               <View style={[styles.gridOrb, { borderColor: `${theme.colors.accentRed}55`, backgroundColor: `${theme.colors.crimson}18` }]} />
               <Text style={[styles.gridIndex, { color: theme.colors.accentRed }]}>
                 {String(index + 1).padStart(2, '0')}
@@ -292,6 +297,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={[styles.linksCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <GlassBackground theme={theme} intensity={68} />
           <Pressable accessibilityRole="link" onPress={() => setLegalPage('terms')} style={styles.linkRow}>
             <Text style={styles.linkText}>Termos de uso</Text>
             <Text style={styles.linkArrow}>›</Text>
@@ -314,6 +320,7 @@ export default function ProfileScreen() {
         visible={Boolean(activeHighlight || legalPage)}
       >
         <Pressable
+          pressScale={false}
           style={styles.modalBackdrop}
           onPress={() => {
             setActiveHighlight(null);
@@ -321,6 +328,7 @@ export default function ProfileScreen() {
           }}
         >
           <View style={[styles.modalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <GlassBackground theme={theme} intensity={74} />
             <Text style={[styles.modalEyebrow, { color: theme.colors.accentRed }]}>
               {legalPage ? 'MENCE / POLÍTICA' : 'MENCE / DESTAQUE'}
             </Text>
@@ -407,6 +415,7 @@ const styles = StyleSheet.create({
   progressionCard: {
     borderWidth: 1,
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     padding: m7Theme.tokens.spacing[3],
     gap: m7Theme.tokens.spacing[3],
     shadowColor: '#000000',
@@ -713,6 +722,7 @@ const styles = StyleSheet.create({
   linksCard: {
     borderWidth: 1,
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     paddingHorizontal: m7Theme.tokens.spacing[3],
   },
   linkRow: {
@@ -750,6 +760,7 @@ const styles = StyleSheet.create({
     maxWidth: 390,
     borderWidth: 1,
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     padding: m7Theme.tokens.spacing[3],
     gap: m7Theme.tokens.spacing[3],
   },

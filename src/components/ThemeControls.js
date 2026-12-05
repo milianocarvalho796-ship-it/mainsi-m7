@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
   TextInput,
   View,
 } from 'react-native';
+import { MencePressable as Pressable } from './MencePressable';
 import m7Theme, { normalizeHexColor, themeOptions, wallpaperScopes } from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 import ThemedText from './ThemedText';

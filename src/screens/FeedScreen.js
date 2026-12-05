@@ -4,7 +4,6 @@ import {
   FlatList,
   Image,
   Modal,
-  Pressable,
   Share,
   ScrollView,
   StyleSheet,
@@ -15,7 +14,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { VideoView, useVideoPlayer } from 'expo-video';
-import { GlassPanel, GradientButton } from '../components/Atmosphere';
+import { GlassBackground, GlassPanel, GradientButton } from '../components/Atmosphere';
+import { MencePressable as Pressable } from '../components/MencePressable';
 import { ThemedText as Text } from '../components/ThemedText';
 import VideoAvatar from '../components/VideoAvatar';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
@@ -69,6 +69,7 @@ function AudioTrackPlayer({ uri, title, theme }) {
 
   return (
     <View style={[styles.trackPlayer, { borderColor: theme.colors.panelBorder, backgroundColor: theme.tokens.colors.surface }]}>
+      <GlassBackground theme={theme} intensity={58} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={status.playing ? `Pause ${title}` : `Play ${title}`}
@@ -169,6 +170,7 @@ function LikeButton({ liked, count, onPress, disabled = false }) {
 function MicroPost({ post, liked, onLike, theme }) {
   return (
     <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+      <GlassBackground theme={theme} intensity={68} />
       <View style={styles.postHeader}>
         <Avatar initials={post.initials} />
         <View style={styles.identity}>
@@ -193,6 +195,7 @@ function MicroPost({ post, liked, onLike, theme }) {
 function FeaturedPost({ liked, onLike, theme }) {
   return (
     <View style={[styles.featuredCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+      <GlassBackground theme={theme} intensity={68} />
       <View style={styles.featuredHeader}>
         <Avatar initials="NX" variant="purple" />
         <View style={styles.identity}>
@@ -314,6 +317,7 @@ function NetworkPost({ post, currentUid, theme, onComment, onShare }) {
 
   return (
     <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+      <GlassBackground theme={theme} intensity={68} />
       <View style={styles.postHeader}>
         <Avatar initials={(post.authorName || 'ME').slice(0, 2).toUpperCase()} />
         <View style={styles.identity}>
@@ -610,6 +614,7 @@ export default function FeedScreen() {
       const { post } = item;
       return (
         <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <GlassBackground theme={theme} intensity={68} />
           <View style={styles.postHeader}>
             <Avatar initials="ME" size={38} />
             <View style={styles.identity}>
@@ -640,6 +645,7 @@ export default function FeedScreen() {
     }
     return (
       <View style={[styles.postCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <GlassBackground theme={theme} intensity={68} />
         <View style={styles.postHeader}>
           <Avatar initials="K7" size={38} />
           <View style={styles.identity}>
@@ -832,8 +838,13 @@ export default function FeedScreen() {
         transparent
         visible={Boolean(activeStory)}
       >
-        <Pressable style={styles.storyModalBackdrop} onPress={() => setActiveStory(null)}>
+        <Pressable
+          pressScale={false}
+          style={styles.storyModalBackdrop}
+          onPress={() => setActiveStory(null)}
+        >
           <View style={[styles.storyModalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <GlassBackground theme={theme} intensity={72} />
             <Text style={[styles.storyModalLabel, { color: theme.colors.accentRed }]}>
               {activeStory?.name} · STORY
             </Text>
@@ -858,10 +869,12 @@ export default function FeedScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Fechar comentário"
+            pressScale={false}
             onPress={() => setCommentPost(null)}
             style={styles.commentModalScrim}
           />
           <View style={[styles.commentModalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <GlassBackground theme={theme} intensity={72} />
             <Text style={[styles.commentModalTitle, { color: theme.colors.accentRed }]}>RESPONDER À PUBLICAÇÃO</Text>
             <TextInput
               accessibilityLabel="Comentário"
@@ -1046,7 +1059,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#050406CC',
+    backgroundColor: '#050508CC',
   },
   removeMediaText: {
     color: '#FFFFFF',
@@ -1074,7 +1087,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderRadius: 11,
+    borderRadius: 18,
+    overflow: 'hidden',
     gap: 9,
   },
   trackPlay: {
@@ -1119,6 +1133,7 @@ const styles = StyleSheet.create({
     minHeight: 400,
     padding: 16,
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     borderWidth: 1,
     justifyContent: 'space-between',
   },
@@ -1211,7 +1226,7 @@ const styles = StyleSheet.create({
     marginVertical: m7Theme.tokens.spacing[3],
     padding: m7Theme.tokens.spacing[3],
     borderRadius: 10,
-    backgroundColor: '#17090C',
+    backgroundColor: '#12121A',
     justifyContent: 'center',
   },
   feedContent: {
@@ -1242,12 +1257,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#24232C',
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     padding: m7Theme.tokens.spacing[3],
     shadowColor: '#000000',
-    shadowOpacity: 0.18,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 9 },
-    elevation: 4,
+    shadowOpacity: 0.24,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 6,
   },
   postHeader: {
     flexDirection: 'row',
@@ -1324,6 +1340,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
     borderTopLeftRadius: m7Theme.tokens.radii.card,
     borderTopRightRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     padding: m7Theme.tokens.spacing[4],
     paddingBottom: m7Theme.tokens.spacing[4],
     gap: m7Theme.tokens.spacing[3],
@@ -1399,12 +1416,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#24232C',
     borderRadius: m7Theme.tokens.radii.card,
+    overflow: 'hidden',
     padding: m7Theme.tokens.spacing[3],
     shadowColor: '#000000',
-    shadowOpacity: 0.18,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 9 },
-    elevation: 4,
+    shadowOpacity: 0.24,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 6,
   },
   featuredHeader: {
     flexDirection: 'row',
@@ -1415,7 +1433,7 @@ const styles = StyleSheet.create({
     height: 220,
     overflow: 'hidden',
     borderRadius: 10,
-    backgroundColor: '#17090C',
+    backgroundColor: '#12121A',
     justifyContent: 'center',
   },
   mediaOrbit: {
@@ -1425,9 +1443,9 @@ const styles = StyleSheet.create({
     borderRadius: 104,
     right: -14,
     top: -34,
-    backgroundColor: '#850D22FF',
+    backgroundColor: `${m7Theme.colors.crimson}44`,
     borderWidth: 1,
-    borderColor: '#850D2277',
+    borderColor: `${m7Theme.colors.crimson}77`,
   },
   mediaRing: {
     position: 'absolute',
@@ -1437,7 +1455,7 @@ const styles = StyleSheet.create({
     right: 15,
     top: -5,
     borderWidth: 1,
-    borderColor: '#FF294477',
+    borderColor: `${m7Theme.colors.accentRed}77`,
   },
   mediaHorizon: {
     position: 'absolute',
@@ -1445,7 +1463,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 34,
     height: 1,
-    backgroundColor: '#FF294488',
+    backgroundColor: `${m7Theme.colors.accentRed}88`,
   },
   mediaCopy: {
     paddingHorizontal: 20,
@@ -1482,7 +1500,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: m7Theme.colors.accentRed,
-    backgroundColor: '#050406CC',
+    backgroundColor: '#050508CC',
   },
   playGlyph: {
     color: m7Theme.colors.accentRed,

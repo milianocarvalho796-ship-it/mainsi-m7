@@ -3,11 +3,11 @@ import {
   ActivityIndicator,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import { MencePressable as Pressable } from './MencePressable';
 import { File } from 'expo-file-system';
 import { ThemedText as Text, ThemedTextInput as TextInput } from './ThemedText';
 import {
