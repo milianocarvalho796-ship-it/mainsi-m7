@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
+import { SignalSpectrum } from '../components/Atmosphere';
+import GlassCard from '../components/GlassCard';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
-import { MencePressable as Pressable } from '../components/MencePressable';
 import { BreathingAvatar } from '../components/VideoAvatar';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import EncryptionOverlay from '../components/encryptionOverlay';
@@ -71,17 +71,12 @@ const conversations = [
 
 function ConversationRow({ conversation, onPress, theme }) {
   return (
-    <Pressable
-      accessibilityRole="button"
+    <GlassCard
       accessibilityLabel={`Open chat with ${conversation.name}`}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.conversation,
-        { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder },
-        pressed && styles.conversationPressed,
-      ]}
+      contentStyle={styles.conversationContent}
+      style={styles.conversation}
     >
-      <GlassBackground theme={theme} />
       <View style={styles.avatarWrap}>
         <BreathingAvatar
           accessibilityLabel={`${conversation.name} looping avatar`}
@@ -121,7 +116,7 @@ function ConversationRow({ conversation, onPress, theme }) {
           <Text style={styles.encryptedText}>PRIVATE THREAD</Text>
         </View>
       </View>
-    </Pressable>
+    </GlassCard>
   );
 }
 
@@ -140,7 +135,14 @@ export default function ChatsScreen({ navigation }) {
       style={[styles.screen, { backgroundColor: 'transparent' }]}
       edges={['top']}
     >
-      <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
+      <GlassCard
+        intensity={78}
+        contentStyle={styles.headerContent}
+        style={[
+          styles.header,
+          getHeaderPresentation(theme.preferences.headerStyle, theme.colors),
+        ]}
+      >
         <View>
           <Text style={styles.eyebrow}>Mence. / @voce.mence</Text>
           <Text style={styles.title}>Chats</Text>
@@ -149,10 +151,13 @@ export default function ChatsScreen({ navigation }) {
           <Text style={styles.secureGlyph}>⌑</Text>
           <Text style={styles.secureText}>NO DISPOSITIVO</Text>
         </View>
-      </View>
+      </GlassCard>
 
-      <View style={styles.securityBanner}>
-        <GlassBackground theme={theme} intensity={66} />
+      <GlassCard
+        intensity={72}
+        contentStyle={styles.securityBannerContent}
+        style={styles.securityBanner}
+      >
         <View style={styles.securityBadgeRow}>
           <EncryptionOverlay compact wallpaperScope="chats" />
           <GhostModeToggle compact wallpaperScope="chats" />
@@ -166,12 +171,15 @@ export default function ChatsScreen({ navigation }) {
           </Text>
           <SignalSpectrum theme={theme} bars={[18, 30, 22, 38, 26, 34, 20, 32]} />
         </View>
-      </View>
+      </GlassCard>
 
       <GhostMode style={styles.chatArea} wallpaperScope="chats">
         <>
-          <View style={[styles.searchBox, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
-            <GlassBackground theme={theme} intensity={58} />
+          <GlassCard
+            intensity={72}
+            contentStyle={styles.searchContent}
+            style={styles.searchBox}
+          >
             <Text style={styles.searchGlyph}>⌕</Text>
             <TextInput
               accessibilityLabel="Search chats"
@@ -183,7 +191,7 @@ export default function ChatsScreen({ navigation }) {
               style={styles.searchInput}
               value={query}
             />
-          </View>
+          </GlassCard>
 
           <View style={styles.listHeading}>
             <Text style={styles.listTitle}>MESSAGES</Text>
@@ -232,9 +240,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   header: {
+    marginHorizontal: 16,
+    marginTop: 4,
     paddingHorizontal: m7Theme.tokens.spacing[4],
-    paddingTop: 10,
-    paddingBottom: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+  },
+  headerContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -272,13 +284,11 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   securityBanner: {
-    marginHorizontal: 20,
-    borderWidth: 1,
-    borderColor: '#3A1018',
-    borderRadius: m7Theme.tokens.radii.card,
-    overflow: 'hidden',
+    marginHorizontal: 18,
+    marginTop: 8,
     padding: m7Theme.tokens.spacing[3],
-    backgroundColor: m7Theme.tokens.colors.surface,
+  },
+  securityBannerContent: {
     gap: m7Theme.tokens.spacing[3],
   },
   securityBadgeRow: {
@@ -310,16 +320,14 @@ const styles = StyleSheet.create({
   },
   searchBox: {
     height: 44,
-    marginHorizontal: 20,
+    marginHorizontal: 18,
     marginTop: m7Theme.tokens.spacing[3],
-    borderRadius: m7Theme.tokens.radii.card,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#292731',
-    backgroundColor: m7Theme.tokens.colors.surface,
+    paddingHorizontal: m7Theme.tokens.spacing[3],
+    paddingVertical: 0,
+  },
+  searchContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: m7Theme.tokens.spacing[3],
   },
   searchGlyph: {
     color: m7Theme.colors.mutedText,
@@ -354,26 +362,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   listContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingBottom: m7Theme.tokens.spacing[3],
     gap: m7Theme.tokens.spacing[3],
   },
   conversation: {
     minHeight: 98,
     padding: m7Theme.tokens.spacing[3],
-    borderRadius: m7Theme.tokens.radii.card,
-    overflow: 'hidden',
-    borderWidth: 1,
+  },
+  conversationContent: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    shadowColor: '#000000',
-    shadowOpacity: 0.16,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 3,
-  },
-  conversationPressed: {
-    opacity: 0.7,
   },
   avatarWrap: {
     width: 50,
