@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { SignalSpectrum } from '../components/Atmosphere';
 import GlassCard from '../components/GlassCard';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
@@ -82,7 +87,7 @@ function ConversationRow({ conversation, onPress, theme }) {
           accessibilityLabel={`${conversation.name} looping avatar`}
           accentColor={
             conversation.online && !theme.preferences.ghostMode
-              ? theme.colors.accentRed
+              ? theme.colors.success
               : theme.colors.crimson
           }
           initials={conversation.initials}
@@ -96,27 +101,50 @@ function ConversationRow({ conversation, onPress, theme }) {
       <View style={styles.conversationInfo}>
         <View style={styles.nameLine}>
           <Text style={styles.name}>{conversation.name}</Text>
-          <Text style={styles.time}>
-            {theme.preferences.ghostMode ? '—' : conversation.time}
-          </Text>
+          <View style={styles.timeStatus}>
+            {conversation.online && !theme.preferences.ghostMode && (
+              <View style={[styles.statusDot, { backgroundColor: theme.colors.success }]} />
+            )}
+            <Text style={styles.time}>
+              {theme.preferences.ghostMode ? '—' : conversation.time}
+            </Text>
+          </View>
         </View>
-        <Text style={styles.handle}>{conversation.handle}</Text>
         <View style={styles.previewLine}>
           <Text numberOfLines={1} style={styles.preview}>
             {conversation.preview}
           </Text>
-          {conversation.unread > 0 && (
-            <View style={styles.unreadBadge}>
-              <Text style={styles.unreadCount}>{conversation.unread}</Text>
-            </View>
-          )}
+          {conversation.unread > 0 && <UnreadBadge count={conversation.unread} />}
         </View>
-        <View style={styles.encryptedLabel}>
-          <Text style={styles.lockGlyph}>⌑</Text>
-          <Text style={styles.encryptedText}>PRIVATE THREAD</Text>
+        <View style={styles.metaLine}>
+          <Text style={styles.handle}>{conversation.handle}</Text>
+          <View style={styles.encryptedLabel}>
+            <Text style={styles.lockGlyph}>⌑</Text>
+            <Text style={styles.encryptedText}>PRIVATE THREAD</Text>
+          </View>
         </View>
       </View>
     </GlassCard>
+  );
+}
+
+function UnreadBadge({ count }) {
+  const scale = useSharedValue(0);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  React.useEffect(() => {
+    scale.value = withSpring(1, { damping: 12, stiffness: 280 });
+  }, [scale]);
+
+  return (
+    <Animated.View
+      accessibilityLabel={`${count} unread messages`}
+      style={[styles.unreadBadge, animatedStyle]}
+    >
+      <Text style={styles.unreadCount}>{count}</Text>
+    </Animated.View>
   );
 }
 
@@ -144,8 +172,8 @@ export default function ChatsScreen({ navigation }) {
         ]}
       >
         <View>
-          <Text style={styles.eyebrow}>Mence. / @voce.mence</Text>
-          <Text style={styles.title}>Chats</Text>
+          <Text style={styles.eyebrow}>MENCE / CANAL PRIVADO</Text>
+          <Text style={styles.title}>Frequência</Text>
         </View>
         <View style={styles.securePill}>
           <Text style={styles.secureGlyph}>⌑</Text>
@@ -163,7 +191,7 @@ export default function ChatsScreen({ navigation }) {
           <GhostModeToggle compact wallpaperScope="chats" />
         </View>
         <View style={styles.securityStatusRow}>
-          <View style={styles.securityDot} />
+          <View style={[styles.securityDot, { backgroundColor: theme.colors.success }]} />
           <Text style={styles.securityMessage}>
             {preferences.ghostMode
               ? 'GHOST MODE · PRESENCE HIDDEN IN THIS UI'
@@ -194,8 +222,8 @@ export default function ChatsScreen({ navigation }) {
           </GlassCard>
 
           <View style={styles.listHeading}>
-            <Text style={styles.listTitle}>MESSAGES</Text>
-            <Text style={[styles.onlineCount, { color: theme.colors.accentRed }]}>
+            <Text style={styles.listTitle}>CONVERSAS ATIVAS</Text>
+            <Text style={[styles.onlineCount, { color: preferences.ghostMode ? theme.colors.accentRed : theme.colors.success }]}>
               {preferences.ghostMode
                 ? 'GHOST MODE'
                 : `${conversations.filter(conversation => conversation.online).length} ONLINE`}
@@ -252,7 +280,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   eyebrow: {
-    color: m7Theme.colors.accentRed,
+    color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 9,
     letterSpacing: 1.5,
@@ -306,11 +334,16 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: m7Theme.colors.accentRed,
+    backgroundColor: m7Theme.colors.success,
+    shadowColor: m7Theme.colors.success,
+    shadowOpacity: 0.55,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 5,
   },
   securityMessage: {
     flex: 1,
-    color: '#D5B7BC',
+    color: '#D7D9E0',
     fontFamily: m7Theme.fonts.bodyMedium,
     fontSize: 9,
     letterSpacing: 0.7,
@@ -367,8 +400,9 @@ const styles = StyleSheet.create({
     gap: m7Theme.tokens.spacing[3],
   },
   conversation: {
-    minHeight: 98,
-    padding: m7Theme.tokens.spacing[3],
+    minHeight: 108,
+    paddingHorizontal: 15,
+    paddingVertical: 14,
   },
   conversationContent: {
     flexDirection: 'row',
@@ -398,6 +432,20 @@ const styles = StyleSheet.create({
     fontFamily: m7Theme.fonts.body,
     fontSize: 10,
   },
+  timeStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    shadowColor: m7Theme.colors.success,
+    shadowOpacity: 0.8,
+    shadowRadius: 5,
+    elevation: 3,
+  },
   handle: {
     color: m7Theme.colors.mutedText,
     fontFamily: m7Theme.fonts.body,
@@ -410,11 +458,17 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   preview: {
-    color: '#C4C2CB',
+    color: '#E2E3E9',
     fontFamily: m7Theme.fonts.body,
-    fontSize: 11,
+    fontSize: 12,
     flex: 1,
     marginRight: 8,
+  },
+  metaLine: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 7,
   },
   unreadBadge: {
     minWidth: 19,
@@ -433,7 +487,6 @@ const styles = StyleSheet.create({
   encryptedLabel: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 7,
     gap: 4,
   },
   lockGlyph: {

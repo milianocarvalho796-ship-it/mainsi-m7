@@ -23,7 +23,7 @@ function FloatingTabBar({ state, descriptors, navigation, insets }) {
   const routes = state.routes.filter(route => route.name !== 'Downloads');
 
   return (
-    <View pointerEvents="box-none" style={[styles.positioner, { bottom: (insets?.bottom || 0) + 16 }]}>
+    <View pointerEvents="box-none" style={[styles.positioner, { bottom: (insets?.bottom || 0) + 18 }]}>
       <View
         pointerEvents="none"
         style={[
@@ -35,13 +35,13 @@ function FloatingTabBar({ state, descriptors, navigation, insets }) {
         style={[
           styles.bar,
           {
-            borderColor: 'rgba(255,255,255,0.12)',
+            borderColor: 'rgba(255,255,255,0.16)',
             shadowColor: theme.colors.accentRed,
           },
         ]}
       >
         <BlurView
-          intensity={88}
+          intensity={96}
           tint="dark"
           blurMethod="dimezisBlurView"
           style={StyleSheet.absoluteFill}
@@ -133,21 +133,36 @@ function TabButton({
             styles.activeGlow,
             {
               backgroundColor: `${theme.colors.accentRed}20`,
+              opacity: 0.9,
               shadowColor: theme.colors.accentRed,
             },
           ]}
         />
       )}
-      <TabIcon color={focused ? theme.colors.accentRed : `${theme.colors.mutedText}CC`} name={icon} />
+      <View
+        style={[
+          styles.iconGlow,
+          focused && {
+            shadowColor: theme.colors.accentRed,
+            shadowOpacity: 0.8,
+          },
+        ]}
+      >
+        <TabIcon color={focused ? theme.colors.accentRed : `${theme.colors.mutedText}CC`} name={icon} />
+      </View>
       <Text
         numberOfLines={1}
         style={[
           styles.label,
           {
-            color: focused ? theme.colors.highlight : theme.colors.mutedText,
+            color: focused ? theme.colors.accentRed : theme.colors.mutedText,
             fontFamily: theme.fonts.bodyMedium,
           },
-          focused && styles.activeLabel,
+          focused && {
+            fontWeight: '700',
+            textShadowColor: `${theme.colors.accentRed}A6`,
+            textShadowRadius: 9,
+          },
         ]}
       >
         {label}
@@ -228,20 +243,20 @@ const styles = StyleSheet.create({
     elevation: 20,
   },
   bar: {
-    height: 76,
+    height: 82,
     borderWidth: 1,
-    borderRadius: 28,
+    borderRadius: 30,
     overflow: 'hidden',
-    backgroundColor: 'rgba(12,12,18,0.82)',
-    shadowOpacity: 0.38,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 17,
+    backgroundColor: 'rgba(16,17,23,0.9)',
+    shadowOpacity: 0.48,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 20,
   },
   barTint: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(16,14,22,0.38)',
-    borderRadius: 28,
+    backgroundColor: 'rgba(16,17,23,0.34)',
+    borderRadius: 30,
   },
   items: {
     flex: 1,
@@ -252,19 +267,19 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
-    height: 66,
+    height: 72,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
   },
   activeGlow: {
     position: 'absolute',
-    top: 1,
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    shadowOpacity: 0.9,
-    shadowRadius: 17,
+    top: 0,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    shadowOpacity: 1,
+    shadowRadius: 20,
     shadowOffset: { width: 0, height: 0 },
     elevation: 9,
   },
@@ -273,6 +288,16 @@ const styles = StyleSheet.create({
     height: 23,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  iconGlow: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowOpacity: 0,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 5,
   },
   chatBubble: {
     width: 18,
@@ -382,11 +407,6 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     fontSize: 9,
     letterSpacing: 0.1,
-  },
-  activeLabel: {
-    fontWeight: '700',
-    textShadowColor: 'rgba(255,255,255,0.25)',
-    textShadowRadius: 7,
   },
 });
 

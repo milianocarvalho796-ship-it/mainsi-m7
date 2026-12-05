@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
+import * as Haptics from 'expo-haptics';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -28,9 +29,12 @@ function GlassCard({
     borderColor: interpolateColor(
       pressProgress.value,
       [0, 1],
-      ['rgba(255,255,255,0.10)', `${theme.colors.highlight}B8`],
+      ['rgba(255,255,255,0.12)', `${theme.colors.accentRed}D9`],
     ),
-  }), [theme.colors.highlight]);
+    shadowColor: theme.colors.accentRed,
+    shadowOpacity: 0.28 + (pressProgress.value * 0.28),
+    shadowRadius: 18 + (pressProgress.value * 8),
+  }), [theme.colors.accentRed]);
   const Component = onPress ? AnimatedPressable : Animated.View;
   const pressHandlers = onPress
     ? {
@@ -38,11 +42,14 @@ function GlassCard({
       accessibilityRole: 'button',
       onPress,
       onPressIn: () => {
-        scale.value = withSpring(0.97, { damping: 18, stiffness: 280 });
-        pressProgress.value = withTiming(1, { duration: 140 });
+        scale.value = withSpring(0.975, { damping: 16, stiffness: 320 });
+        pressProgress.value = withSpring(1, { damping: 18, stiffness: 280 });
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(error => {
+          console.warn('Card haptic feedback unavailable:', error);
+        });
       },
       onPressOut: () => {
-        scale.value = withSpring(1, { damping: 18, stiffness: 280 });
+        scale.value = withSpring(1, { damping: 16, stiffness: 300 });
         pressProgress.value = withTiming(0, { duration: 220 });
       },
     }
@@ -55,13 +62,13 @@ function GlassCard({
     >
       <View pointerEvents="none" style={styles.glass}>
         <BlurView
-          intensity={intensity}
-          tint="dark"
+          intensity={Math.max(84, intensity)}
+          tint={theme.isLight ? 'light' : 'dark'}
           blurMethod="dimezisBlurView"
           style={StyleSheet.absoluteFill}
         />
-        <View style={styles.tint} />
-        <View style={[styles.topEdge, { backgroundColor: `${theme.colors.highlight}45` }]} />
+        <View style={[styles.tint, { backgroundColor: theme.isLight ? '#FFFFFFA8' : 'rgba(20,22,29,0.68)' }]} />
+        <View style={[styles.topEdge, { backgroundColor: `${theme.colors.accentRed}50` }]} />
       </View>
       <View style={[styles.content, contentStyle]}>{children}</View>
     </Component>
@@ -72,14 +79,14 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.10)',
-    backgroundColor: 'rgba(20,20,28,0.55)',
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(21,23,30,0.76)',
     padding: 18,
     shadowColor: '#000000',
-    shadowOpacity: 0.42,
-    shadowRadius: 22,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 9,
+    shadowOpacity: 0.48,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 14 },
+    elevation: 11,
   },
   glass: {
     ...StyleSheet.absoluteFillObject,
@@ -88,7 +95,6 @@ const styles = StyleSheet.create({
   },
   tint: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(20,20,28,0.55)',
   },
   content: {
     flex: 1,
