@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { GradientButton } from '../components/Atmosphere';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
 import ThemeControls from '../components/ThemeControls';
@@ -209,11 +210,11 @@ export default function ChatDetailScreen({ navigation, route }) {
 
   return (
     <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]}
+      style={[styles.safeArea, { backgroundColor: 'transparent' }]}
       edges={['top']}
     >
       <KeyboardAvoidingView
-        style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}
+        style={[styles.screen, { backgroundColor: 'transparent' }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}
       >
@@ -277,7 +278,7 @@ export default function ChatDetailScreen({ navigation, route }) {
           <>
             <ScrollView
               ref={scrollViewRef}
-              style={{ backgroundColor: theme.tokens.colors.bg }}
+              style={{ backgroundColor: 'transparent' }}
               contentContainerStyle={styles.messagesContent}
               keyboardShouldPersistTaps="handled"
               onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
@@ -329,19 +330,16 @@ export default function ChatDetailScreen({ navigation, route }) {
                 style={styles.input}
                 value={draft}
               />
-              <Pressable
-                accessibilityRole="button"
+              <GradientButton
                 accessibilityLabel="Queue message"
                 disabled={!draft.trim() || sending}
+                theme={theme}
                 onPress={sendMessage}
-                style={({ pressed }) => [
-                  styles.sendButton,
-                  (!draft.trim() || sending) && styles.sendButtonDisabled,
-                  pressed && styles.sendButtonPressed,
-                ]}
+                style={styles.sendButton}
+                contentStyle={styles.sendButtonGradient}
               >
                 <Text style={styles.sendGlyph}>{sending ? '…' : '↑'}</Text>
-              </Pressable>
+              </GradientButton>
             </View>
             <Text style={styles.composerHint}>SAVED TO THIS DEVICE · SYNC SERVICE NOT CONNECTED</Text>
             {preferences.antiDelete ? (
@@ -357,11 +355,11 @@ export default function ChatDetailScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: m7Theme.tokens.colors.bg,
+    backgroundColor: 'transparent',
   },
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.tokens.colors.bg,
+    backgroundColor: 'transparent',
   },
   header: {
     minHeight: 62,
@@ -563,18 +561,18 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: m7Theme.colors.accentRed,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sendButtonDisabled: {
-    opacity: 0.35,
-  },
-  sendButtonPressed: {
-    opacity: 0.7,
+  sendButtonGradient: {
+    width: 36,
+    height: 36,
+    minHeight: 36,
+    borderRadius: 18,
+    paddingHorizontal: 0,
   },
   sendGlyph: {
-    color: m7Theme.colors.background,
+    color: '#FFFFFF',
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 22,
     lineHeight: 26,

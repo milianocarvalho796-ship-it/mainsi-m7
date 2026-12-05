@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import { VideoView, useVideoPlayer } from 'expo-video';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedText as Text } from '../components/ThemedText';
 import VideoAvatar from '../components/VideoAvatar';
 import m7Theme from '../theme/m7Theme';
@@ -82,6 +83,13 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
   return (
     <View style={[styles.reel, { height }]}>
       <View style={[styles.artwork, { backgroundColor: reel.backdrop }]}>
+        <LinearGradient
+          colors={[reel.backdrop, `${reel.accent}18`, '#050406']}
+          locations={[0, 0.54, 1]}
+          start={{ x: 0.2, y: 0 }}
+          end={{ x: 0.8, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
         <View style={[styles.halo, { borderColor: `${reel.accent}88` }]} />
         <View style={[styles.haloInner, { borderColor: `${reel.accent}55` }]} />
         <View style={[styles.verticalBeam, { backgroundColor: `${reel.accent}33` }]} />
@@ -108,7 +116,11 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
         >
           <Text style={[styles.playGlyph, { color: reel.accent }]}>{player.playing ? 'Ⅱ' : '▶'}</Text>
         </Pressable>
-        <View style={styles.bottomScrim} />
+        <LinearGradient
+          colors={['#05040600', '#05040644', '#050406E8']}
+          locations={[0.42, 0.7, 1]}
+          style={styles.bottomScrim}
+        />
       </View>
 
       <View style={styles.reelTopBar}>
@@ -141,7 +153,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
             styles.creatorTag,
             {
               borderColor: `${reel.accent}88`,
-              backgroundColor: `${theme.tokens.colors.surface}CC`,
+              backgroundColor: theme.tokens.colors.surface,
             },
           ]}>
             <Text style={[styles.creatorText, { color: reel.accent }]}>{reel.creator}</Text>
@@ -160,7 +172,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
               styles.copyTrackButton,
               {
                 borderColor: `${reel.accent}88`,
-                backgroundColor: `${theme.tokens.colors.surface}CC`,
+                backgroundColor: theme.tokens.colors.surface,
               },
             ]}
           >
@@ -182,7 +194,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
           <View
             style={[
               styles.likeButton,
-              { backgroundColor: `${theme.tokens.colors.surface}CC` },
+              { backgroundColor: theme.tokens.colors.surface },
               liked && styles.likeButtonActive,
             ]}
           >
@@ -191,7 +203,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
           <Text style={styles.railCount}>{reel.likes}</Text>
         </Pressable>
         <View style={styles.reelAction}>
-          <View style={[styles.railIcon, { backgroundColor: `${theme.tokens.colors.surface}CC` }]}>
+          <View style={[styles.railIcon, { backgroundColor: theme.tokens.colors.surface }]}>
             <Text style={styles.railGlyph}>↗</Text>
           </View>
           <Text style={styles.railCount}>SHARE</Text>
@@ -276,7 +288,7 @@ export default function ReelsScreen() {
 
   return (
     <View
-      style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}
+      style={[styles.screen, { backgroundColor: 'transparent' }]}
       onLayout={handleLayout}
     >
       {pageHeight > 0 && (
@@ -307,7 +319,7 @@ export default function ReelsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.tokens.colors.bg,
+    backgroundColor: 'transparent',
   },
   scrollView: {
     flex: 1,
@@ -435,7 +447,7 @@ const styles = StyleSheet.create({
     borderColor: '#FF294466',
     borderRadius: 8,
     paddingHorizontal: 8,
-    backgroundColor: `${m7Theme.tokens.colors.surface}CC`,
+    backgroundColor: m7Theme.tokens.colors.surface,
   },
   addReelText: {
     color: m7Theme.colors.accentRed,
@@ -458,7 +470,7 @@ const styles = StyleSheet.create({
   creatorTag: {
     borderWidth: 1,
     borderRadius: 5,
-    backgroundColor: `${m7Theme.tokens.colors.surface}CC`,
+    backgroundColor: m7Theme.tokens.colors.surface,
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
@@ -531,7 +543,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#FFFFFF66',
-    backgroundColor: `${m7Theme.tokens.colors.surface}CC`,
+    backgroundColor: m7Theme.tokens.colors.surface,
   },
   likeButtonActive: {
     borderColor: m7Theme.colors.highlight,
@@ -552,7 +564,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#FFFFFF66',
-    backgroundColor: `${m7Theme.tokens.colors.surface}CC`,
+    backgroundColor: m7Theme.tokens.colors.surface,
   },
   railGlyph: {
     color: m7Theme.colors.text,

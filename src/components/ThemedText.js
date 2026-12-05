@@ -34,14 +34,18 @@ function getThemeAwareStyle(style, theme) {
 
 function ThemedText({ style, ...props }) {
   const { theme } = useM7Theme();
-  const fontFamily = theme.fonts[getFontRole(style, theme)];
-  return <Text {...props} style={[getThemeAwareStyle(style, theme), { fontFamily }]} />;
+  const fontRole = getFontRole(style, theme);
+  const fontFamily = theme.fonts[fontRole];
+  const letterSpacing = StyleSheet.flatten(style)?.letterSpacing ?? 0.15;
+  return <Text {...props} style={[getThemeAwareStyle(style, theme), { fontFamily, letterSpacing }]} />;
 }
 
 function ThemedTextInput({ style, ...props }) {
   const { theme } = useM7Theme();
-  const fontFamily = theme.fonts[getFontRole(style, theme)];
-  return <TextInput {...props} style={[getThemeAwareStyle(style, theme), { fontFamily }]} />;
+  const fontRole = getFontRole(style, theme);
+  const fontFamily = theme.fonts[fontRole];
+  const letterSpacing = StyleSheet.flatten(style)?.letterSpacing ?? 0.1;
+  return <TextInput {...props} style={[getThemeAwareStyle(style, theme), { fontFamily, letterSpacing }]} />;
 }
 
 export { ThemedText, ThemedTextInput };

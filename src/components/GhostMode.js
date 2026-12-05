@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { GradientButton } from './Atmosphere';
 import { ThemedText as Text } from './ThemedText';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 
@@ -18,7 +19,7 @@ function GhostModeToggle({ compact = false, wallpaperScope }) {
         styles.toggle,
         {
           borderColor: enabled ? theme.colors.crimson : theme.colors.panelBorder,
-          backgroundColor: enabled ? `${theme.colors.crimson}1A` : theme.colors.surface,
+          backgroundColor: enabled ? `${theme.colors.crimson}1A` : theme.tokens.colors.surface,
         },
         compact && styles.compactToggle,
         !isReady && styles.disabled,
@@ -40,7 +41,7 @@ function GhostMode({ children, style, wallpaperScope }) {
   return (
     <View style={[styles.guard, style]}>
       {preferences.ghostMode ? (
-        <View style={[styles.cover, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.cover, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <View style={[styles.coverGlyph, { borderColor: theme.colors.crimson }]}>
             <Text style={[styles.ghostGlyph, { color: theme.colors.crimson }]}>◌</Text>
           </View>
@@ -49,19 +50,19 @@ function GhostMode({ children, style, wallpaperScope }) {
           <Text style={styles.coverDescription}>
             Conversations are hidden in this local view. This does not lock or encrypt device data.
           </Text>
-          <Pressable
-            accessibilityRole="button"
+          <GradientButton
             accessibilityLabel="Restore local conversations"
             disabled={!isReady}
+            theme={theme}
             onPress={() => updatePreference('ghostMode', false)}
             style={[
               styles.revealButton,
-              { backgroundColor: theme.colors.crimson },
               !isReady && styles.disabled,
             ]}
+            contentStyle={styles.revealGradient}
           >
             <Text style={styles.revealText}>RESTORE LOCAL VIEW</Text>
-          </Pressable>
+          </GradientButton>
         </View>
       ) : children}
     </View>
@@ -136,12 +137,14 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   revealButton: {
+    width: '100%',
     minHeight: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 9,
-    paddingHorizontal: 14,
     marginTop: 17,
+  },
+  revealGradient: {
+    minHeight: 40,
+    borderRadius: 12,
+    paddingHorizontal: 14,
   },
   revealText: {
     color: '#FFFFFF',

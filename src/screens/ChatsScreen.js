@@ -75,7 +75,7 @@ function ConversationRow({ conversation, onPress, theme }) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.conversation,
-        { backgroundColor: theme.tokens.colors.surface },
+        { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder },
         pressed && styles.conversationPressed,
       ]}
     >
@@ -134,7 +134,7 @@ export default function ChatsScreen({ navigation }) {
 
   return (
     <SafeAreaView
-      style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}
+      style={[styles.screen, { backgroundColor: 'transparent' }]}
       edges={['top']}
     >
       <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
@@ -223,7 +223,7 @@ export default function ChatsScreen({ navigation }) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.tokens.colors.bg,
+    backgroundColor: 'transparent',
   },
   header: {
     paddingHorizontal: m7Theme.tokens.spacing[4],
@@ -353,8 +353,14 @@ const styles = StyleSheet.create({
     minHeight: 98,
     padding: m7Theme.tokens.spacing[3],
     borderRadius: m7Theme.tokens.radii.card,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'flex-start',
+    shadowColor: '#000000',
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 3,
   },
   conversationPressed: {
     opacity: 0.7,

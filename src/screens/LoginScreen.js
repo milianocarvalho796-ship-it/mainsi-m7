@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { GlassPanel, GradientButton } from '../components/Atmosphere';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import { createAccount, signIn } from '../services/authService';
 import { hasCurrentLegalConsent, saveLegalConsent } from '../services/storage/legalConsent';
@@ -181,7 +182,7 @@ export default function LoginScreen({ onAuthSuccess }) {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboard}
@@ -243,7 +244,11 @@ export default function LoginScreen({ onAuthSuccess }) {
                 : 'Seu espaço, no seu ritmo.'}
             </Text>
 
-            <View style={[styles.form, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <GlassPanel
+              theme={theme}
+              intensity={30}
+              style={[styles.form, { borderColor: theme.colors.panelBorder }]}
+            >
               <Text style={styles.fieldLabel}>E-MAIL</Text>
               <View style={[styles.inputShell, { borderColor: theme.colors.panelBorder }]}>
                 <Text style={[styles.inputGlyph, { color: theme.colors.accentRed }]}>✉</Text>
@@ -315,25 +320,21 @@ export default function LoginScreen({ onAuthSuccess }) {
                 </Text>
               ) : null}
 
-              <Pressable
-                accessibilityRole="button"
+              <GradientButton
+                accessibilityLabel={creatingAccount ? 'Criar conta' : 'Entrar'}
                 disabled={loading}
+                theme={theme}
                 onPress={submit}
-                style={({ pressed }) => [
-                  styles.primaryButton,
-                  { backgroundColor: theme.colors.accentRed },
-                  pressed && styles.pressed,
-                  loading && styles.disabled,
-                ]}
+                style={styles.primaryButton}
               >
                 {loading ? (
-                  <ActivityIndicator color={theme.colors.background} />
+                  <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <Text style={[styles.primaryButtonText, { color: theme.colors.background }]}>
+                  <Text style={[styles.primaryButtonText, { color: '#FFFFFF' }]}>
                     {creatingAccount ? 'CRIAR CONTA' : 'ENTRAR'}
                   </Text>
                 )}
-              </Pressable>
+              </GradientButton>
 
               <View style={styles.separator}>
                 <View style={[styles.separatorLine, { backgroundColor: theme.colors.panelBorder }]} />
@@ -356,7 +357,7 @@ export default function LoginScreen({ onAuthSuccess }) {
                   {creatingAccount ? 'JÁ TEM UMA CONTA? ENTRAR' : 'CRIAR CONTA'}
                 </Text>
               </Pressable>
-            </View>
+            </GlassPanel>
 
             <Text style={styles.footer}>
               CONTINUANDO, VOCÊ ACESSA A EXPERIÊNCIA MENCE.
@@ -371,7 +372,11 @@ export default function LoginScreen({ onAuthSuccess }) {
         visible={consentStatus !== 'accepted'}
       >
         <View style={styles.legalBackdrop}>
-          <View style={[styles.legalCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+          <GlassPanel
+            theme={theme}
+            intensity={36}
+            style={[styles.legalCard, { borderColor: theme.colors.panelBorder }]}
+          >
             <Text style={[styles.legalEyebrow, { color: theme.colors.accentRed }]}>MENCE. / PRIVACIDADE</Text>
             <Text style={styles.legalTitle}>Antes de continuar</Text>
             {consentStatus === 'loading' ? (
@@ -416,27 +421,24 @@ export default function LoginScreen({ onAuthSuccess }) {
                     Li e aceito os Termos de Uso e a Política de Privacidade.
                   </Text>
                 </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: !consentChecked || consentLoading }}
+                <GradientButton
+                  accessibilityLabel="Aceitar e continuar"
                   disabled={!consentChecked || consentLoading}
+                  theme={theme}
                   onPress={acceptLegalDocuments}
-                  style={[
-                    styles.acceptButton,
-                    { backgroundColor: theme.colors.accentRed },
-                    (!consentChecked || consentLoading) && styles.disabled,
-                  ]}
+                  style={styles.acceptButton}
+                  contentStyle={styles.acceptGradient}
                 >
                   {consentLoading ? (
-                    <ActivityIndicator color={theme.colors.background} />
+                    <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={[styles.acceptButtonText, { color: theme.colors.background }]}>ACEITAR E CONTINUAR</Text>
+                    <Text style={[styles.acceptButtonText, { color: '#FFFFFF' }]}>ACEITAR E CONTINUAR</Text>
                   )}
-                </Pressable>
+                </GradientButton>
               </>
             )}
             {consentError ? <Text accessibilityRole="alert" style={styles.consentError}>{consentError}</Text> : null}
-          </View>
+          </GlassPanel>
         </View>
       </Modal>
     </SafeAreaView>
@@ -446,7 +448,7 @@ export default function LoginScreen({ onAuthSuccess }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: m7Theme.tokens.colors.bg,
+    backgroundColor: 'transparent',
   },
   keyboard: {
     flex: 1,
@@ -596,6 +598,7 @@ const styles = StyleSheet.create({
     fontSize: 9,
   },
   primaryButton: {
+    width: '100%',
     minHeight: 50,
     borderRadius: 13,
     alignItems: 'center',
@@ -654,7 +657,7 @@ const styles = StyleSheet.create({
   },
   legalBackdrop: {
     flex: 1,
-    backgroundColor: '#000000DD',
+    backgroundColor: '#00000099',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -728,10 +731,14 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   acceptButton: {
+    width: '100%',
     minHeight: 46,
-    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  acceptGradient: {
+    minHeight: 46,
+    borderRadius: 14,
   },
   acceptButtonText: {
     fontFamily: m7Theme.fonts.bodyBold,

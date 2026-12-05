@@ -184,7 +184,7 @@ export default function CustomizationScreen({ navigation }) {
   const statusColor = storageError || saveStatus === 'error' ? '#FF8B8B' : theme.colors.accentRed;
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.topRow}>
           <Pressable

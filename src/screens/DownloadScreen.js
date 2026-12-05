@@ -10,7 +10,7 @@ export default function DownloadScreen() {
   const { theme } = useM7Theme('profile');
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]} edges={['top']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>MENCE / BIBLIOTECA</Text>
@@ -36,7 +36,7 @@ export default function DownloadScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: m7Theme.tokens.colors.bg,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: m7Theme.tokens.spacing[4],

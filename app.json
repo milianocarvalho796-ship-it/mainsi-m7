@@ -3,27 +3,18 @@
     "name": "Mence",
     "slug": "mainsi-m7",
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash.png",
-      "backgroundColor": "#161618",
-      "resizeMode": "contain"
-    },
     "android": {
       "package": "com.milianocarvalho796.mencem7",
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#161618"
-      },
-      "splash": {
-        "image": "./assets/splash.png",
-        "resizeMode": "contain",
         "backgroundColor": "#161618"
       }
     },
@@ -51,13 +42,17 @@
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "extra": {
       "eas": {
         "projectId": "057795fc-61cd-48ef-939d-6a652044b51f"
       }
     },
-    "owner": "milianocarvalho796"
+    "owner": "milianocarvalho796",
+    "ios": {
+      "bundleIdentifier": "com.milianocarvalho796.mencem7"
+    }
   }
 }

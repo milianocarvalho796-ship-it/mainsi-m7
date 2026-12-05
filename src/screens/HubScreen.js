@@ -263,7 +263,7 @@ export default function HubScreen({ navigation }) {
 
   return (
     <SafeAreaView
-      style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}
+      style={[styles.screen, { backgroundColor: 'transparent' }]}
       edges={['top']}
     >
       <ScrollView
@@ -522,7 +522,7 @@ export default function HubScreen({ navigation }) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.tokens.colors.bg,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: m7Theme.tokens.spacing[4],
@@ -577,6 +577,7 @@ const styles = StyleSheet.create({
     padding: m7Theme.tokens.spacing[3],
     backgroundColor: m7Theme.tokens.colors.surface,
     overflow: 'hidden',
+    elevation: 5,
   },
   profileTopLine: {
     flexDirection: 'row',
@@ -855,6 +856,11 @@ const styles = StyleSheet.create({
     borderColor: '#292631',
     borderRadius: m7Theme.tokens.radii.card,
     backgroundColor: m7Theme.tokens.colors.surface,
+    shadowColor: '#000000',
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 3,
   },
   shortcutPressed: {
     opacity: 0.7,
@@ -899,6 +905,11 @@ const styles = StyleSheet.create({
     borderRadius: m7Theme.tokens.radii.card,
     padding: m7Theme.tokens.spacing[3],
     backgroundColor: m7Theme.tokens.colors.surface,
+    shadowColor: '#000000',
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 9 },
+    elevation: 4,
   },
   queueTopRow: {
     flexDirection: 'row',

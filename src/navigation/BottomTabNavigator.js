@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import ChatScreen from '../screens/ChatScreen';
@@ -30,7 +31,8 @@ function ChatsStackNavigator() {
     <ChatsStack.Navigator
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
+        contentStyle: { backgroundColor: 'transparent' },
+        animation: 'fade_from_bottom',
       }}
     >
       <ChatsStack.Screen name="ChatsList" component={ChatsScreen} />
@@ -46,7 +48,8 @@ function HubStackNavigator() {
     <HubStack.Navigator
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
+        contentStyle: { backgroundColor: 'transparent' },
+        animation: 'fade_from_bottom',
       }}
     >
       <HubStack.Screen name="HubHome" component={HubScreen} />
@@ -62,15 +65,33 @@ export default function BottomTabNavigator() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        animation: 'fade',
+        sceneStyle: { backgroundColor: 'transparent' },
         tabBarActiveTintColor: theme.colors.accentRed,
         tabBarInactiveTintColor: theme.tokens.colors.textSecondary,
         tabBarStyle: [
           styles.tabBar,
           {
-            backgroundColor: theme.tokens.colors.surface,
+            backgroundColor: 'transparent',
             borderTopColor: theme.colors.panelBorder,
           },
         ],
+        tabBarBackground: () => (
+          <View style={StyleSheet.absoluteFill}>
+            <BlurView
+              intensity={42}
+              tint={theme.isLight ? 'light' : 'dark'}
+              style={StyleSheet.absoluteFill}
+            />
+            <View
+              pointerEvents="none"
+              style={[
+                StyleSheet.absoluteFill,
+                { backgroundColor: `${theme.colors.background}B8` },
+              ]}
+            />
+          </View>
+        ),
         tabBarIcon: ({ focused, color }) => (
           <Text style={[styles.tabIcon, { color }]}>
             {tabGlyphs[route.name]?.[focused ? 1 : 0] || '○'}
@@ -98,7 +119,10 @@ export default function BottomTabNavigator() {
 
 const styles = StyleSheet.create({
   tabBar: {
+    height: 72,
     borderTopWidth: StyleSheet.hairlineWidth,
+    elevation: 0,
+    shadowOpacity: 0,
   },
   tabLabel: {},
   tabIcon: {

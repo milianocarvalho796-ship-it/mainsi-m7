@@ -15,6 +15,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { VideoView, useVideoPlayer } from 'expo-video';
+import { GlassPanel, GradientButton } from '../components/Atmosphere';
 import { ThemedText as Text } from '../components/ThemedText';
 import VideoAvatar from '../components/VideoAvatar';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
@@ -67,7 +68,7 @@ function AudioTrackPlayer({ uri, title, theme }) {
   const status = useAudioPlayerStatus(player);
 
   return (
-    <View style={[styles.trackPlayer, { borderColor: theme.colors.panelBorder, backgroundColor: theme.colors.background }]}>
+    <View style={[styles.trackPlayer, { borderColor: theme.colors.panelBorder, backgroundColor: theme.tokens.colors.surface }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={status.playing ? `Pause ${title}` : `Play ${title}`}
@@ -663,7 +664,7 @@ export default function FeedScreen() {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.tokens.colors.bg }]}>
+    <View style={[styles.screen, { backgroundColor: 'transparent' }]}>
       <View style={[styles.topBar, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
         <View>
           <Text style={[styles.eyebrow, { color: theme.colors.accentRed }]}>Mence. / @voce.mence</Text>
@@ -761,7 +762,11 @@ export default function FeedScreen() {
         ListHeaderComponentStyle={styles.feedListHeader}
         ListHeaderComponent={
           <>
-            <View style={[styles.composer, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
+            <GlassPanel
+              theme={theme}
+              intensity={20}
+              style={[styles.composer, { borderColor: theme.colors.panelBorder }]}
+            >
               <TextInput
                 accessibilityLabel="Write a feed post"
                 multiline
@@ -801,12 +806,18 @@ export default function FeedScreen() {
                     <Text style={[styles.attachGlyph, { color: theme.colors.accentRed }]}>♫</Text>
                   </Pressable>
                 </View>
-                <Pressable accessibilityRole="button" onPress={publishPost} style={[styles.publishButton, { backgroundColor: theme.colors.accentRed }]}>
-                  <Text style={[styles.publishText, { color: theme.colors.background }]}>PUBLICAR</Text>
-                </Pressable>
+                <GradientButton
+                  accessibilityLabel="Publicar postagem"
+                  theme={theme}
+                  onPress={publishPost}
+                  style={styles.publishButton}
+                  contentStyle={styles.publishGradient}
+                >
+                  <Text style={styles.publishText}>PUBLICAR</Text>
+                </GradientButton>
               </View>
               {draftError ? <Text accessibilityRole="alert" style={styles.draftError}>{draftError}</Text> : null}
-            </View>
+            </GlassPanel>
             {networkError && activeStream === 'notes' ? (
               <Text accessibilityRole="alert" style={styles.draftError}>{networkError}</Text>
             ) : null}
@@ -893,7 +904,7 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: m7Theme.tokens.colors.bg,
+    backgroundColor: 'transparent',
   },
   topBar: {
     paddingHorizontal: 20,
@@ -996,11 +1007,17 @@ const styles = StyleSheet.create({
   publishButton: {
     minWidth: 67,
     height: 30,
-    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  publishGradient: {
+    minHeight: 30,
+    height: 30,
+    borderRadius: 11,
+    paddingHorizontal: 10,
+  },
   publishText: {
+    color: '#FFFFFF',
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 8,
     letterSpacing: 0.8,
@@ -1226,6 +1243,11 @@ const styles = StyleSheet.create({
     borderColor: '#24232C',
     borderRadius: m7Theme.tokens.radii.card,
     padding: m7Theme.tokens.spacing[3],
+    shadowColor: '#000000',
+    shadowOpacity: 0.18,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 9 },
+    elevation: 4,
   },
   postHeader: {
     flexDirection: 'row',
@@ -1378,6 +1400,11 @@ const styles = StyleSheet.create({
     borderColor: '#24232C',
     borderRadius: m7Theme.tokens.radii.card,
     padding: m7Theme.tokens.spacing[3],
+    shadowColor: '#000000',
+    shadowOpacity: 0.18,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 9 },
+    elevation: 4,
   },
   featuredHeader: {
     flexDirection: 'row',

@@ -15,12 +15,12 @@ const colors = {
 const tokens = {
   colors: {
     bg: '#0A0F1D',
-    surface: '#131C2B',
+    surface: '#131C2BCC',
     textPrimary: '#F4F4F6',
     textSecondary: '#A1A1AA',
   },
   radii: {
-    card: 16,
+    card: 22,
   },
   spacing: [4, 8, 12, 16, 20, 24, 28, 32],
 };
@@ -274,7 +274,6 @@ function createM7Theme(preferences = defaultThemePreferences, screenScope) {
   const surface = isLight ? wallpaper.surface : wallpaperId === 'oled' ? palette.surface : wallpaper.surface;
   const textColor = isLight ? '#172235' : '#FFFFFF';
   const mutedTextColor = isLight ? '#5F6C80' : `${palette.accent}99`;
-  const panelBorderColor = isLight ? '#D8E0EA' : '#FFFFFF18';
 
   return {
     tokens: {
@@ -282,7 +281,7 @@ function createM7Theme(preferences = defaultThemePreferences, screenScope) {
       colors: {
         ...tokens.colors,
         bg: background,
-        surface,
+        surface: isLight ? `${surface}F2` : `${surface}CC`,
         textPrimary: textColor,
         textSecondary: mutedTextColor,
       },
@@ -300,7 +299,7 @@ function createM7Theme(preferences = defaultThemePreferences, screenScope) {
       cyberYellow: palette.accent,
       text: textColor,
       mutedText: mutedTextColor,
-      panelBorder: panelBorderColor,
+      panelBorder: isLight ? '#D8E0EA' : '#FFFFFF28',
       chatBubble: bubbleColor,
       chatBubbleText: normalizedPreferences.customBubbleColor
         ? getReadableTextColor(bubbleColor)
@@ -320,6 +319,7 @@ function createM7Theme(preferences = defaultThemePreferences, screenScope) {
       neonIntensity: intensity.glowOpacity,
       glowRadius: intensity.glowRadius,
     },
+    isLight,
     preferences: normalizedPreferences,
   };
 }

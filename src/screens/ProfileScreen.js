@@ -133,7 +133,7 @@ export default function ProfileScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.tokens.colors.bg }]} edges={['top']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.header, getHeaderPresentation(theme.preferences.headerStyle, theme.colors)]}>
           <View>
@@ -365,7 +365,7 @@ function ProfileStat({ value, label, theme }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: m7Theme.tokens.colors.bg,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: m7Theme.tokens.spacing[3],
@@ -398,12 +398,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: m7Theme.tokens.radii.card,
     padding: m7Theme.tokens.spacing[3],
+    shadowColor: '#000000',
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 4,
   },
   progressionCard: {
     borderWidth: 1,
     borderRadius: m7Theme.tokens.radii.card,
     padding: m7Theme.tokens.spacing[3],
     gap: m7Theme.tokens.spacing[3],
+    shadowColor: '#000000',
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 9 },
+    elevation: 3,
   },
   progressionHeading: {
     flexDirection: 'row',

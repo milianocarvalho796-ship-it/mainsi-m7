@@ -14,6 +14,7 @@ import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
 import { onAuthStateChanged } from 'firebase/auth';
 import { ActivityIndicator, Text, View } from 'react-native';
 import ErrorBoundary from './src/components/ErrorBoundary';
+import { MenceBackdrop } from './src/components/Atmosphere';
 import LoginScreen from './src/screens/LoginScreen';
 import BottomTabNavigator from './src/navigation/BottomTabNavigator';
 import { getFriendlyErrorMessage } from './src/utils/errorMessages';
@@ -98,10 +99,10 @@ function AppNavigation() {
     colors: {
       ...DarkTheme.colors,
       primary: theme.colors.accentRed,
-      background: theme.colors.background,
-      card: theme.colors.background,
+      background: 'transparent',
+      card: 'transparent',
       text: theme.colors.text,
-      border: theme.colors.crimson,
+      border: theme.colors.panelBorder,
       notification: theme.colors.highlight,
     },
   }), [theme]);
@@ -142,6 +143,7 @@ function AppNavigation() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <MenceBackdrop theme={theme} />
       {!authReady ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator color={theme.colors.accentRed} />

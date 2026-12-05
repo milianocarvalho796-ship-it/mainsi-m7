@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { GradientButton } from '../components/Atmosphere';
 import {
   addDoc,
   collection,
@@ -110,7 +111,7 @@ function ChatMessage({ message, currentUserId, theme, onOpenAttachment }) {
           styles.messageBubble,
           outgoing
             ? [styles.outgoingBubble, { backgroundColor: theme.colors.chatBubble }]
-            : [styles.incomingBubble, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }],
+            : [styles.incomingBubble, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }],
         ]}
       >
         {message.attachment?.type === 'image' ? (
@@ -525,7 +526,7 @@ export default function ChatScreen({ navigation, route }) {
   const allMessages = [...messages, ...queuedMessages];
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]} edges={['top']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]} edges={['top']}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboard}
@@ -548,7 +549,7 @@ export default function ChatScreen({ navigation, route }) {
           <Text style={[styles.brandMark, { color: theme.colors.accentRed }]}>MENCE</Text>
         </View>
 
-        <View style={[styles.notice, { borderColor: theme.colors.panelBorder, backgroundColor: theme.colors.surface }]}>
+        <View style={[styles.notice, { borderColor: theme.colors.panelBorder, backgroundColor: theme.tokens.colors.surface }]}>
           <Text style={styles.noticeText}>MENSAGENS EM TEMPO REAL</Text>
         </View>
 
@@ -589,7 +590,7 @@ export default function ChatScreen({ navigation, route }) {
           </Text>
         ) : null}
 
-        <View style={[styles.composer, { backgroundColor: theme.colors.surface, borderColor: theme.colors.panelBorder }]}>
+        <View style={[styles.composer, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <View style={styles.attachmentActions}>
             <Pressable accessibilityRole="button" accessibilityLabel="Send photo" disabled={sending} onPress={selectPhoto} style={styles.attachmentButton}>
               <Text style={[styles.attachmentGlyph, { color: theme.colors.crimson }]}>▧</Text>
@@ -618,15 +619,16 @@ export default function ChatScreen({ navigation, route }) {
             style={[styles.input, { color: theme.colors.text }]}
             value={draft}
           />
-          <Pressable
-            accessibilityRole="button"
+          <GradientButton
             accessibilityLabel={sending ? 'Sending' : 'Send message'}
             disabled={sending || !draft.trim()}
+            theme={theme}
             onPress={sendText}
-            style={[styles.sendButton, { backgroundColor: theme.colors.accentRed }, (sending || !draft.trim()) && styles.disabled]}
+            style={styles.sendButton}
+            contentStyle={styles.sendButtonGradient}
           >
-            {sending ? <ActivityIndicator size="small" color={theme.colors.background} /> : <Text style={[styles.sendGlyph, { color: theme.colors.background }]}>↑</Text>}
-          </Pressable>
+            {sending ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.sendGlyph}>↑</Text>}
+          </GradientButton>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -636,7 +638,7 @@ export default function ChatScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: m7Theme.colors.background,
+    backgroundColor: 'transparent',
   },
   keyboard: {
     flex: 1,
@@ -844,15 +846,19 @@ const styles = StyleSheet.create({
   sendButton: {
     width: 34,
     height: 34,
-    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  sendButtonGradient: {
+    width: 34,
+    minHeight: 34,
+    height: 34,
+    borderRadius: 12,
+    paddingHorizontal: 0,
+  },
   sendGlyph: {
+    color: '#FFFFFF',
     fontFamily: m7Theme.fonts.bodyBold,
     fontSize: 20,
-  },
-  disabled: {
-    opacity: 0.45,
   },
 });
