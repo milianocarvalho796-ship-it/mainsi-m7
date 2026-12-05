@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
 import { MencePressable as Pressable } from '../components/MencePressable';
-import VideoAvatar from '../components/VideoAvatar';
+import { BreathingAvatar } from '../components/VideoAvatar';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import EncryptionOverlay from '../components/encryptionOverlay';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
@@ -83,7 +83,7 @@ function ConversationRow({ conversation, onPress, theme }) {
     >
       <GlassBackground theme={theme} />
       <View style={styles.avatarWrap}>
-        <VideoAvatar
+        <BreathingAvatar
           accessibilityLabel={`${conversation.name} looping avatar`}
           accentColor={
             conversation.online && !theme.preferences.ghostMode

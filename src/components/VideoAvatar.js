@@ -8,13 +8,20 @@ import React, {
 } from 'react';
 import {
   Alert,
-  Animated,
   Image,
   Modal,
   Platform,
   StyleSheet,
   View,
 } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { MencePressable as Pressable } from './MencePressable';
 import * as ImagePicker from 'expo-image-picker';
 import { VideoView, useVideoPlayer } from 'expo-video';
@@ -38,7 +45,7 @@ const VideoAvatar = forwardRef(function VideoAvatar({
   wallpaperScope,
 }, ref) {
   const { theme } = useM7Theme(wallpaperScope);
-  const animation = useRef(new Animated.Value(0)).current;
+  const animation = useSharedValue(0);
   const [localMedia, setLocalMedia] = useState(null);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [pickerBusy, setPickerBusy] = useState(false);
@@ -55,22 +62,8 @@ const VideoAvatar = forwardRef(function VideoAvatar({
   });
 
   useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(animation, {
-          toValue: 1,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-        Animated.timing(animation, {
-          toValue: 0,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
+    animation.value = withRepeat(withTiming(1, { duration: 1500 }), -1, true);
+    return () => cancelAnimation(animation);
   }, [animation]);
 
   useEffect(() => {
@@ -196,32 +189,22 @@ const VideoAvatar = forwardRef(function VideoAvatar({
     }
   }
 
-  const glowOpacity = animation.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.08, 0.42 * intensity],
-  });
-  const scanOffset = animation.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-size * 0.28, size * 0.28],
-  });
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(animation.value, [0, 1], [0.08, 0.42 * intensity]),
+    transform: [{ scale: interpolate(animation.value, [0, 1], [0.94, 1.12]) }],
+  }));
+  const scanStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(animation.value, [0, 1], [0.08, 0.42 * intensity]),
+    transform: [{ translateY: interpolate(animation.value, [0, 1], [-size * 0.28, size * 0.28]) }],
+  }));
   const AvatarContent = (
     <>
       <Animated.View
         pointerEvents="none"
         style={[
           styles.glow,
-          {
-            borderColor: accentColor,
-            opacity: glowOpacity,
-            transform: [
-              {
-                scale: animation.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0.94, 1.12],
-                }),
-              },
-            ],
-          },
+          { borderColor: accentColor },
+          glowStyle,
         ]}
       />
       <View
@@ -275,11 +258,8 @@ const VideoAvatar = forwardRef(function VideoAvatar({
                 pointerEvents="none"
                 style={[
                   styles.scanLine,
-                  {
-                    backgroundColor: accentColor,
-                    opacity: glowOpacity,
-                    transform: [{ translateY: scanOffset }],
-                  },
+                  { backgroundColor: accentColor },
+                  scanStyle,
                 ]}
               />
               <ThemedText style={[styles.initials, { fontSize: size * 0.25 }]}>
@@ -498,3 +478,4 @@ const styles = StyleSheet.create({
 });
 
 export default VideoAvatar;
+export { VideoAvatar as BreathingAvatar };

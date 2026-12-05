@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Animated,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -9,6 +8,14 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GlassPanel, GradientButton } from '../components/Atmosphere';
@@ -37,34 +44,22 @@ export default function LoginScreen({ onAuthSuccess }) {
   const [consentChecked, setConsentChecked] = useState(false);
   const [consentLoading, setConsentLoading] = useState(false);
   const [consentError, setConsentError] = useState('');
-  const entrance = useRef(new Animated.Value(0)).current;
-  const emblemRotation = useRef(new Animated.Value(0)).current;
-  const emblemPulse = useRef(new Animated.Value(0)).current;
+  const entrance = useSharedValue(0);
+  const emblemRotation = useSharedValue(0);
+  const emblemPulse = useSharedValue(0);
   const passwordInput = useRef(null);
 
   useEffect(() => {
-    Animated.timing(entrance, {
-      toValue: 1,
-      duration: 650,
-      useNativeDriver: true,
-    }).start();
+    entrance.value = withTiming(1, { duration: 650 });
+    return () => cancelAnimation(entrance);
   }, [entrance]);
 
   useEffect(() => {
-    const orbit = Animated.loop(Animated.timing(emblemRotation, {
-      toValue: 1,
-      duration: 18000,
-      useNativeDriver: true,
-    }));
-    const pulse = Animated.loop(Animated.sequence([
-      Animated.timing(emblemPulse, { toValue: 1, duration: 1400, useNativeDriver: true }),
-      Animated.timing(emblemPulse, { toValue: 0, duration: 1400, useNativeDriver: true }),
-    ]));
-    orbit.start();
-    pulse.start();
+    emblemRotation.value = withRepeat(withTiming(1, { duration: 18000 }), -1, false);
+    emblemPulse.value = withRepeat(withTiming(1, { duration: 1400 }), -1, true);
     return () => {
-      orbit.stop();
-      pulse.stop();
+      cancelAnimation(emblemRotation);
+      cancelAnimation(emblemPulse);
     };
   }, [emblemPulse, emblemRotation]);
 
@@ -169,17 +164,17 @@ export default function LoginScreen({ onAuthSuccess }) {
     }
   }
 
-  const entranceStyle = {
-    opacity: entrance,
-    transform: [
-      {
-        translateY: entrance.interpolate({
-          inputRange: [0, 1],
-          outputRange: [18, 0],
-        }),
-      },
-    ],
-  };
+  const entranceStyle = useAnimatedStyle(() => ({
+    opacity: entrance.value,
+    transform: [{ translateY: interpolate(entrance.value, [0, 1], [18, 0]) }],
+  }));
+  const orbitStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${interpolate(emblemRotation.value, [0, 1], [0, 360])}deg` }],
+  }));
+  const emblemStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(emblemPulse.value, [0, 1], [0.78, 1]),
+    transform: [{ scale: interpolate(emblemPulse.value, [0, 1], [0.97, 1.04]) }],
+  }));
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]}>
@@ -199,14 +194,7 @@ export default function LoginScreen({ onAuthSuccess }) {
                 style={[
                   styles.orbitRing,
                   { borderColor: `${theme.colors.accentRed}66` },
-                  {
-                    transform: [{
-                      rotate: emblemRotation.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: ['0deg', '360deg'],
-                      }),
-                    }],
-                  },
+                  orbitStyle,
                 ]}
               />
               <Animated.View
@@ -215,11 +203,8 @@ export default function LoginScreen({ onAuthSuccess }) {
                   {
                     borderColor: `${theme.colors.accentRed}88`,
                     shadowColor: theme.colors.accentRed,
-                    opacity: emblemPulse.interpolate({ inputRange: [0, 1], outputRange: [0.78, 1] }),
-                    transform: [{
-                      scale: emblemPulse.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1.04] }),
-                    }],
                   },
+                  emblemStyle,
                 ]}
               >
                 <View style={[styles.brandInner, { backgroundColor: `${theme.colors.accentRed}12` }]}>

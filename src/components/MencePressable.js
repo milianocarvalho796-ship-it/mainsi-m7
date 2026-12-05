@@ -59,4 +59,5 @@ const MencePressable = forwardRef(function MencePressable({
 });
 
 export { MencePressable };
+export { MencePressable as NeonPressable };
 export default MencePressable;

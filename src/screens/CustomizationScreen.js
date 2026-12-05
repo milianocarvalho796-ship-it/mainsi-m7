@@ -2,13 +2,21 @@ import m7Theme from '../theme/m7Theme';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Animated,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Switch,
   View,
 } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import { ThemedText as Text } from '../components/ThemedText';
 import { useM7Theme } from '../theme/M7ThemeProvider';
@@ -136,22 +144,22 @@ export default function CustomizationScreen({ navigation }) {
   const [interactionState, setInteractionState] = useState('idle');
   const [interactionError, setInteractionError] = useState('');
   const [toggleEnabled, setToggleEnabled] = useState(true);
-  const pulse = useRef(new Animated.Value(1)).current;
-  const bounce = useRef(new Animated.Value(1)).current;
+  const pulse = useSharedValue(1);
+  const bounce = useSharedValue(1);
   const timer = useRef(null);
 
   useEffect(() => {
     if (!toggleEnabled) {
-      pulse.setValue(1);
+      cancelAnimation(pulse);
+      pulse.value = 1;
       return undefined;
     }
-    const animation = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1.12, duration: 650, useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 1, duration: 650, useNativeDriver: true }),
-    ]));
-    animation.start();
+    pulse.value = withRepeat(withSequence(
+      withTiming(1.12, { duration: 650 }),
+      withTiming(1, { duration: 650 }),
+    ), -1, false);
     return () => {
-      animation.stop();
+      cancelAnimation(pulse);
       if (timer.current) clearTimeout(timer.current);
     };
   }, [pulse, toggleEnabled]);
@@ -168,12 +176,15 @@ export default function CustomizationScreen({ navigation }) {
 
   function bounceIcon() {
     if (!toggleEnabled) return;
-    Animated.sequence([
-      Animated.spring(bounce, { toValue: 1.32, speed: 30, bounciness: 12, useNativeDriver: true }),
-      Animated.spring(bounce, { toValue: 1, speed: 20, bounciness: 8, useNativeDriver: true }),
-    ]).start();
+    bounce.value = withSequence(
+      withSpring(1.32, { damping: 8, stiffness: 280 }),
+      withSpring(1, { damping: 12, stiffness: 220 }),
+    );
   }
 
+  const pulseIconStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulse.value * bounce.value }],
+  }));
   const statusText = !isReady
     ? 'CARREGANDO'
     : storageError || saveStatus === 'error'
@@ -253,7 +264,7 @@ export default function CustomizationScreen({ navigation }) {
           <Text style={styles.sectionTitle}>MICRO-INTERAÇÕES · PRÉVIA</Text>
           <View style={styles.interactionRow}>
             <Pressable accessibilityRole="button" onPress={bounceIcon} style={styles.iconButton}>
-              <Animated.Text style={[styles.pulseIcon, { color: theme.colors.accentRed, transform: [{ scale: Animated.multiply(pulse, bounce) }] }]}>
+              <Animated.Text style={[styles.pulseIcon, { color: theme.colors.accentRed }, pulseIconStyle]}>
                 ✦
               </Animated.Text>
             </Pressable>

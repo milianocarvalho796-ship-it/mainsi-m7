@@ -42,7 +42,7 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
-import VideoAvatar from '../components/VideoAvatar';
+import { BreathingAvatar } from '../components/VideoAvatar';
 import offlineQueue from '../services/storage/offlineQueue';
 import { loadChatCache, saveChatCache } from '../services/storage/socialCache';
 import { auth } from '../services/firebaseAuth';
@@ -540,7 +540,7 @@ export default function ChatScreen({ navigation, route }) {
           <Pressable accessibilityRole="button" accessibilityLabel="Back to chats" onPress={() => navigation?.goBack()} style={styles.backButton}>
             <Text style={[styles.backGlyph, { color: theme.colors.accentRed }]}>‹</Text>
           </Pressable>
-          <VideoAvatar initials={conversation.initials || 'ME'} size={39} wallpaperScope="chatDetail" />
+          <BreathingAvatar initials={conversation.initials || 'ME'} size={39} wallpaperScope="chatDetail" />
           <View style={styles.headerCopy}>
             <Text style={styles.title}>{conversation.name || 'Mence'}</Text>
             <Text style={[styles.connection, { color: connectionState === 'connected' ? theme.colors.accentRed : theme.colors.highlight }]}>

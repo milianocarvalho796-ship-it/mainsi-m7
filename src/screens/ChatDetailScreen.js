@@ -13,7 +13,7 @@ import { GradientButton } from '../components/Atmosphere';
 import { ThemedText as Text, ThemedTextInput as TextInput } from '../components/ThemedText';
 import GhostMode, { GhostModeToggle } from '../components/GhostMode';
 import ThemeControls from '../components/ThemeControls';
-import VideoAvatar from '../components/VideoAvatar';
+import { BreathingAvatar } from '../components/VideoAvatar';
 import EncryptionOverlay from '../components/encryptionOverlay';
 import offlineQueue from '../services/storage/offlineQueue';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
@@ -227,7 +227,7 @@ export default function ChatDetailScreen({ navigation, route }) {
           >
             <Text style={styles.backGlyph}>‹</Text>
           </Pressable>
-          <VideoAvatar
+          <BreathingAvatar
             accessibilityLabel={`${conversation.name} looping avatar`}
             accentColor={
               conversation.online && !preferences.ghostMode

@@ -22,9 +22,9 @@ appropriate API restrictions, authentication, and security rules.
 ## Interface visual
 
 O tema escuro usa superfícies em camadas sobre um fundo grafite profundo,
-com painéis de vidro desfocado e bordas translúcidas. Os controles táteis
-compartilham microanimações de mola via Reanimated, compatível com a versão
-instalada pelo Expo SDK do projeto.
+com painéis de vidro desfocado e bordas translúcidas. A barra de navegação é
+flutuante e usa vidro desfocado; controles, avatares e microinterações usam
+Reanimated, compatível com a versão instalada pelo Expo SDK do projeto.
 
 ## Personalização e consentimento
 

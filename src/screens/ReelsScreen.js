@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedText as Text } from '../components/ThemedText';
 import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
-import VideoAvatar from '../components/VideoAvatar';
+import { BreathingAvatar } from '../components/VideoAvatar';
 import m7Theme from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 import { getFriendlyErrorMessage } from '../utils/errorMessages';
@@ -153,7 +153,7 @@ function ReelCard({ reel, height, liked, onLike, onCopyTrack, copied, theme }) {
       <View style={[styles.reelInfo, styles.glassReelInfo, { borderColor: theme.colors.panelBorder }]}>
         <GlassBackground theme={theme} intensity={72} />
         <View style={styles.creatorRow}>
-          <VideoAvatar
+          <BreathingAvatar
             accessibilityLabel={`${reel.creator} looping creator avatar`}
             accentColor={reel.accent}
             initials={reel.creator.slice(1, 3).toUpperCase()}

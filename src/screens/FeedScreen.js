@@ -22,7 +22,7 @@ import {
 } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import { ThemedText as Text } from '../components/ThemedText';
-import VideoAvatar from '../components/VideoAvatar';
+import { BreathingAvatar } from '../components/VideoAvatar';
 import m7Theme, { getHeaderPresentation } from '../theme/m7Theme';
 import { useM7Theme } from '../theme/M7ThemeProvider';
 import { getFriendlyErrorMessage } from '../utils/errorMessages';
@@ -144,7 +144,7 @@ function PostVideo({ uri, style }) {
 function Avatar({ initials, variant = 'green', size = 38 }) {
   const { theme } = useM7Theme('feed');
   return (
-    <VideoAvatar
+    <BreathingAvatar
       initials={initials}
       accentColor={variant === 'purple' ? theme.colors.crimson : theme.colors.accentRed}
       neonIntensity={theme.effects.neonIntensity}

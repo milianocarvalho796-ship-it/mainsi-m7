@@ -18,11 +18,11 @@ const Tab = createBottomTabNavigator();
 const ChatsStack = createNativeStackNavigator();
 const HubStack = createNativeStackNavigator();
 const tabGlyphs = {
-  Chats: '◇',
+  Chats: '◉',
   Feed: '⌁',
   Reels: '▷',
-  HubM7: '✧',
-  Profile: '◯',
+  HubM7: '⬡',
+  Profile: '◌',
 };
 
 function ChatsStackNavigator() {
@@ -76,6 +76,7 @@ export default function BottomTabNavigator() {
             backgroundColor: 'transparent',
             borderTopColor: theme.colors.panelBorder,
             borderColor: theme.colors.panelBorder,
+            shadowColor: theme.colors.highlight,
           },
         ],
         tabBarBackground: () => (
@@ -107,39 +108,44 @@ export default function BottomTabNavigator() {
         },
       })}
     >
-      <Tab.Screen name="Chats" component={ChatsStackNavigator} />
-      <Tab.Screen name="Feed" component={FeedScreen} />
-      <Tab.Screen name="Reels" component={ReelsScreen} />
-      <Tab.Screen name="HubM7" component={HubStackNavigator} options={{ tabBarLabel: 'Hub' }} />
+      <Tab.Screen name="Chats" component={ChatsStackNavigator} options={{ tabBarLabel: 'Frequência' }} />
+      <Tab.Screen name="Feed" component={FeedScreen} options={{ tabBarLabel: 'Sinal' }} />
+      <Tab.Screen name="Reels" component={ReelsScreen} options={{ tabBarLabel: 'Pulso' }} />
+      <Tab.Screen name="HubM7" component={HubStackNavigator} options={{ tabBarLabel: 'Núcleo' }} />
       <Tab.Screen
         name="Downloads"
         component={DownloadScreen}
         options={{ tabBarButton: () => null }}
       />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: 'Identidade' }} />
     </Tab.Navigator>
   );
 }
 
 const styles = StyleSheet.create({
   tabBar: {
-    height: 78,
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 10,
+    height: 76,
     borderTopWidth: 1,
     borderWidth: 1,
-    borderRadius: 24,
-    marginHorizontal: 10,
-    marginBottom: 8,
+    borderRadius: 26,
     overflow: 'hidden',
-    elevation: 12,
+    elevation: 14,
     shadowColor: '#000000',
-    shadowOpacity: 0.28,
-    shadowRadius: 22,
-    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.24,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 9 },
   },
-  tabLabel: {},
+  tabLabel: {
+    fontSize: 9,
+    letterSpacing: 0.15,
+  },
   tabIcon: {
-    fontSize: 18,
-    lineHeight: 21,
-    fontWeight: '300',
+    fontSize: 19,
+    lineHeight: 22,
+    fontWeight: '400',
   },
 });

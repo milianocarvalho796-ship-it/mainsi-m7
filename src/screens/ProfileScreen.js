@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText as Text } from '../components/ThemedText';
 import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
-import VideoAvatar from '../components/VideoAvatar';
+import { BreathingAvatar } from '../components/VideoAvatar';
 import { loadProfileMedia } from '../services/storage/profileMediaStorage';
 import { getProfileProgression } from '../services/profileProgression';
 import { auth } from '../services/firebaseAuth';
@@ -148,7 +148,7 @@ export default function ProfileScreen() {
         <View style={[styles.profileCard, { backgroundColor: theme.tokens.colors.surface, borderColor: theme.colors.panelBorder }]}>
           <GlassBackground theme={theme} intensity={68} />
           <View style={styles.identityRow}>
-            <VideoAvatar
+            <BreathingAvatar
               accessibilityLabel="Avatar do perfil Mence"
               initials="ME"
               media={profileMedia}

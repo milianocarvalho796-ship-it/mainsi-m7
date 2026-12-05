@@ -14,7 +14,7 @@ import { GlassBackground, SignalSpectrum } from '../components/Atmosphere';
 import { MencePressable as Pressable } from '../components/MencePressable';
 import MediaSaver from '../components/MediaSaver';
 import ThemeControls from '../components/ThemeControls';
-import VideoAvatar from '../components/VideoAvatar';
+import { BreathingAvatar } from '../components/VideoAvatar';
 import offlineQueue from '../services/storage/offlineQueue';
 import {
   clearProfileMedia,
@@ -292,7 +292,7 @@ export default function HubScreen({ navigation }) {
             <Text style={styles.profileSerial}>MENCE · PERFIL</Text>
           </View>
           <View style={styles.profileBody}>
-            <VideoAvatar
+            <BreathingAvatar
               ref={avatarRef}
               accessibilityLabel="Avatar do perfil Mence"
               accentColor={theme.colors.accentRed}
